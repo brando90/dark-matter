@@ -1,0 +1,4 @@
+positive control (c=0.4, B=3.0): M2 c=0.398, set [0.40, 0.40], true c in set: True; Wald z=4.60, dBIC=86.80, bootstrap z=8.767157990995335; M1 c=0.403
+null control (c=0.4, B=0): M2 B=1.761, Wald z=0.08, dBIC=-4.57, bootstrap z=1.60, P2 passes: False; M1 c=0.396, set [0.39, 0.40], true c in M1 set: True
+smoke on exploratory rows: 90 evals from 18 runs loaded; T0 rows 3; gates ['G1 w224']; primary fit
+RESULT: PASS
