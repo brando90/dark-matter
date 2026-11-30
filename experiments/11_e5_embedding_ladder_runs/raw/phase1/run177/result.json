@@ -1,0 +1,113 @@
+{
+ "meta": {
+  "args": {
+   "root": "/scratch/users/brando9/dm4",
+   "out": "/scratch/users/brando9/dm4/phase1/run177",
+   "index": "177",
+   "runs_csv": "/scratch/users/brando9/dm4/code/experiments/dm4_embedding_ladder/runs.csv",
+   "width": "320",
+   "depth": "9",
+   "vocab_name": "bpe32k",
+   "tie": "untied",
+   "seed": "2",
+   "lr": "0.0074",
+   "bs": "64",
+   "beta2": "0.99",
+   "warmup_tokens": "28672000",
+   "n_nonemb_ref": "12533760",
+   "tpp": "20",
+   "eval_tpp": "[2.5, 5, 10, 20]",
+   "cool_tpp": "[5, 10, 20]",
+   "indep_wd": "0.0001",
+   "micro_bs": "None",
+   "compile": "False",
+   "no_cooldown": "True",
+   "init_from": "None",
+   "start_step": "0",
+   "end_step": "None",
+   "shuffle_windows": "False",
+   "shuffle_chunk_steps": "1024",
+   "eval_limit_windows": "None",
+   "probe_steps": "0",
+   "probe_skip": "20",
+   "ckpt_minutes": "30",
+   "log_every": "200",
+   "keep_ckpt": "False"
+  },
+  "V": 32768,
+  "tied": false,
+  "N_nonemb": 12533760,
+  "N_emb": 20971520,
+  "N_ref": 28672000,
+  "bpt_ref": 4.349829969819275,
+  "D_bytes": 2494366497.893165,
+  "total_steps": 4427,
+  "warmup_steps": 218,
+  "tokens_per_step": 131072,
+  "eval_steps": {
+   "552": 2.5,
+   "1106": 5,
+   "2215": 10,
+   "4427": 20
+  },
+  "branches": {},
+  "device": "NVIDIA L40S",
+  "torch": "2.6.0+cu124",
+  "pool_docs": 1399352,
+  "pool_bytes": 3597573575.0
+ },
+ "evals": [
+  {
+   "nll_sum": 28149259.216064453,
+   "targets": 5929402,
+   "y": 4.788503209923546,
+   "nats_per_byte": 1.126041714645618,
+   "loss_own": 4.747402725614565,
+   "kind": "const",
+   "tpp": 2.5,
+   "step": 552,
+   "tokens": 72351744,
+   "bytes": 311984107.6944226
+  },
+  {
+   "nll_sum": 25924609.052124023,
+   "targets": 5929402,
+   "y": 4.410065384287755,
+   "nats_per_byte": 1.0370500695773694,
+   "loss_own": 4.372213091998826,
+   "kind": "const",
+   "tpp": 5,
+   "step": 1106,
+   "tokens": 144965632,
+   "bytes": 623870985.9153937
+  },
+  {
+   "nll_sum": 24528451.133666992,
+   "targets": 5929402,
+   "y": 4.172563337687667,
+   "nats_per_byte": 0.9812002141922509,
+   "loss_own": 4.136749563221889,
+   "kind": "const",
+   "tpp": 10,
+   "step": 2215,
+   "tokens": 290324480,
+   "bytes": 1247575032.5752213
+  },
+  {
+   "nll_sum": 23621892.38256836,
+   "targets": 5929402,
+   "y": 4.018347574626212,
+   "nats_per_byte": 0.9449355664202228,
+   "loss_own": 3.983857458571431,
+   "kind": "const",
+   "tpp": 20,
+   "step": 4427,
+   "tokens": 580255744,
+   "bytes": 2494654663.1194444
+  }
+ ],
+ "gpu_seconds": 4338.729079961777,
+ "done": [
+  "const"
+ ]
+}

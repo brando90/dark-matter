@@ -4,9 +4,7 @@ Question: does the embedding size at fixed body size move the small-model loss, 
 tiniest models back on the curve (N = N_nonemb + c N_emb)? Design, PREREG (with Amendments 1 and 2) and the trainer are in
 `../dm4_embedding_ladder/` and `../dm2_real_ladders/PREREG.md`; this folder holds the runs' raw results and the PREREG analysis.
 
-State, 2026-11-30 08:00 PST: **no phase-1 run has been collected yet.** Sherlock array 53727060 (20 pool tasks) ended Mixed on
-2026-11-26 21:05 (some tasks killed by signal 9); its rows sit in `$SCRATCH/dm4/phase1` on Sherlock and are collected with
-`collect.sh` once a Duo-approved Sherlock connection is open (Brando's phone: Duo push, asked once at 07:46, not approved).
+State, 2026-11-30 10:20 PST: **phase 1: 85 of 92 const rows collected** (`raw/phase1`), analysed in `out/phase1_85rows` (G1 passes, c about 0.015, no second-term detection; interim only). 7 rows resubmitted as Slurm array 54186174. Phase 2 not started (needs Brando's GPU-hour yes). See results.md.
 
 | phase | rows | host | job | state |
 |---|---|---|---|---|
