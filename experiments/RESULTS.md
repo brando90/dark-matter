@@ -30,7 +30,7 @@ They are not an optimizer failure. L-BFGS returned `success=True` on every fit c
 ## Data the repo does not contain
 
 - Kaplan et al. 2020 WebText runs. The Kaplan-style ladder used here is the GPT-3 validation curve in `colpret_gpt3.csv.gz` (Brown et al. 2020).
-- Pythia pretraining cross-entropy. `colpret_pythia.csv.gz` has LAMBADA perplexity. The target is \(\ln(\mathrm{ppl})\), labeled as such in experiment 01–03.
+- Pythia pretraining cross-entropy in the ColPret table. `colpret_pythia.csv.gz` has LAMBADA perplexity. The target is \(\ln(\mathrm{ppl})\), labeled as such in experiment 01–03. The repo does hold 8 final Pile validation losses (70M to 12B, `data/public_ladders/pythia_pile_val_final.csv.gz`), used by the Pile-loss results above and by experiments 12 and 13.
 - Chinchilla runs at \(D/N \approx 20\) above 4.5B parameters. The 6.8B–16B runs in the table are far below 20 tokens per parameter, so they are not in the matched ladder.
 - The published Besiroglu point \((E, A, \alpha, G, \gamma) = (1.82, 482, 0.34, 2085, 0.36)\) is not the minimizer on these 245 runs. Its Huber objective is \(1.19\times 10^{-2}\) against \(1.83\times 10^{-3}\) for the best fit, and optimizing from that start leaves it. Those coefficients were not used as targets for GPT-3 or Pythia.
 

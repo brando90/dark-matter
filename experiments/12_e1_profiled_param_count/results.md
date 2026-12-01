@@ -14,7 +14,7 @@ constrain c.
 
 | rule | verdict | why |
 |---|---|---|
-| V1, one c | **SUPPORTED (weakly)** | Informative ladders: Porian rw, Porian owt2, Chinchilla (Pythia's set covers all of [0, 3]). Their common 95% set is c in [2.21, 2.66]. Shared c vs per-ladder c: dBIC_shared = -4.4 (<= 6), bootstrap p = 0.065. |
+| V1, one c | **SUPPORTED (weakly)** | Informative ladders: Porian rw, Porian owt2, Chinchilla (Pythia's set covers all of [0, 3]). Their common 95% set is c in [2.21, 2.66]. Shared c vs per-ladder c: dBIC_shared = -4.4 (<= 6), bootstrap p = 0.065 (grid minima on the 0.05 grid, no refinement; see Amendment 2). |
 | V2, tiny models return to the curve | **NOT BY EMBEDDING ACCOUNTING ALONE** | At no c in the common set are the smallest sizes of all four ladders within 2 bootstrap sd. Porian rw and owt2 fail at every c in [2.21, 2.66]. |
 
 Why V1 is weak (read the numbers, not the label):
@@ -68,8 +68,10 @@ bootstrap uses B = 500 parametric refits, with noise sd taken from the 2-term fi
   vanish either.** At c = 0 the Porian 5M model sits 0.07-0.08 nats BELOW the 1-term curve (z -2.9 / -3.3). The
   excess flips sign rather than going to noise.
 - In the standard count (c = 2, all parameters) the 5M model is +0.022 / +0.031 above the curve (z +4.9 / +6.3).
-- No c in [0, 3] puts Porian rw's smallest model within 2 sd. On owt2 only c = 0.05 does, the DM-3 branch where E
-  is forced to 0.
+- Inside each Porian ladder's own 95% set, rw has no c where its smallest model is within 2 sd, and owt2 has only
+  c = 0.05 (the DM-3 branch where E is forced to 0). Over the whole grid [0, 3], both Porian ladders' smallest models
+  are within 2 sd only at c = 0.05 and c = 0.10 (z for rw: -1.28, +1.77; for owt2: +0.47, +1.97). These c lie
+  outside rw's 95% set, and c = 0.10 lies outside owt2's, so V2 is unchanged.
 - Chinchilla's and Pythia's smallest models are within noise at almost any c. Their smallest sizes, 202M and 70M,
   are past the range where Porian shows its excess.
 
@@ -115,7 +117,7 @@ All of these equal DM-3's RESULTS.md values to within its rounding.
   - Chinchilla's and Pythia's rise.
 - Seed noise (DM-2 `seed_sigma.csv`, Porian's separate "seed" runs, 7 seeds) at the smallest width, w96:
   - rw: sd 0.062, owt2: sd 0.012.
-  - By that external scale, rw's +0.017 at c_sh is within noise (0.3 seed sd) and owt2's +0.026 is about 2.2 seed sd.
+  - By that external scale, rw's +0.017 at c_sh is within noise (0.3 seed sd) and owt2's +0.026 is about 2.1 seed sd.
   - The pre-registered noise scale (the 2-term residual sd, 0.006-0.008) is much smaller than rw's seed sd at w96.
   - So V2's "not within noise" on rw depends on which noise scale is right for a single tuned-run point. It is
     robust on owt2 and in the leave-out residuals. This is the main caveat on V2.

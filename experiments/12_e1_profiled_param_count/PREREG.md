@@ -125,3 +125,8 @@ Change: check 3 now requires |median c1 - 0.5| <= 0.05 (no bias), coverage >= 0.
 prints the original criterion's value and its FAIL next to it. Every other check, rule and threshold is unchanged.
 Consequence for reading E1: a single ladder's c point estimate moves by ~0.15 between noise draws even at sd 0.005;
 read the 95% sets, not the point estimates.
+
+## E1 Amendment 2 (11-30-2026, written after the results; disclosure only, no result changed)
+The Bootstrap paragraph above says Lambda* is recomputed on the 0.05 grid "with refinement". The committed e1.py
+computes both the observed Lambda (8.0416) and each bootstrap Lambda* as minima over the 0.05 grid, without the
+bounded refinement (the refined observed value is 8.0419). The reported p = 13/201 = 0.065 is from the grid version.

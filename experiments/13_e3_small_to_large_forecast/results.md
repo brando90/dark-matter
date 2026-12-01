@@ -106,7 +106,9 @@ The full table, including lrt and e1_lrt, is in `results/ratio_bins.csv`. The fi
   edge.
 - Pythia: 0.71-0.93.
 - The LRT-selected 2-term at c_std fires in 5 of 10 Porian folds per dataset and in 7 of 24 Chinchilla folds, all at
-  k > 6. So it never fires at >= 10x, as in DM-5.
+  k > 6. On Porian it never fires at >= 10x, as in DM-5. On Chinchilla it does: the LRT selects the 2-term law in
+  3 fold-target pairs at >= 10x (k = 7, 8, 9; ratios 12.2, 11.5, 10.7; p = 0.040, 0.040, 0.030). This is the
+  Chinchilla lrt row of headline table 1 (1 win / 2 losses / 4 ties).
 
 ## Controls (verify.py, ALL PASS)
 1. 48 folds and 2,940 rows as expected. No NaN in defined predictions. e1_strict is defined exactly for k >= 5.
@@ -128,7 +130,7 @@ The full table, including lrt and e1_lrt, is in `results/ratio_bins.csv`. The fi
   - Pythia: only k = 4.
   - Only Porian rw, Porian owt2 and Chinchilla have e1_strict pairs at >= 10x. Porian rw and owt2 share architecture
     and design, so they are not independent.
-- The largest-third comparison is one fold per ladder (5-10 targets). Its bootstrap is over targets, not over
+- The largest-third comparison is one fold per ladder (3-10 targets: Chinchilla 10, Porian 5 and 5, Pythia 3). Its bootstrap is over targets, not over
   ladders or fits.
 - The ratio uses the c_std count for every arm. ColPret LLaMA is excluded (no embedding counts).
 - B = 200 for the LRTs and 2,000 for the intervals. Everything ran in seconds on skampere2.
