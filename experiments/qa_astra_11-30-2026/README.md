@@ -10,6 +10,6 @@ Reviewer harness and model: Codex CLI, `gpt-6-astra`, reasoning effort ultra, Va
 | g4 | 16 to 19 and MEGA_QA_11-27-2026.md | [g4.md](g4.md) |
 | g5 | 11 (E5 phase 1) and dm4_embedding_ladder; reviewed the 85-row interim, main later moved to 92 rows | [g5.md](g5.md) |
 
-The reports are kept as the reviewer wrote them. Each finding was then re-checked by ub9sc against the raw outputs (Claude Code, Sonnet 5.5) and the written claim fixed, or listed as unverifiable here (no raw output to check, or only the original run could show it). No raw output was changed and no science re-run. Fix commits: 1ea48ca (g2), 8cbdf78 (g3), 0e7233b (g1), 550cc6e (g4), and the g5 commit listed in the experiments index.
+The reports are kept as the reviewer wrote them. Each finding was then re-checked by ub9sc against the raw outputs (Claude Code, Sonnet 5.5) and the written claim fixed, or listed as unverifiable here (no raw output to check, or only the original run could show it). No raw output was changed and no science re-run. Fix commits: 1ea48ca (g2), 8cbdf78 (g3), 0e7233b (g1), 550cc6e (g4), e283f1f (g5; a real bug in analyze.py fixed and the 1,000-refit analysis rerun, no c, Wald, dBIC, bootstrap or T0 number changed).
 
 Unverifiable by design (kept in the text as written): per-experiment run durations and "fixed before scoring" claims where no log or timestamp was committed; external-paper attributions (no network in review); the E16 Pythia bootstrap p-value 0.542 (no saved draws; a different environment gave 0.547); folder 06 fit values (no saved outputs).
