@@ -1,0 +1,75 @@
+{
+ "common": {
+  "blas_threads": {
+   "MKL_NUM_THREADS": "1",
+   "OMP_NUM_THREADS": "1",
+   "OPENBLAS_NUM_THREADS": "1"
+  },
+  "cpu_count": 128,
+  "host": "skampere1.stanford.edu",
+  "numpy": "2.2.6",
+  "pandas": "3.0.2",
+  "platform": "Linux-6.8.0-146-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "scipy": "1.17.1"
+ },
+ "controls": {
+  "cpu_seconds": 35.064215999999995,
+  "fits": 488,
+  "input_sha256": {
+   "chinchilla_arch": "77bfd71258eef9e27f87095cbd0821a7b0c487722c18fb108831d6b6c8cb8721",
+   "chinchilla_points": "193478df4e90f040016431996c45682659306840ecdadf83cfb9cd5ca0aa1b30",
+   "design_owt2_f19": "ad29bc29b3dddc879c54088e15ede3b669bf63c21134f9b5099f7a9552cf48c2",
+   "design_rw_f19": "68bae5c120dca415681f562ca9cac4f63dcb7d5eb2e1a2a8d8f363f29e2d45e4",
+   "dm2_data_py": "305599425fc794abd29f6262db237df687409921feb2700f7603ee32abc6db21",
+   "e5_analysis_json": "8a81d854cb9514b7fa63465a812c05b9632c7eb98a30793a456c0232b3e53c77",
+   "porian_pickle": "eae02848c22e72f90d1a08fb4d3f9782941563fd70636a33ce30692ec709bc34",
+   "readme_prereg": "3dfdd7c7da4a55d2ee717d43a35d95bebc81ec30d1d69a33452c1d467abe2de4",
+   "seed_sigma": "04271cbe1ab085f119435bf6862fc86803c800b0c8b85cd4a7519e9c15d4f39f"
+  },
+  "utc_end": "2026-12-01T18:55:03.486408+00:00",
+  "utc_start": "2026-12-01T18:54:52.393002+00:00",
+  "wall_seconds": 11.093456029891968,
+  "workers": 4
+ },
+ "posthoc_bc_tpp5": {
+  "cpu_seconds": 15.945701,
+  "fits": 30,
+  "points": {
+   "porian_owt2_bc_tpp5": 66,
+   "porian_rw_bc_tpp5": 66
+  },
+  "utc_end": "2026-12-01T18:58:11.793126+00:00",
+  "utc_start": "2026-12-01T18:58:07.308529+00:00",
+  "wall_seconds": 4.484623908996582,
+  "workers": 4
+ },
+ "posthoc_g3": {
+  "cpu_seconds": 168.374468,
+  "fits": 2400,
+  "utc_end": "2026-12-01T18:57:12.314546+00:00",
+  "utc_start": "2026-12-01T18:56:30.151082+00:00",
+  "wall_seconds": 42.16348648071289,
+  "workers": 4
+ },
+ "real_fits": {
+  "bootstrap_draws": 1000,
+  "cpu_seconds": 45.457739000000004,
+  "fits": 620,
+  "input_sha256": {
+   "chinchilla_arch": "77bfd71258eef9e27f87095cbd0821a7b0c487722c18fb108831d6b6c8cb8721",
+   "chinchilla_points": "193478df4e90f040016431996c45682659306840ecdadf83cfb9cd5ca0aa1b30",
+   "design_owt2_f19": "ad29bc29b3dddc879c54088e15ede3b669bf63c21134f9b5099f7a9552cf48c2",
+   "design_rw_f19": "68bae5c120dca415681f562ca9cac4f63dcb7d5eb2e1a2a8d8f363f29e2d45e4",
+   "dm2_data_py": "305599425fc794abd29f6262db237df687409921feb2700f7603ee32abc6db21",
+   "e5_analysis_json": "8a81d854cb9514b7fa63465a812c05b9632c7eb98a30793a456c0232b3e53c77",
+   "porian_pickle": "eae02848c22e72f90d1a08fb4d3f9782941563fd70636a33ce30692ec709bc34",
+   "readme_prereg": "3dfdd7c7da4a55d2ee717d43a35d95bebc81ec30d1d69a33452c1d467abe2de4",
+   "seed_sigma": "04271cbe1ab085f119435bf6862fc86803c800b0c8b85cd4a7519e9c15d4f39f"
+  },
+  "utc_end": "2026-12-01T18:56:15.771942+00:00",
+  "utc_start": "2026-12-01T18:55:58.408256+00:00",
+  "wall_seconds": 17.36371397972107,
+  "workers": 4
+ }
+}

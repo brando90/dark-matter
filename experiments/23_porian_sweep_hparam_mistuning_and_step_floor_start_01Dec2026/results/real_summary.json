@@ -1,0 +1,19 @@
+{
+  "verdict": "UNRESOLVED (control gate failed)",
+  "gates_ok": false,
+  "conditional_table_reading": "FAIL",
+  "criterion1": {
+    "fixed_b64_lr3e3_b95": true,
+    "fixed_b128_lr3e3_b99": true
+  },
+  "criterion2": {
+    "tiny": false,
+    "large": false
+  },
+  "n_runs": 566,
+  "n_seed_runs": 42,
+  "B": 2000,
+  "primary_env": "top3",
+  "wall_s": 11.543724298477173,
+  "main_cpu_s": 11.533840269
+}

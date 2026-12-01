@@ -1,0 +1,82 @@
+# Experiment 21 (12-01-2026): width random-effects nested joint-law test, rw and owt2, two schedules, three counts
+
+**Doc link:** <https://github.com/brando90/dark-matter/blob/main/experiments/21_clustered_nested_joint_lrt_rw_owt2_counts_start_01Dec2026/README.md>
+
+**TLDR:** Folder 19's owt2 fast-term detection assumed independent noise across the five token slices of one training run. This folder recalibrates the same nested test with a bootstrap that carries a random effect per width, gates it with 100-replicate controls on 12 design grids (rw and owt2, the tuned-constant slices TS and the independent cosine runs BC, and the tied, E5 and non-embedding counts), and only then runs the real data.
+
+Date: 12-01-2026. As of 12-01-2026. Owner: Claude Code (model Claude Opus 5.5, `claude-opus-5-5`), Python CPU on skampere1. Status and result: see [results.md](results.md).
+
+## Dark-matter question
+
+Why do the tiniest models live off the scaling curve, and what correction brings them back? Here: once within-width correlation is calibrated out, does a fast N term survive on top of the additive Chinchilla joint law, and does counting embeddings as E5 measured (1.66% of a body parameter) remove it?
+
+## Why this runs next
+
+Folder 19 left three gaps: (1) owt2's p = 0.034965 under independent noise became 0.121756 under correlation 0.5 within a width, its sigma_hat was 9.512 times the seed sd, and stress control S1 gave 6 of 20 false detections, because the 5 TS slices at a width are one training trajectory; (2) rw got no verdict because 20 control replicates were too few (15 of 20 against 16, Wilson 0.53 to 0.89); (3) only the tied count and only TS were tested.
+
+## Models (additive, never multiplicative)
+
+n = N_c / 1e6, d = D / 1e9. M1: y = E + A n^-alpha + B d^-beta. M2: M1 + C n^-gamma with gamma >= alpha + 0.15 (gamma is the fast exponent; C n^-gamma matters at small N). All coefficients non-negative. Fitter and statistic: `py_src.nested_joint_lrt.Design` unchanged, T = npts ln(RSS1 / RSS2).
+
+## Estimator: width random-effects bootstrap (`common.py`)
+
+Standardized weighted M1 residuals e_i = sqrt(w_i) (y_i - f1.fitted_i) are grouped by width (W = 16 widths on every grid). One-way random-effects method of moments gives a between-width component tau2_raw = max(0, (MSB - MSW) / n0); the total second moment sum e_i^2 / npts is split into tau2_raw and the rest, and both are rescaled by npts / (npts - 5): tau2_hat + sigma_eps2_hat = RSS1 / (npts - 5), folder 19's sigma_hat^2, and sigma_eps2_hat >= 1e-12. Each draw: u_g ~ N(0, tau2_hat) per width, eps_i ~ N(0, sigma_eps2_hat) per point, y* = f1.fitted + (u_g(i) + eps_i) / sqrt(w_i), T*_b = statistic(y*). p = (1 + #{T* >= T - 1e-12}) / (B + 1); detect iff p <= 0.05. When tau2_hat = 0 this is folder 19's bootstrap bit for bit (unit test).
+
+## Design grids (`build_designs.py`)
+
+Porian et al. loaded only with `py_src.safe_pickle.load_xz_pickle` (SHA-256 checked).
+
+| Schedule | Points per dataset | What a point is |
+|---|---|---|
+| TS (tuned, short warmup, constant LR) | 65 | one run per width, read at D / N_tied in {5, 10, 20, 40, 80}; exact parity with folder 19's `design_{rw,owt2}.csv` checked |
+| BC (base, short warmup, cosine to the run's own length) | 59 | each run's own final loss, kept iff 5 <= D / N_tied <= 80; every point a separate training run |
+
+Counts: `tied` N_nonemb + 50432 w; `e5_c` N_nonemb + 0.016594 x 2 x 50432 w (E5 phase 1 primary M1 c, 0.01659374357146154 in `11_e5_embedding_ladder_runs/out/phase1/analysis.json`); `nonemb` N_nonemb. Weights 1 / sd^2 with folder 19's log-interpolated `seed_sigma.csv` seed sd (the same sd on BC, which was not seed-replicated).
+
+## Controls, fixed before any run (`controls.py`)
+
+Every (dataset, schedule, count) grid, its real (N_c, D, sd); truth y = 2.0 + 3.0 (N_c/1e6)^-0.6 + 1.0 (D/1e9)^-0.2; noise sd_i (sqrt(rho) u_g + sqrt(1 - rho) z_i); B = 200; seeds SeedSequence([20261201, dataset, schedule, count, control, replicate]).
+
+| Control | Truth and noise | Replicates | Rule |
+|---|---|---|---|
+| G1 `null_indep` | joint law, rho 0 | 100 | detections <= 10 of 100 |
+| G2 `null_corr05` | joint law, rho 0.5 | 100 | detections <= 10 of 100 |
+| G3 `fast03_corr05` | + 0.30 (N_c / N_c_min)^-1.4, rho 0.5 | 100 | detections >= 80 of 100 |
+| MDE `fast02_corr05`, `fast01_corr05` | + 0.20 and + 0.10, rho 0.5 | 50 each | descriptive |
+| MDE `null_corr08` | joint law, rho 0.8 | 50 | descriptive |
+
+A grid is gated in iff G1, G2 and G3 all pass on it. `real_data.py` reads `results/controls_summary.json` and refuses every grid that failed any gate.
+
+## Pre-registered question and decision rule
+
+Question: once within-width correlation is calibrated out with 100-replicate gates, does a fast N term survive on rw or owt2 (TS or BC) under N_tied and under N_e5 (B = 1000 width-RE draws per gated real test)?
+
+- **REAL FAST N TERM SURVIVES** iff, on at least one (dataset, schedule), gated width-RE p <= 0.05 at both `tied` and `e5_c`, with the fitted fast term at width 96 >= +0.05 nats (read at both counts).
+- **CLEARED BY CORRELATION + E5 COUNT** iff G1 to G3 pass on rw TS e5_c and owt2 TS e5_c, and every gated `e5_c` test gives p > 0.05.
+- Otherwise **CONVENTION- OR SCHEDULE-SPECIFIC**; **NO VERDICT** if no `e5_c` grid is gated in.
+
+The `nonemb` count is run and reported; it does not enter the rule. Reported beside it: tied independent-bootstrap p, tied width-RE p and e5_c width-RE p, so the step that changes owt2 is visible.
+
+## Files and rerun
+
+```bash
+cd experiments/21_clustered_nested_joint_lrt_rw_owt2_counts_start_01Dec2026
+export OPENBLAS_NUM_THREADS=1
+python3 -P build_designs.py          # results/design_*.csv, design_parity.json
+python3 -P test_clustered.py         # results/test_clustered.txt
+python3 -P ../19_token_budget_nested_lrt_controls_first_start_27Nov2026_end_27Nov2026/test_nested_lrt.py
+python3 -P controls.py --workers 12 --only gates
+python3 -P summarize_controls.py     # results/controls_summary.{json,csv}
+python3 -P real_data.py --workers 12 # gated; results/real_results.json
+python3 -P controls.py --workers 12 --only mde
+python3 -P summarize_controls.py
+python3 -P run_environment.py        # results/run_environment.json
+python3 -P report_numbers.py > results/report_numbers.txt
+python3 -P check_results_md.py
+```
+
+`-P` rather than `-I`: on this host numpy, scipy and pandas live in the user site directory, which `-I` hides; `-P` still keeps the script directory and the working directory off the import path.
+
+## Result (added 12-01-2026 after the run; everything above is the text hashed before the controls)
+
+Preregistered rule output (mechanical): **CLEARED BY CORRELATION + E5 COUNT.** Substantive verdict: **unresolved on TS.** A width random effect of 0 does not clear owt2 TS tied (p 0.021978). The owt2 TS e5_c non-detection (p 0.236763) sits at an uncalibrated E = 0, alpha = 0.0556 boundary fit. BC shows no detection under any count (p 1.000000). All 12 grids passed G1 to G3, with 0 to 6, 2 to 9 and 90 to 100 of 100 detections. Every gated e5_c test has p > 0.05: owt2 TS 0.236763, rw TS 0.567433, BC 1.000000 on both datasets. The correlation part did no work on real data: the width random effect is estimated at exactly 0 on every real TS ladder, and owt2 TS tied stays at width-RE p 0.021978 (folder 19's seed reproduces 0.034965 exactly). The E5 count moves owt2 TS from detection at tied to non-detection at e5_c. That is non-detection, not removal, because the TS e5_c joint fit sits at E = 0 with alpha about 0.05, a shape the controls did not simulate, and power at +0.10 nats is 26 of 50. The non-blocking MDE controls ran after `real_data.py`; the blocking gates ran before it. Rerun note (QA 12-01-2026): under `python3 -P`, the scripts import `common` only when the working directory is on the import path. On skampere1, a `PYTHONPATH` ending in `:` provides it. Elsewhere, run `PYTHONPATH=. python3 -P ...` from this folder. The `-P` sentence above is part of the hashed text and is left unchanged. Tables, MDE curve, caveats and QA response: [results.md](results.md).

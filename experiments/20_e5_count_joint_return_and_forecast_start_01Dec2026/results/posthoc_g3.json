@@ -1,0 +1,22 @@
+{
+ "porian_owt2_bc": {
+  "replicates": 200,
+  "false_wins": 0,
+  "rate": 0.0
+ },
+ "porian_owt2_ts": {
+  "replicates": 200,
+  "false_wins": 0,
+  "rate": 0.0
+ },
+ "porian_rw_bc": {
+  "replicates": 200,
+  "false_wins": 0,
+  "rate": 0.0
+ },
+ "porian_rw_ts": {
+  "replicates": 200,
+  "false_wins": 45,
+  "rate": 0.225
+ }
+}

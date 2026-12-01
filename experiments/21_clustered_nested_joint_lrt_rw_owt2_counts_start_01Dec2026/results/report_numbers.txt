@@ -1,0 +1,119 @@
+## Design grids
+1. rw TS: 65 points, 16 widths, 16 training runs, N_tied 5.173e+06 to 9.017e+08, D/N_tied 5.000 to 80.000, sd 0.0019 to 0.0619, sd at width 96 0.0619; width-96 count tied 5.173e+06, e5_c 4.925e+05, nonemb 3.318e+05.
+2. rw BC: 59 points, 16 widths, 59 training runs, N_tied 5.173e+06 to 9.017e+08, D/N_tied 5.052 to 77.732, sd 0.0019 to 0.0619, sd at width 96 0.0619; width-96 count tied 5.173e+06, e5_c 4.925e+05, nonemb 3.318e+05.
+3. owt2 TS: 65 points, 16 widths, 16 training runs, N_tied 5.173e+06 to 9.017e+08, D/N_tied 5.000 to 80.000, sd 0.0027 to 0.0344, sd at width 96 0.0123; width-96 count tied 5.173e+06, e5_c 4.925e+05, nonemb 3.318e+05.
+4. owt2 BC: 59 points, 16 widths, 59 training runs, N_tied 5.173e+06 to 9.017e+08, D/N_tied 5.052 to 77.732, sd 0.0027 to 0.0344, sd at width 96 0.0123; width-96 count tied 5.173e+06, e5_c 4.925e+05, nonemb 3.318e+05.
+5. rw TS parity with folder 19 design_rw.csv: 65 of 65 points, exact equality on k, width, N_tied, D, y: True; sd rows not bit-identical 5, sd max relative difference 2.22e-16.
+6. owt2 TS parity with folder 19 design_owt2.csv: 65 of 65 points, exact equality on k, width, N_tied, D, y: True; sd rows not bit-identical 0, sd max relative difference 0.00e+00.
+
+## Software checks
+7. test_clustered.txt: 11 PASS lines, 0 FAIL lines.
+8. test_nested_lrt_folder19.txt: 17 PASS lines, 0 FAIL lines.
+
+## Controls per grid (B = 200 width-RE draws per replicate; detect = p at most 0.05)
+9. rw TS tied, G1 null, independent noise: 3 of 100 detections (95% Wilson 0.01 to 0.08); median p 0.5224, median icc_hat 0.000, median fitted fast term at width 96 0.049 nats; rule detections <= 10 of 100, PASSED.
+10. rw TS tied, G2 null, rho 0.5 within a width: 9 of 100 detections (95% Wilson 0.05 to 0.16); median p 0.5075, median icc_hat 0.472, median fitted fast term at width 96 0.052 nats; rule detections <= 10 of 100, PASSED.
+11. rw TS tied, G3 planted +0.30, rho 0.5: 98 of 100 detections (95% Wilson 0.93 to 0.99); median p 0.0050, median icc_hat 0.750, median fitted fast term at width 96 0.340 nats; rule detections >= 80 of 100, PASSED.
+12. rw TS tied, MDE planted +0.20, rho 0.5: 42 of 50 detections (95% Wilson 0.71 to 0.92); median p 0.0174, median icc_hat 0.632, median fitted fast term at width 96 0.368 nats; descriptive.
+13. rw TS tied, MDE planted +0.10, rho 0.5: 24 of 50 detections (95% Wilson 0.35 to 0.61); median p 0.0572, median icc_hat 0.550, median fitted fast term at width 96 0.180 nats; descriptive.
+14. rw TS tied, MDE null, rho 0.8: 4 of 50 detections (95% Wilson 0.03 to 0.19); median p 0.4627, median icc_hat 0.814, median fitted fast term at width 96 0.097 nats; descriptive.
+15. rw TS e5_c, G1 null, independent noise: 4 of 100 detections (95% Wilson 0.02 to 0.10); median p 0.6045, median icc_hat 0.000, median fitted fast term at width 96 0.016 nats; rule detections <= 10 of 100, PASSED.
+16. rw TS e5_c, G2 null, rho 0.5 within a width: 7 of 100 detections (95% Wilson 0.03 to 0.14); median p 0.4751, median icc_hat 0.458, median fitted fast term at width 96 0.091 nats; rule detections <= 10 of 100, PASSED.
+17. rw TS e5_c, G3 planted +0.30, rho 0.5: 95 of 100 detections (95% Wilson 0.89 to 0.98); median p 0.0050, median icc_hat 0.671, median fitted fast term at width 96 0.350 nats; rule detections >= 80 of 100, PASSED.
+18. rw TS e5_c, MDE planted +0.20, rho 0.5: 28 of 50 detections (95% Wilson 0.42 to 0.69); median p 0.0299, median icc_hat 0.572, median fitted fast term at width 96 0.234 nats; descriptive.
+19. rw TS e5_c, MDE planted +0.10, rho 0.5: 15 of 50 detections (95% Wilson 0.19 to 0.44); median p 0.1343, median icc_hat 0.487, median fitted fast term at width 96 0.194 nats; descriptive.
+20. rw TS e5_c, MDE null, rho 0.8: 3 of 50 detections (95% Wilson 0.02 to 0.16); median p 0.5199, median icc_hat 0.796, median fitted fast term at width 96 0.062 nats; descriptive.
+21. rw TS nonemb, G1 null, independent noise: 0 of 100 detections (95% Wilson 0.00 to 0.04); median p 0.5224, median icc_hat 0.000, median fitted fast term at width 96 0.031 nats; rule detections <= 10 of 100, PASSED.
+22. rw TS nonemb, G2 null, rho 0.5 within a width: 5 of 100 detections (95% Wilson 0.02 to 0.11); median p 0.4677, median icc_hat 0.469, median fitted fast term at width 96 0.064 nats; rule detections <= 10 of 100, PASSED.
+23. rw TS nonemb, G3 planted +0.30, rho 0.5: 91 of 100 detections (95% Wilson 0.84 to 0.95); median p 0.0100, median icc_hat 0.652, median fitted fast term at width 96 0.342 nats; rule detections >= 80 of 100, PASSED.
+24. rw TS nonemb, MDE planted +0.20, rho 0.5: 29 of 50 detections (95% Wilson 0.44 to 0.71); median p 0.0348, median icc_hat 0.578, median fitted fast term at width 96 0.321 nats; descriptive.
+25. rw TS nonemb, MDE planted +0.10, rho 0.5: 9 of 50 detections (95% Wilson 0.10 to 0.31); median p 0.2139, median icc_hat 0.445, median fitted fast term at width 96 0.143 nats; descriptive.
+26. rw TS nonemb, MDE null, rho 0.8: 1 of 50 detections (95% Wilson 0.00 to 0.10); median p 0.5796, median icc_hat 0.808, median fitted fast term at width 96 0.044 nats; descriptive.
+27. rw BC tied, G1 null, independent noise: 4 of 100 detections (95% Wilson 0.02 to 0.10); median p 0.5000, median icc_hat 0.000, median fitted fast term at width 96 0.040 nats; rule detections <= 10 of 100, PASSED.
+28. rw BC tied, G2 null, rho 0.5 within a width: 5 of 100 detections (95% Wilson 0.02 to 0.11); median p 0.5721, median icc_hat 0.452, median fitted fast term at width 96 0.074 nats; rule detections <= 10 of 100, PASSED.
+29. rw BC tied, G3 planted +0.30, rho 0.5: 100 of 100 detections (95% Wilson 0.96 to 1.00); median p 0.0050, median icc_hat 0.781, median fitted fast term at width 96 0.306 nats; rule detections >= 80 of 100, PASSED.
+30. rw BC tied, MDE planted +0.20, rho 0.5: 40 of 50 detections (95% Wilson 0.67 to 0.89); median p 0.0124, median icc_hat 0.659, median fitted fast term at width 96 0.190 nats; descriptive.
+31. rw BC tied, MDE planted +0.10, rho 0.5: 20 of 50 detections (95% Wilson 0.28 to 0.54); median p 0.0647, median icc_hat 0.524, median fitted fast term at width 96 0.133 nats; descriptive.
+32. rw BC tied, MDE null, rho 0.8: 2 of 50 detections (95% Wilson 0.01 to 0.13); median p 0.6219, median icc_hat 0.795, median fitted fast term at width 96 0.075 nats; descriptive.
+33. rw BC e5_c, G1 null, independent noise: 6 of 100 detections (95% Wilson 0.03 to 0.12); median p 0.5075, median icc_hat 0.000, median fitted fast term at width 96 0.048 nats; rule detections <= 10 of 100, PASSED.
+34. rw BC e5_c, G2 null, rho 0.5 within a width: 3 of 100 detections (95% Wilson 0.01 to 0.08); median p 0.5075, median icc_hat 0.452, median fitted fast term at width 96 0.052 nats; rule detections <= 10 of 100, PASSED.
+35. rw BC e5_c, G3 planted +0.30, rho 0.5: 90 of 100 detections (95% Wilson 0.83 to 0.94); median p 0.0100, median icc_hat 0.627, median fitted fast term at width 96 0.285 nats; rule detections >= 80 of 100, PASSED.
+36. rw BC e5_c, MDE planted +0.20, rho 0.5: 33 of 50 detections (95% Wilson 0.52 to 0.78); median p 0.0323, median icc_hat 0.533, median fitted fast term at width 96 0.226 nats; descriptive.
+37. rw BC e5_c, MDE planted +0.10, rho 0.5: 18 of 50 detections (95% Wilson 0.24 to 0.50); median p 0.1318, median icc_hat 0.475, median fitted fast term at width 96 0.165 nats; descriptive.
+38. rw BC e5_c, MDE null, rho 0.8: 1 of 50 detections (95% Wilson 0.00 to 0.10); median p 0.5995, median icc_hat 0.818, median fitted fast term at width 96 0.157 nats; descriptive.
+39. rw BC nonemb, G1 null, independent noise: 5 of 100 detections (95% Wilson 0.02 to 0.11); median p 0.4552, median icc_hat 0.000, median fitted fast term at width 96 0.041 nats; rule detections <= 10 of 100, PASSED.
+40. rw BC nonemb, G2 null, rho 0.5 within a width: 7 of 100 detections (95% Wilson 0.03 to 0.14); median p 0.4104, median icc_hat 0.433, median fitted fast term at width 96 0.092 nats; rule detections <= 10 of 100, PASSED.
+41. rw BC nonemb, G3 planted +0.30, rho 0.5: 95 of 100 detections (95% Wilson 0.89 to 0.98); median p 0.0100, median icc_hat 0.659, median fitted fast term at width 96 0.341 nats; rule detections >= 80 of 100, PASSED.
+42. rw BC nonemb, MDE planted +0.20, rho 0.5: 31 of 50 detections (95% Wilson 0.48 to 0.74); median p 0.0348, median icc_hat 0.525, median fitted fast term at width 96 0.198 nats; descriptive.
+43. rw BC nonemb, MDE planted +0.10, rho 0.5: 18 of 50 detections (95% Wilson 0.24 to 0.50); median p 0.1144, median icc_hat 0.498, median fitted fast term at width 96 0.143 nats; descriptive.
+44. rw BC nonemb, MDE null, rho 0.8: 1 of 50 detections (95% Wilson 0.00 to 0.10); median p 0.5274, median icc_hat 0.794, median fitted fast term at width 96 0.087 nats; descriptive.
+45. owt2 TS tied, G1 null, independent noise: 3 of 100 detections (95% Wilson 0.01 to 0.08); median p 0.4378, median icc_hat 0.000, median fitted fast term at width 96 0.011 nats; rule detections <= 10 of 100, PASSED.
+46. owt2 TS tied, G2 null, rho 0.5 within a width: 4 of 100 detections (95% Wilson 0.02 to 0.10); median p 0.3657, median icc_hat 0.444, median fitted fast term at width 96 0.030 nats; rule detections <= 10 of 100, PASSED.
+47. owt2 TS tied, G3 planted +0.30, rho 0.5: 100 of 100 detections (95% Wilson 0.96 to 1.00); median p 0.0050, median icc_hat 0.798, median fitted fast term at width 96 0.355 nats; rule detections >= 80 of 100, PASSED.
+48. owt2 TS tied, MDE planted +0.20, rho 0.5: 50 of 50 detections (95% Wilson 0.93 to 1.00); median p 0.0050, median icc_hat 0.691, median fitted fast term at width 96 0.393 nats; descriptive.
+49. owt2 TS tied, MDE planted +0.10, rho 0.5: 36 of 50 detections (95% Wilson 0.58 to 0.83); median p 0.0224, median icc_hat 0.574, median fitted fast term at width 96 0.353 nats; descriptive.
+50. owt2 TS tied, MDE null, rho 0.8: 2 of 50 detections (95% Wilson 0.01 to 0.13); median p 0.4900, median icc_hat 0.807, median fitted fast term at width 96 0.137 nats; descriptive.
+51. owt2 TS e5_c, G1 null, independent noise: 1 of 100 detections (95% Wilson 0.00 to 0.05); median p 0.5920, median icc_hat 0.000, median fitted fast term at width 96 0.011 nats; rule detections <= 10 of 100, PASSED.
+52. owt2 TS e5_c, G2 null, rho 0.5 within a width: 8 of 100 detections (95% Wilson 0.04 to 0.15); median p 0.5149, median icc_hat 0.468, median fitted fast term at width 96 0.039 nats; rule detections <= 10 of 100, PASSED.
+53. owt2 TS e5_c, G3 planted +0.30, rho 0.5: 100 of 100 detections (95% Wilson 0.96 to 1.00); median p 0.0050, median icc_hat 0.716, median fitted fast term at width 96 0.331 nats; rule detections >= 80 of 100, PASSED.
+54. owt2 TS e5_c, MDE planted +0.20, rho 0.5: 48 of 50 detections (95% Wilson 0.87 to 0.99); median p 0.0050, median icc_hat 0.611, median fitted fast term at width 96 0.241 nats; descriptive.
+55. owt2 TS e5_c, MDE planted +0.10, rho 0.5: 26 of 50 detections (95% Wilson 0.39 to 0.65); median p 0.0498, median icc_hat 0.567, median fitted fast term at width 96 0.148 nats; descriptive.
+56. owt2 TS e5_c, MDE null, rho 0.8: 3 of 50 detections (95% Wilson 0.02 to 0.16); median p 0.5025, median icc_hat 0.797, median fitted fast term at width 96 0.019 nats; descriptive.
+57. owt2 TS nonemb, G1 null, independent noise: 0 of 100 detections (95% Wilson 0.00 to 0.04); median p 0.5348, median icc_hat 0.000, median fitted fast term at width 96 0.013 nats; rule detections <= 10 of 100, PASSED.
+58. owt2 TS nonemb, G2 null, rho 0.5 within a width: 3 of 100 detections (95% Wilson 0.01 to 0.08); median p 0.5498, median icc_hat 0.460, median fitted fast term at width 96 0.039 nats; rule detections <= 10 of 100, PASSED.
+59. owt2 TS nonemb, G3 planted +0.30, rho 0.5: 98 of 100 detections (95% Wilson 0.93 to 0.99); median p 0.0050, median icc_hat 0.676, median fitted fast term at width 96 0.333 nats; rule detections >= 80 of 100, PASSED.
+60. owt2 TS nonemb, MDE planted +0.20, rho 0.5: 40 of 50 detections (95% Wilson 0.67 to 0.89); median p 0.0149, median icc_hat 0.648, median fitted fast term at width 96 0.237 nats; descriptive.
+61. owt2 TS nonemb, MDE planted +0.10, rho 0.5: 14 of 50 detections (95% Wilson 0.17 to 0.42); median p 0.1716, median icc_hat 0.512, median fitted fast term at width 96 0.101 nats; descriptive.
+62. owt2 TS nonemb, MDE null, rho 0.8: 2 of 50 detections (95% Wilson 0.01 to 0.13); median p 0.3980, median icc_hat 0.799, median fitted fast term at width 96 0.099 nats; descriptive.
+63. owt2 BC tied, G1 null, independent noise: 6 of 100 detections (95% Wilson 0.03 to 0.12); median p 0.4602, median icc_hat 0.000, median fitted fast term at width 96 0.017 nats; rule detections <= 10 of 100, PASSED.
+64. owt2 BC tied, G2 null, rho 0.5 within a width: 2 of 100 detections (95% Wilson 0.01 to 0.07); median p 0.4925, median icc_hat 0.477, median fitted fast term at width 96 0.018 nats; rule detections <= 10 of 100, PASSED.
+65. owt2 BC tied, G3 planted +0.30, rho 0.5: 99 of 100 detections (95% Wilson 0.95 to 1.00); median p 0.0050, median icc_hat 0.819, median fitted fast term at width 96 0.303 nats; rule detections >= 80 of 100, PASSED.
+66. owt2 BC tied, MDE planted +0.20, rho 0.5: 49 of 50 detections (95% Wilson 0.90 to 1.00); median p 0.0050, median icc_hat 0.721, median fitted fast term at width 96 0.182 nats; descriptive.
+67. owt2 BC tied, MDE planted +0.10, rho 0.5: 29 of 50 detections (95% Wilson 0.44 to 0.71); median p 0.0299, median icc_hat 0.605, median fitted fast term at width 96 0.118 nats; descriptive.
+68. owt2 BC tied, MDE null, rho 0.8: 4 of 50 detections (95% Wilson 0.03 to 0.19); median p 0.5473, median icc_hat 0.803, median fitted fast term at width 96 0.044 nats; descriptive.
+69. owt2 BC e5_c, G1 null, independent noise: 3 of 100 detections (95% Wilson 0.01 to 0.08); median p 0.5100, median icc_hat 0.000, median fitted fast term at width 96 0.017 nats; rule detections <= 10 of 100, PASSED.
+70. owt2 BC e5_c, G2 null, rho 0.5 within a width: 7 of 100 detections (95% Wilson 0.03 to 0.14); median p 0.4254, median icc_hat 0.434, median fitted fast term at width 96 0.030 nats; rule detections <= 10 of 100, PASSED.
+71. owt2 BC e5_c, G3 planted +0.30, rho 0.5: 100 of 100 detections (95% Wilson 0.96 to 1.00); median p 0.0050, median icc_hat 0.679, median fitted fast term at width 96 0.315 nats; rule detections >= 80 of 100, PASSED.
+72. owt2 BC e5_c, MDE planted +0.20, rho 0.5: 45 of 50 detections (95% Wilson 0.79 to 0.96); median p 0.0100, median icc_hat 0.565, median fitted fast term at width 96 0.233 nats; descriptive.
+73. owt2 BC e5_c, MDE planted +0.10, rho 0.5: 17 of 50 detections (95% Wilson 0.22 to 0.48); median p 0.0796, median icc_hat 0.503, median fitted fast term at width 96 0.188 nats; descriptive.
+74. owt2 BC e5_c, MDE null, rho 0.8: 1 of 50 detections (95% Wilson 0.00 to 0.10); median p 0.5000, median icc_hat 0.763, median fitted fast term at width 96 0.011 nats; descriptive.
+75. owt2 BC nonemb, G1 null, independent noise: 4 of 100 detections (95% Wilson 0.02 to 0.10); median p 0.5199, median icc_hat 0.000, median fitted fast term at width 96 0.006 nats; rule detections <= 10 of 100, PASSED.
+76. owt2 BC nonemb, G2 null, rho 0.5 within a width: 7 of 100 detections (95% Wilson 0.03 to 0.14); median p 0.3930, median icc_hat 0.452, median fitted fast term at width 96 0.045 nats; rule detections <= 10 of 100, PASSED.
+77. owt2 BC nonemb, G3 planted +0.30, rho 0.5: 96 of 100 detections (95% Wilson 0.90 to 0.98); median p 0.0050, median icc_hat 0.627, median fitted fast term at width 96 0.339 nats; rule detections >= 80 of 100, PASSED.
+78. owt2 BC nonemb, MDE planted +0.20, rho 0.5: 39 of 50 detections (95% Wilson 0.65 to 0.87); median p 0.0100, median icc_hat 0.561, median fitted fast term at width 96 0.191 nats; descriptive.
+79. owt2 BC nonemb, MDE planted +0.10, rho 0.5: 17 of 50 detections (95% Wilson 0.22 to 0.48); median p 0.1119, median icc_hat 0.489, median fitted fast term at width 96 0.430 nats; descriptive.
+80. owt2 BC nonemb, MDE null, rho 0.8: 4 of 50 detections (95% Wilson 0.03 to 0.19); median p 0.4129, median icc_hat 0.791, median fitted fast term at width 96 0.068 nats; descriptive.
+
+## Gate verdict per grid
+81. rw TS tied: G1 3 of 100, G2 9 of 100, G3 98 of 100; gated in: True.
+82. rw TS e5_c: G1 4 of 100, G2 7 of 100, G3 95 of 100; gated in: True.
+83. rw TS nonemb: G1 0 of 100, G2 5 of 100, G3 91 of 100; gated in: True.
+84. rw BC tied: G1 4 of 100, G2 5 of 100, G3 100 of 100; gated in: True.
+85. rw BC e5_c: G1 6 of 100, G2 3 of 100, G3 90 of 100; gated in: True.
+86. rw BC nonemb: G1 5 of 100, G2 7 of 100, G3 95 of 100; gated in: True.
+87. owt2 TS tied: G1 3 of 100, G2 4 of 100, G3 100 of 100; gated in: True.
+88. owt2 TS e5_c: G1 1 of 100, G2 8 of 100, G3 100 of 100; gated in: True.
+89. owt2 TS nonemb: G1 0 of 100, G2 3 of 100, G3 98 of 100; gated in: True.
+90. owt2 BC tied: G1 6 of 100, G2 2 of 100, G3 99 of 100; gated in: True.
+91. owt2 BC e5_c: G1 3 of 100, G2 7 of 100, G3 100 of 100; gated in: True.
+92. owt2 BC nonemb: G1 4 of 100, G2 7 of 100, G3 96 of 100; gated in: True.
+
+## Real-data stage (B = 1000 draws per test; gated grids only)
+93. owt2/TS/tied: T 4.652; width-RE p 0.021978; independent p 0.037962; tau2_hat 0.000, sigma_eps2_hat 90.478, icc_hat 0.000, sigma_hat 9.512; fitted fast term at width 96 0.194 nats (by width w96 0.194, w128 0.091, w160 0.053, w224 0.021, w288 0.010); M1 E 1.8125, A 2.4544, B 0.6448, alpha 0.2069, beta 0.3323; M2 E 1.4713, C 5.35, alpha 0.1488, beta 0.3320, gamma 2.0190.
+94. rw/TS/tied: T 1.306; width-RE p 0.239760; independent p 0.241758; tau2_hat 0.000, sigma_eps2_hat 119.795, icc_hat 0.000, sigma_hat 10.945; fitted fast term at width 96 0.255 nats (by width w96 0.255, w128 0.065, w160 0.024, w224 0.004, w288 0.001); M1 E 1.8347, A 2.4166, B 0.7645, alpha 0.1682, beta 0.2543; M2 E 1.6826, C 108.6, alpha 0.1468, beta 0.2538, gamma 3.6838.
+95. rw/TS/e5_c: T 0.018; width-RE p 0.567433; independent p 0.577423; tau2_hat 0.000, sigma_eps2_hat 123.396, icc_hat 0.000, sigma_hat 11.108; fitted fast term at width 96 0.051 nats (by width w96 0.051, w128 0.001, w160 0.000, w224 0.000, w288 0.000); M1 E 0.0000, A 3.6124, B 0.7887, alpha 0.0499, beta 0.2461; M2 E 0.0000, C 0.002231, alpha 0.0499, beta 0.2461, gamma 4.4071.
+96. rw/TS/nonemb: T 0.000; width-RE p 1.000000; independent p 1.000000; tau2_hat 0.000, sigma_eps2_hat 126.898, icc_hat 0.000, sigma_hat 11.265; fitted fast term at width 96 0.000 nats (by width w96 0.000, w128 0.000, w160 0.000, w224 0.000, w288 0.000); M1 E 0.0000, A 3.5883, B 0.7968, alpha 0.0492, beta 0.2436; M2 E 0.0000, C 0, alpha 0.0492, beta 0.2436, gamma 0.3265.
+97. rw/BC/tied: T 0.000; width-RE p 1.000000; independent p 1.000000; tau2_hat 0.000, sigma_eps2_hat 682.369, icc_hat 0.000, sigma_hat 26.122; fitted fast term at width 96 0.000 nats (by width w96 0.000, w128 0.000, w160 0.000, w224 0.000, w288 0.000); M1 E 2.4715, A 3.7832, B 0.7027, alpha 0.4153, beta 0.5179; M2 no better than M1.
+98. rw/BC/e5_c: T 0.000; width-RE p 1.000000; independent p 1.000000; tau2_hat 0.000, sigma_eps2_hat 717.270, icc_hat 0.000, sigma_hat 26.782; fitted fast term at width 96 0.000 nats (by width w96 0.000, w128 0.000, w160 0.000, w224 0.000, w288 0.000); M1 E 2.0790, A 2.1204, B 0.7087, alpha 0.1888, beta 0.5164; M2 E 2.0790, C 0, alpha 0.1888, beta 0.5164, gamma 0.5352.
+99. rw/BC/nonemb: T 0.000; width-RE p 1.000000; independent p 1.000000; tau2_hat 0.000, sigma_eps2_hat 727.603, icc_hat 0.000, sigma_hat 26.974; fitted fast term at width 96 0.000 nats (by width w96 0.000, w128 0.000, w160 0.000, w224 0.000, w288 0.000); M1 E 1.9949, A 2.1346, B 0.7096, alpha 0.1710, beta 0.5163; M2 E 1.9949, C 0, alpha 0.1710, beta 0.5163, gamma 0.3250.
+100. owt2/TS/e5_c: T 0.400; width-RE p 0.236763; independent p 0.213786; tau2_hat 0.000, sigma_eps2_hat 86.052, icc_hat 0.000, sigma_hat 9.276; fitted fast term at width 96 0.042 nats (by width w96 0.042, w128 0.001, w160 0.000, w224 0.000, w288 0.000); M1 E 0.0000, A 3.4828, B 0.6549, alpha 0.0556, beta 0.3281; M2 E 0.0000, C 0.002467, alpha 0.0554, beta 0.3273, gamma 3.9899.
+101. owt2/TS/nonemb: T 0.000; width-RE p 1.000000; independent p 1.000000; tau2_hat 0.000, sigma_eps2_hat 86.625, icc_hat 0.000, sigma_hat 9.307; fitted fast term at width 96 0.000 nats (by width w96 0.000, w128 0.000, w160 0.000, w224 0.000, w288 0.000); M1 E 0.0000, A 3.4566, B 0.6620, alpha 0.0546, beta 0.3250; M2 no better than M1.
+102. owt2/BC/tied: T 0.000; width-RE p 1.000000; independent p 1.000000; tau2_hat 19.896, sigma_eps2_hat 366.213, icc_hat 0.052, sigma_hat 19.650; fitted fast term at width 96 0.000 nats (by width w96 0.000, w128 0.000, w160 0.000, w224 0.000, w288 0.000); M1 E 2.0908, A 3.3380, B 0.6857, alpha 0.3559, beta 0.5766; M2 E 2.0908, C 0, alpha 0.3559, beta 0.5766, gamma 0.5289.
+103. owt2/BC/e5_c: T 0.000; width-RE p 1.000000; independent p 1.000000; tau2_hat 70.540, sigma_eps2_hat 363.597, icc_hat 0.162, sigma_hat 20.836; fitted fast term at width 96 0.000 nats (by width w96 0.000, w128 0.000, w160 0.000, w224 0.000, w288 0.000); M1 E 1.2763, A 2.4705, B 0.6907, alpha 0.1226, beta 0.5768; M2 E 1.2763, C 0, alpha 0.1226, beta 0.5768, gamma 0.2957.
+104. owt2/BC/nonemb: T 0.000; width-RE p 1.000000; independent p 1.000000; tau2_hat 92.522, sigma_eps2_hat 362.643, icc_hat 0.203, sigma_hat 21.335; fitted fast term at width 96 0.000 nats (by width w96 0.000, w128 0.000, w160 0.000, w224 0.000, w288 0.000); M1 E 0.8854, A 2.7861, B 0.6922, alpha 0.0954, beta 0.5769; M2 E 0.8854, C 0, alpha 0.0954, beta 0.5769, gamma 0.3084.
+105. Folder 19 reproduction, owt2 TS tied, independent bootstrap with folder 19's seed: T 4.652, p 0.034965, sigma_hat 9.512.
+106. Decision: CLEARED BY CORRELATION + E5 COUNT; settings meeting the survive rule none; if the fast term were read at either count none; gated e5_c settings ['rw/TS', 'rw/BC', 'owt2/TS', 'owt2/BC']; TS e5_c gated on both datasets True; every gated e5_c p above 0.05 True.
+
+## Run environment
+107. Host skampere1.stanford.edu, Python 3.12.3, numpy 2.2.6, scipy 1.17.1, pandas 3.0.2, 12 workers, 1 BLAS thread each; 5400 of 5400 control replicates; median 17.0 CPU seconds per replicate.
+108. CPU hours: gates 17.00, MDE 8.46, real data 1.20, total 26.66; wall minutes: gates 85.2, MDE 42.4, real data 8.0.

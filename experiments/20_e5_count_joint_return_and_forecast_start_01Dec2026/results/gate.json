@@ -1,0 +1,54 @@
+{
+ "per_grid": {
+  "porian_rw_bc": {
+   "G1_e5_beats_tied": 19,
+   "G1_pass": true,
+   "G2_median_e5_minus_drop2": -0.023768836495750262,
+   "G2_pass": true,
+   "G3_false_wins": 0,
+   "G3_pass": true,
+   "median_e5_minus_tied_on_e5_truth": -0.04253260614602564,
+   "median_e5_minus_tied_on_tied_truth": 0.05368460663199766,
+   "median_e5_minus_drop2_on_tied_truth": 0.06442098342943958,
+   "grid_pass": true
+  },
+  "porian_owt2_bc": {
+   "G1_e5_beats_tied": 20,
+   "G1_pass": true,
+   "G2_median_e5_minus_drop2": -0.028924806952293367,
+   "G2_pass": true,
+   "G3_false_wins": 0,
+   "G3_pass": true,
+   "median_e5_minus_tied_on_e5_truth": -0.04698901173755261,
+   "median_e5_minus_tied_on_tied_truth": 0.06374397914437127,
+   "median_e5_minus_drop2_on_tied_truth": 0.05942530485816479,
+   "grid_pass": true
+  },
+  "porian_rw_ts": {
+   "G1_e5_beats_tied": 20,
+   "G1_pass": true,
+   "G2_median_e5_minus_drop2": -0.015557476398365768,
+   "G2_pass": true,
+   "G3_false_wins": 6,
+   "G3_pass": false,
+   "median_e5_minus_tied_on_e5_truth": -0.03298313613662494,
+   "median_e5_minus_tied_on_tied_truth": 0.003497099949247081,
+   "median_e5_minus_drop2_on_tied_truth": 0.011563250848462787,
+   "grid_pass": false
+  },
+  "porian_owt2_ts": {
+   "G1_e5_beats_tied": 20,
+   "G1_pass": true,
+   "G2_median_e5_minus_drop2": -0.01615021623309535,
+   "G2_pass": true,
+   "G3_false_wins": 0,
+   "G3_pass": true,
+   "median_e5_minus_tied_on_e5_truth": -0.03394484506043528,
+   "median_e5_minus_tied_on_tied_truth": 0.011249970933858471,
+   "median_e5_minus_drop2_on_tied_truth": 0.009377349438976237,
+   "grid_pass": true
+  }
+ },
+ "gate_pass": false,
+ "replicates": 20
+}

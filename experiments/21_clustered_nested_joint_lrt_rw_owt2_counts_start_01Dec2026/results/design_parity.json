@@ -1,0 +1,32 @@
+{
+ "rw": {
+  "points_folder19": 65,
+  "points_here": 65,
+  "exact_columns": [
+   "k",
+   "width",
+   "N_tied",
+   "D",
+   "y"
+  ],
+  "exact_equal": true,
+  "sd_rows_not_bit_identical": 5,
+  "sd_max_rel_diff": 2.220446049250313e-16,
+  "sd_ok": true
+ },
+ "owt2": {
+  "points_folder19": 65,
+  "points_here": 65,
+  "exact_columns": [
+   "k",
+   "width",
+   "N_tied",
+   "D",
+   "y"
+  ],
+  "exact_equal": true,
+  "sd_rows_not_bit_identical": 0,
+  "sd_max_rel_diff": 0.0,
+  "sd_ok": true
+ }
+}

@@ -1,0 +1,42 @@
+{
+  "date": "12-01-2026",
+  "host": "skampere1.stanford.edu",
+  "platform": "Linux-6.8.0-146-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "numpy": "2.2.6",
+  "scipy": "1.17.1",
+  "pandas": "3.0.2",
+  "blas_threads_per_process": 1,
+  "workers": 4,
+  "steps": {
+    "run_controls.py --workers 4": {
+      "user_cpu_s": 85.99,
+      "system_cpu_s": 7.01,
+      "wall_s": 26.0
+    },
+    "run_real.py": {
+      "user_cpu_s": 12.0,
+      "system_cpu_s": 0.92,
+      "wall_s": 12.94
+    },
+    "diagnostics_posthoc.py --workers 4": {
+      "user_cpu_s": 8.71,
+      "system_cpu_s": 0.91,
+      "wall_s": 7.87
+    }
+  },
+  "total_cpu_s": 115.54,
+  "total_cpu_core_hours": 0.032094444444444446,
+  "note": "Timings are the final executions. Before them: a 2-replicate smoke test of run_controls.py and one diagnostics_posthoc.py attempt that stopped on an inverted bound (10.76 s user, 1.93 s system); neither wrote a result file used here.",
+  "repo_pin_python": ">=3.11,<3.12 (this host ran the interpreter above)",
+  "inputs": {
+    "data/data_resolving_discrepancies/experiment_results.pickle.xz": "eae02848c22e72f90d1a08fb4d3f9782941563fd70636a33ce30692ec709bc34",
+    "experiments/dm2_real_ladders/results/seed_sigma.csv": "04271cbe1ab085f119435bf6862fc86803c800b0c8b85cd4a7519e9c15d4f39f"
+  },
+  "code": {
+    "lib23.py": "e9b4c45d912ec4d1e95aa40ec7762525c09da1edcd4f1dfb45ffee6398217219",
+    "run_controls.py": "130c83308d92ddf8691f0cebf1c1c7e61aea3b3fc08329a2cde5f5e4b0bfd877",
+    "run_real.py": "c9b2f212d82a7ba99d91e739cdf36ef8785a14157ad2c9872936b0650c4f837b",
+    "diagnostics_posthoc.py": "0b0aaffa46ff3bdd71abc69b242f65b3217128cf380e805c4af0f7c0ef832890"
+  }
+}

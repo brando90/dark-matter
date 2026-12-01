@@ -1,0 +1,24 @@
+{
+ "final_verdict": "UNRESOLVED (control gate failed)",
+ "rule_outcome_descriptive": "FAIL (condition 1, condition 2, condition 3)",
+ "gate_pass": false,
+ "c1_improvement_tied_minus_e5": {
+  "porian_rw_bc": -0.002646245938843411,
+  "porian_owt2_bc": -0.00048530891661693887,
+  "porian_rw_ts": 0.03107433468301747,
+  "porian_owt2_ts": 0.029264062993850044
+ },
+ "c1_wins": 2,
+ "c1_median": 0.014389377038616553,
+ "c1_holds": false,
+ "c2_gap_e5_minus_drop2": {
+  "porian_rw_bc": 0.01883737544230596,
+  "porian_owt2_bc": 0.019012849599151282,
+  "porian_rw_ts": 0.011707797940550782,
+  "porian_owt2_ts": 0.005226476544414473
+ },
+ "c2_median": 0.01527258669142837,
+ "c2_holds": false,
+ "c3_chin_e5_minus_tied": 0.008983015695587168,
+ "c3_holds": false
+}

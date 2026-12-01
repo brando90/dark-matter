@@ -1,0 +1,13 @@
+{
+ "ref_c": 0.01659374357146154,
+ "ref_rss": 0.009533180501913131,
+ "copy_c": 0.01659374357146154,
+ "copy_rss": 0.009533180501913131,
+ "analyze_c": 0.01659374357146154,
+ "analyze_rss": 0.009533180501913131,
+ "abs_diff_copy_c": 0.0,
+ "abs_diff_copy_rss": 0.0,
+ "abs_diff_analyze_c": 0.0,
+ "abs_diff_analyze_rss": 0.0,
+ "pass_1e-9": true
+}

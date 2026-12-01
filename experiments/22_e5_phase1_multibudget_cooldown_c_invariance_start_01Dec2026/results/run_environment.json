@@ -1,0 +1,21 @@
+{
+ "date": "12-01-2026",
+ "host": "skampere1.stanford.edu",
+ "platform": "Linux-6.8.0-146-generic-x86_64-with-glibc2.39",
+ "python": "3.12.3",
+ "numpy": "2.2.6",
+ "scipy": "1.17.1",
+ "openblas_num_threads": "1",
+ "workers": 6,
+ "B_real": 500,
+ "input_result_json_files": 92,
+ "input_manifest_sha256": "383fc89025fbe4e5e7486b6a2ee6b3cd752ac6dabf7bfb66834d8e39bb0fb407",
+ "input_manifest_rule": "sha256 over sorted lines '<repo-relative path>  <sha256 of file>' joined by newline",
+ "real_wall_s": 81.58259844779968,
+ "real_parent_cpu_s": 25.389144589,
+ "real_worker_cpu_s": 179.912614072,
+ "controls_wall_s": 1371.5675399303436,
+ "controls_worker_cpu_s": 8068.683997575,
+ "controls_parent_cpu_s": 0.40039465799999996,
+ "total_cpu_core_hours": 2.298440597470555
+}

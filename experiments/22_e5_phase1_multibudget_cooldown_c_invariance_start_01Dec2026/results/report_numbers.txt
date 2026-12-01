@@ -1,0 +1,70 @@
+## Inputs and reproduction
+1. Inputs: 92 result.json files read-only; manifest SHA-256 383fc89025fbe4e5e7486b6a2ee6b3cd752ac6dabf7bfb66834d8e39bb0fb407.
+2. Reproduction of folder 11 const@20 M1 on [0, 3] step 0.01: c 0.016593743571 (analysis.json 0.016593743571, analyze.py 0.016593743571), RSS 0.009533180502 (analysis.json 0.009533180502); largest absolute difference 0.0e+00; pass at 1e-9: True.
+
+## Controls (40 datasets per condition, 300 bootstrap draws each, reject = p <= 0.05)
+3. Control width_const@20 (const@20, 30 points): null rejections 3 of 40 (gate <= 6); planted (width) detections 40 of 40 (gate >= 32); dBIC > 0 in 2 of 40 null and 40 of 40 planted; control PASSED.
+4. Control width_cool@20 (cool@20, 30 points): null rejections 1 of 40 (gate <= 6); planted (width) detections 40 of 40 (gate >= 32); dBIC > 0 in 1 of 40 null and 40 of 40 planted; control PASSED.
+5. Control budget_cool (cool@{5,10,20}, 90 points): null rejections 2 of 40 (gate <= 6); planted (budget) detections 40 of 40 (gate >= 32); dBIC > 0 in 0 of 40 null and 40 of 40 planted; control PASSED.
+6. Control budget_const (const@{2.5,5,10,20}, 120 points, const@2.5 to const@20): null rejections 2 of 40 (gate <= 6); planted (budget) detections 40 of 40 (gate >= 32); dBIC > 0 in 0 of 40 null and 40 of 40 planted; control PASSED.
+7. Control joint_fixed_c (90 cool points, c fixed at 0.016594, planted +0.15 nat at w128): null rejections 0 of 40 (gate <= 6); planted (joint_planted) detections 40 of 40 (gate >= 32); dBIC > 0 in 0 of 40 null and 38 of 40 planted; control PASSED.
+8. Control settings: B 300, per-seed sd 0.006, c_const 0.016, c_w [0.2, 0.12, 0.05, 0.02, 0.0], budget drift 2.5: -0.0800, 5: -0.0467, 10: -0.0133, 20: +0.0200, planted gamma 1.4, planted size 0.15 (C 0.1805).
+
+## Check 1: M1 c profile per slice (30 points, grid [-0.07, 1.5] step 0.005 + refinement, c > -0.081)
+9. Check 1 const@2.5: c +0.0604, 95% set [+0.0146, +0.1232], alpha 0.0869, A 6.0390, E_8k 0.0277, E_32k 0.0000, E_50k 0.0259, RSS 0.15505; inside [-0.07, 0.10] False, excludes 0.5 and 1.0 True, pass False.
+10. Check 1 const@5: c +0.0025, 95% set [-0.0130, +0.0198], alpha 0.3156, A 1.8991, E_8k 3.6478, E_32k 3.5397, E_50k 3.5369, RSS 0.04715; inside [-0.07, 0.10] True, excludes 0.5 and 1.0 True, pass True.
+11. Check 1 const@10: c +0.0013, 95% set [-0.0114, +0.0153], alpha 0.2032, A 2.0676, E_8k 3.0618, E_32k 2.9237, E_50k 2.9147, RSS 0.01550; inside [-0.07, 0.10] True, excludes 0.5 and 1.0 True, pass True.
+12. Check 1 const@20: c +0.0166, 95% set [+0.0039, +0.0306], alpha 0.1629, A 2.3691, E_8k 2.5891, E_32k 2.4413, E_50k 2.4392, RSS 0.00953; inside [-0.07, 0.10] True, excludes 0.5 and 1.0 True, pass True.
+13. Check 1 cool@5: c -0.0011, 95% set [-0.0131, +0.0122], alpha 0.3240, A 1.8653, E_8k 3.5434, E_32k 3.4790, E_50k 3.4660, RSS 0.03153; inside [-0.07, 0.10] True, excludes 0.5 and 1.0 True, pass True.
+14. Check 1 cool@10: c -0.0118, 95% set [-0.0232, +0.0007], alpha 0.2042, A 2.0076, E_8k 2.9854, E_32k 2.8492, E_50k 2.8399, RSS 0.01600; inside [-0.07, 0.10] True, excludes 0.5 and 1.0 True, pass True.
+15. Check 1 cool@20: c +0.0173, 95% set [+0.0045, +0.0315], alpha 0.1695, A 2.2932, E_8k 2.5476, E_32k 2.4114, E_50k 2.4085, RSS 0.00959; inside [-0.07, 0.10] True, excludes 0.5 and 1.0 True, pass True.
+
+## Check 2: per-width c_w vs shared c (30 points, k 10 vs 6, 500 bootstrap draws)
+16. Check 2 const@20: T 19.031, p 0.0160 (500 draws), dBIC +5.43, RSS shared 0.00953, per-width 0.00506; shared c +0.0166 (alpha 0.1629); per-width w128 +0.0110, w160 +0.0107, w224 -0.0211, w288 -0.0466, w320 -0.0765 (alpha 0.1628); bootstrap sd 0.01993.
+17. Check 2 cool@20: T 13.824, p 0.0359 (500 draws), dBIC +0.22, RSS shared 0.00959, per-width 0.00605; shared c +0.0173 (alpha 0.1695); per-width w128 +0.0112, w160 +0.0169, w224 -0.0116, w288 -0.0362, w320 -0.0570 (alpha 0.1503); bootstrap sd 0.01999.
+
+## Check 3: per-budget c_r vs shared c (500 bootstrap draws)
+18. Check 3 budget_cool = cool@{5,10,20} (90 points, k 18 vs 16): dBIC -2.27, T 6.726, p 0.0758, RSS shared 0.06156, per-budget 0.05712 (sum of check-1 minima 0.05712); shared c -0.0007; per-budget cool@5 -0.0011, cool@10 -0.0118, cool@20 +0.0173.
+19. Check 3 budget_const = const@{2.5,5,10,20} (120 points, k 24 vs 21): dBIC -1.44, T 12.923, p 0.0120, RSS shared 0.25306, per-budget 0.22722 (sum of check-1 minima 0.22724); shared c +0.0179; per-budget const@2.5 +0.0603, const@5 +0.0025, const@10 +0.0013, const@20 +0.0166.
+
+## Check 4: joint M1_joint vs M2_joint on the 90 cool points (500 bootstrap draws)
+20. Check 4 c fixed at 0.016594: T 7.281, p 0.0040, dBIC -1.72, RSS M1 0.11792, M2 0.10875; M1: c +0.0166, alpha 0.3007, beta 0.4972, A 0.7991, B 0.2532, E 3.3307, 3.2251, 3.2215; M2: alpha 0.0384, beta 0.4953, gamma 4.1884, A 3.9565, B 0.2553, C 0.0999, E 0.1057, 0.0025, 0.0000, fitted fast term mean at w128 0.0585 and at w320 0.0000; residual sd 0.03769.
+21. Check 4 c re-profiled: T 7.355, p 0.0020, dBIC -1.64, RSS M1 0.11561, M2 0.10653; M1: c +0.0002, alpha 0.2769, beta 0.4978, A 0.8104, B 0.2524, E 3.3069, 3.1941, 3.1857; M2: alpha 0.0377, beta 0.4933, gamma 4.1877, A 3.9405, B 0.2572, C 0.0833, E 0.1159, 0.0063, 0.0000, fitted fast term mean at w128 0.0606 and at w320 0.0000; residual sd 0.03755.
+
+## T0 = untied - tied (nats), paired by seed; const: 3 pairs and t-interval; cool: seed 0 only
+22. T0 const@2.5 V 8192: w128 -0.0189 [-0.0334, -0.0044]; w160 +0.0030 [-0.0326, +0.0386]; w224 +0.1099 [-0.5857, +0.8055]; w288 +0.0558 [-0.0807, +0.1924]; w320 -0.0015 [-0.1236, +0.1207].
+23. T0 const@2.5 V 32768: w128 -0.0140 [-0.0978, +0.0699]; w160 -0.0125 [-0.1117, +0.0868]; w224 -0.0227 [-0.0658, +0.0205]; w288 +0.1107 [-0.0516, +0.2730]; w320 +0.0569 [-0.0066, +0.1205].
+24. T0 const@2.5 V 50432: w128 -0.0125 [-0.0493, +0.0244]; w160 -0.0167 [-0.0502, +0.0168]; w224 -0.0053 [-0.0516, +0.0410]; w288 +0.0781 [+0.0244, +0.1318]; w320 +0.0709 [-0.0102, +0.1519].
+25. T0 const@5 V 8192: w128 +0.0497 [-0.1385, +0.2380]; w160 +0.1229 [-0.2824, +0.5283]; w224 +0.0162 [+0.0010, +0.0313]; w288 +0.0074 [-0.0280, +0.0427]; w320 -0.0012 [-0.0849, +0.0825].
+26. T0 const@5 V 32768: w128 -0.0301 [-0.1260, +0.0658]; w160 +0.1140 [-0.0860, +0.3140]; w224 +0.0325 [-0.0302, +0.0952]; w288 +0.0392 [-0.0268, +0.1052]; w320 +0.0424 [+0.0323, +0.0524].
+27. T0 const@5 V 50432: w128 +0.0154 [+0.0003, +0.0305]; w160 +0.1230 [-0.0465, +0.2925]; w224 +0.0542 [-0.0047, +0.1131]; w288 +0.0356 [+0.0247, +0.0465]; w320 +0.0366 [+0.0305, +0.0426].
+28. T0 const@10 V 8192: w128 +0.0142 [+0.0015, +0.0270]; w160 +0.0061 [-0.0752, +0.0874]; w224 +0.0032 [-0.0391, +0.0454]; w288 -0.0058 [-0.0336, +0.0221]; w320 -0.0088 [-0.0638, +0.0462].
+29. T0 const@10 V 32768: w128 -0.0144 [-0.1562, +0.1275]; w160 +0.0278 [+0.0025, +0.0530]; w224 +0.0021 [-0.0353, +0.0394]; w288 +0.0225 [-0.0002, +0.0453]; w320 +0.0235 [+0.0219, +0.0251].
+30. T0 const@10 V 50432: w128 +0.0606 [-0.0117, +0.1328]; w160 +0.0395 [+0.0316, +0.0473]; w224 +0.0270 [+0.0067, +0.0474]; w288 +0.0358 [+0.0081, +0.0636]; w320 +0.0248 [+0.0018, +0.0477].
+31. T0 const@20 V 8192: w128 -0.0049 [-0.0527, +0.0429]; w160 -0.0076 [-0.0715, +0.0563]; w224 -0.0155 [-0.0436, +0.0126]; w288 -0.0107 [-0.0355, +0.0141]; w320 -0.0109 [-0.0430, +0.0212].
+32. T0 const@20 V 32768: w128 -0.0038 [-0.0389, +0.0312]; w160 +0.0095 [-0.0024, +0.0214]; w224 -0.0023 [-0.0281, +0.0235]; w288 +0.0074 [-0.0050, +0.0199]; w320 +0.0123 [+0.0097, +0.0149].
+33. T0 const@20 V 50432: w128 +0.0061 [-0.0281, +0.0402]; w160 +0.0116 [+0.0046, +0.0185]; w224 +0.0116 [-0.0049, +0.0281]; w288 +0.0220 [+0.0078, +0.0361]; w320 +0.0108 [+0.0036, +0.0180].
+34. T0 cool@5 V 8192: w128 -0.0138; w160 +0.0338; w224 +0.0265; w288 -0.0077; w320 -0.0419.
+35. T0 cool@5 V 32768: w128 +0.0220; w160 +0.0347; w224 +0.0099; w288 +0.0125; w320 +0.0444.
+36. T0 cool@5 V 50432: w128 +0.0030; w160 +0.1394; w224 +0.0121; w288 +0.0417; w320 +0.0267.
+37. T0 cool@10 V 8192: w128 +0.0174; w160 -0.0166; w224 +0.0053; w288 -0.0121; w320 -0.0361.
+38. T0 cool@10 V 32768: w128 +0.0349; w160 +0.0236; w224 -0.0048; w288 +0.0126; w320 +0.0217.
+39. T0 cool@10 V 50432: w128 +0.1076; w160 +0.0396; w224 +0.0109; w288 +0.0375; w320 +0.0229.
+40. T0 cool@20 V 8192: w128 +0.0133; w160 -0.0347; w224 -0.0125; w288 -0.0137; w320 -0.0343.
+41. T0 cool@20 V 32768: w128 -0.0158; w160 +0.0095; w224 -0.0110; w288 +0.0005; w320 +0.0078.
+42. T0 cool@20 V 50432: w128 +0.0101; w160 +0.0029; w224 -0.0033; w288 +0.0196; w320 +0.0099.
+
+## Tying-only c_tie(vocab, slice) normalized by the tied ladder's local slope (descriptive)
+43. c_tie const@2.5: V 8192 -0.0371 [-0.2843, +0.2100] (seeds -0.05591 -0.12587 +0.07043); V 32768 -0.0020 [-0.0157, +0.0118] (seeds -0.00059 -0.00803 +0.00277); V 50432 -0.0012 [-0.0228, +0.0204] (seeds +0.00727 -0.00074 -0.01011).
+44. c_tie const@5: V 8192 -0.1235 [-0.5366, +0.2897] (seeds -0.00736 -0.04902 -0.31398); V 32768 -0.0150 [-0.0384, +0.0084] (seeds -0.01463 -0.02461 -0.00579); V 50432 -0.0223 [-0.0462, +0.0016] (seeds -0.02388 -0.01200 -0.03105).
+45. c_tie const@10: V 8192 -0.0246 [-0.1270, +0.0779] (seeds +0.00164 -0.00324 -0.07209); V 32768 -0.0042 [-0.0649, +0.0566] (seeds -0.01924 -0.01730 +0.02407); V 50432 -0.0278 [-0.0487, -0.0070] (seeds -0.03442 -0.03075 -0.01837).
+46. c_tie const@20: V 8192 +0.0297 [-0.0165, +0.0759] (seeds +0.02493 +0.05019 +0.01392); V 32768 -0.0024 [-0.0199, +0.0151] (seeds +0.00156 -0.01050 +0.00180); V 50432 -0.0071 [-0.0188, +0.0047] (seeds -0.00790 -0.01131 -0.00195).
+47. c_tie cool@5: V 8192 -0.0063; V 32768 -0.0166; V 50432 -0.0190.
+48. c_tie cool@10: V 8192 -0.0015; V 32768 -0.0222; V 50432 -0.0385.
+49. c_tie cool@20: V 8192 +0.0360; V 32768 +0.0050; V 50432 -0.0048.
+50. c_tie recovery on near-noiseless synthetic data (21 vocab x slice estimates each): true 0.0: -0.0002 to +0.0004; true 0.016: +0.0146 to +0.0159; true 0.1: +0.0661 to +0.0925.
+51. Check 1 recovery on one synthetic dataset each: null (c 0.016) c +0.0164, +0.0157, +0.0155, +0.0139, +0.0149, +0.0164, +0.0173; budget drift c -0.0800, -0.0470, -0.0128, +0.0201, -0.0466, -0.0130, +0.0159 (slice order const@2.5, const@5, const@10, const@20, cool@5, cool@10, cool@20).
+
+## Verdict and cost
+52. Verdict: FAIL (check 1: FAIL, 2: FAIL, 4: FAIL). Check 1 FAIL (failing slices: const@2.5); check 2 FAIL (const@20: FAIL, cool@20: FAIL); check 3 PASS; check 4 FAIL.
+53. Cost: 2.30 CPU core-hours in total (controls 2.24 core-hours of worker CPU, 22.9 min wall; real tests 0.05 core-hours, 1.4 min wall), 6 workers on skampere1.stanford.edu, Python 3.12.3, NumPy 2.2.6, SciPy 1.17.1.

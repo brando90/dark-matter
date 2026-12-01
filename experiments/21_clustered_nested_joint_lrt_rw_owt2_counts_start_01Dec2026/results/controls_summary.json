@@ -1,0 +1,362 @@
+{
+ "rw": {
+  "TS": {
+   "tied": {
+    "gates": {
+     "G1": {
+      "control": "null_indep",
+      "detections": 3,
+      "replicates": 100,
+      "rule": "<= 10",
+      "complete": true,
+      "passed": true
+     },
+     "G2": {
+      "control": "null_corr05",
+      "detections": 9,
+      "replicates": 100,
+      "rule": "<= 10",
+      "complete": true,
+      "passed": true
+     },
+     "G3": {
+      "control": "fast03_corr05",
+      "detections": 98,
+      "replicates": 100,
+      "rule": ">= 80",
+      "complete": true,
+      "passed": true
+     }
+    },
+    "gated_in": true
+   },
+   "e5_c": {
+    "gates": {
+     "G1": {
+      "control": "null_indep",
+      "detections": 4,
+      "replicates": 100,
+      "rule": "<= 10",
+      "complete": true,
+      "passed": true
+     },
+     "G2": {
+      "control": "null_corr05",
+      "detections": 7,
+      "replicates": 100,
+      "rule": "<= 10",
+      "complete": true,
+      "passed": true
+     },
+     "G3": {
+      "control": "fast03_corr05",
+      "detections": 95,
+      "replicates": 100,
+      "rule": ">= 80",
+      "complete": true,
+      "passed": true
+     }
+    },
+    "gated_in": true
+   },
+   "nonemb": {
+    "gates": {
+     "G1": {
+      "control": "null_indep",
+      "detections": 0,
+      "replicates": 100,
+      "rule": "<= 10",
+      "complete": true,
+      "passed": true
+     },
+     "G2": {
+      "control": "null_corr05",
+      "detections": 5,
+      "replicates": 100,
+      "rule": "<= 10",
+      "complete": true,
+      "passed": true
+     },
+     "G3": {
+      "control": "fast03_corr05",
+      "detections": 91,
+      "replicates": 100,
+      "rule": ">= 80",
+      "complete": true,
+      "passed": true
+     }
+    },
+    "gated_in": true
+   }
+  },
+  "BC": {
+   "tied": {
+    "gates": {
+     "G1": {
+      "control": "null_indep",
+      "detections": 4,
+      "replicates": 100,
+      "rule": "<= 10",
+      "complete": true,
+      "passed": true
+     },
+     "G2": {
+      "control": "null_corr05",
+      "detections": 5,
+      "replicates": 100,
+      "rule": "<= 10",
+      "complete": true,
+      "passed": true
+     },
+     "G3": {
+      "control": "fast03_corr05",
+      "detections": 100,
+      "replicates": 100,
+      "rule": ">= 80",
+      "complete": true,
+      "passed": true
+     }
+    },
+    "gated_in": true
+   },
+   "e5_c": {
+    "gates": {
+     "G1": {
+      "control": "null_indep",
+      "detections": 6,
+      "replicates": 100,
+      "rule": "<= 10",
+      "complete": true,
+      "passed": true
+     },
+     "G2": {
+      "control": "null_corr05",
+      "detections": 3,
+      "replicates": 100,
+      "rule": "<= 10",
+      "complete": true,
+      "passed": true
+     },
+     "G3": {
+      "control": "fast03_corr05",
+      "detections": 90,
+      "replicates": 100,
+      "rule": ">= 80",
+      "complete": true,
+      "passed": true
+     }
+    },
+    "gated_in": true
+   },
+   "nonemb": {
+    "gates": {
+     "G1": {
+      "control": "null_indep",
+      "detections": 5,
+      "replicates": 100,
+      "rule": "<= 10",
+      "complete": true,
+      "passed": true
+     },
+     "G2": {
+      "control": "null_corr05",
+      "detections": 7,
+      "replicates": 100,
+      "rule": "<= 10",
+      "complete": true,
+      "passed": true
+     },
+     "G3": {
+      "control": "fast03_corr05",
+      "detections": 95,
+      "replicates": 100,
+      "rule": ">= 80",
+      "complete": true,
+      "passed": true
+     }
+    },
+    "gated_in": true
+   }
+  }
+ },
+ "owt2": {
+  "TS": {
+   "tied": {
+    "gates": {
+     "G1": {
+      "control": "null_indep",
+      "detections": 3,
+      "replicates": 100,
+      "rule": "<= 10",
+      "complete": true,
+      "passed": true
+     },
+     "G2": {
+      "control": "null_corr05",
+      "detections": 4,
+      "replicates": 100,
+      "rule": "<= 10",
+      "complete": true,
+      "passed": true
+     },
+     "G3": {
+      "control": "fast03_corr05",
+      "detections": 100,
+      "replicates": 100,
+      "rule": ">= 80",
+      "complete": true,
+      "passed": true
+     }
+    },
+    "gated_in": true
+   },
+   "e5_c": {
+    "gates": {
+     "G1": {
+      "control": "null_indep",
+      "detections": 1,
+      "replicates": 100,
+      "rule": "<= 10",
+      "complete": true,
+      "passed": true
+     },
+     "G2": {
+      "control": "null_corr05",
+      "detections": 8,
+      "replicates": 100,
+      "rule": "<= 10",
+      "complete": true,
+      "passed": true
+     },
+     "G3": {
+      "control": "fast03_corr05",
+      "detections": 100,
+      "replicates": 100,
+      "rule": ">= 80",
+      "complete": true,
+      "passed": true
+     }
+    },
+    "gated_in": true
+   },
+   "nonemb": {
+    "gates": {
+     "G1": {
+      "control": "null_indep",
+      "detections": 0,
+      "replicates": 100,
+      "rule": "<= 10",
+      "complete": true,
+      "passed": true
+     },
+     "G2": {
+      "control": "null_corr05",
+      "detections": 3,
+      "replicates": 100,
+      "rule": "<= 10",
+      "complete": true,
+      "passed": true
+     },
+     "G3": {
+      "control": "fast03_corr05",
+      "detections": 98,
+      "replicates": 100,
+      "rule": ">= 80",
+      "complete": true,
+      "passed": true
+     }
+    },
+    "gated_in": true
+   }
+  },
+  "BC": {
+   "tied": {
+    "gates": {
+     "G1": {
+      "control": "null_indep",
+      "detections": 6,
+      "replicates": 100,
+      "rule": "<= 10",
+      "complete": true,
+      "passed": true
+     },
+     "G2": {
+      "control": "null_corr05",
+      "detections": 2,
+      "replicates": 100,
+      "rule": "<= 10",
+      "complete": true,
+      "passed": true
+     },
+     "G3": {
+      "control": "fast03_corr05",
+      "detections": 99,
+      "replicates": 100,
+      "rule": ">= 80",
+      "complete": true,
+      "passed": true
+     }
+    },
+    "gated_in": true
+   },
+   "e5_c": {
+    "gates": {
+     "G1": {
+      "control": "null_indep",
+      "detections": 3,
+      "replicates": 100,
+      "rule": "<= 10",
+      "complete": true,
+      "passed": true
+     },
+     "G2": {
+      "control": "null_corr05",
+      "detections": 7,
+      "replicates": 100,
+      "rule": "<= 10",
+      "complete": true,
+      "passed": true
+     },
+     "G3": {
+      "control": "fast03_corr05",
+      "detections": 100,
+      "replicates": 100,
+      "rule": ">= 80",
+      "complete": true,
+      "passed": true
+     }
+    },
+    "gated_in": true
+   },
+   "nonemb": {
+    "gates": {
+     "G1": {
+      "control": "null_indep",
+      "detections": 4,
+      "replicates": 100,
+      "rule": "<= 10",
+      "complete": true,
+      "passed": true
+     },
+     "G2": {
+      "control": "null_corr05",
+      "detections": 7,
+      "replicates": 100,
+      "rule": "<= 10",
+      "complete": true,
+      "passed": true
+     },
+     "G3": {
+      "control": "fast03_corr05",
+      "detections": 96,
+      "replicates": 100,
+      "rule": ">= 80",
+      "complete": true,
+      "passed": true
+     }
+    },
+    "gated_in": true
+   }
+  }
+ }
+}

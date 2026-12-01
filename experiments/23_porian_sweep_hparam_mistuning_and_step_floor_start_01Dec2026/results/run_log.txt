@@ -1,0 +1,4 @@
+2026-12-01 10:56:14 PST run_controls.py start (no real loss read)
+2026-12-01 10:56:39 PST run_controls.py done G1=False G2=True wall=25.0s main_cpu=2.3s
+2026-12-01 10:57:30 PST run_real.py start; controls G1=False G2=True
+2026-12-01 10:57:42 PST run_real.py done verdict=UNRESOLVED (control gate failed) wall=11.5s

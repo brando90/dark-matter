@@ -1,0 +1,52 @@
+{
+ "date": "12-01-2026",
+ "ran_by": "Claude Code (Claude Agent SDK harness), model Claude Opus 5.5 (claude-opus-5-5); reasoning effort not exposed to the model",
+ "host": "skampere1.stanford.edu",
+ "platform": "Linux-6.8.0-146-generic-x86_64-with-glibc2.39",
+ "cpu_count": 128,
+ "python": "3.12.3",
+ "numpy": "2.2.6",
+ "scipy": "1.17.1",
+ "pandas": "3.0.2",
+ "blas_threads_per_worker": 1,
+ "workers": 12,
+ "control_replicates": 5400,
+ "control_replicates_planned": 5400,
+ "cpu_seconds": {
+  "controls_gates": 61200.63518756702,
+  "controls_mde": 30446.979647558015,
+  "real_data": 4321.727337809,
+  "total": 95969.34217293405
+ },
+ "cpu_hours_total": 26.65815060359279,
+ "wall_seconds": {
+  "controls_gates": {
+   "replicates": 3600,
+   "planned": 3600,
+   "wall_seconds": 5112
+  },
+  "controls_mde": {
+   "replicates": 1800,
+   "planned": 1800,
+   "wall_seconds": 2542
+  },
+  "real_data": 479.45957612991333
+ },
+ "median_cpu_seconds_per_control_replicate": 17.034660291499947,
+ "inputs_sha256": {
+  "data/data_resolving_discrepancies/experiment_results.pickle.xz": "eae02848c22e72f90d1a08fb4d3f9782941563fd70636a33ce30692ec709bc34",
+  "experiments/dm2_real_ladders/results/seed_sigma.csv": "04271cbe1ab085f119435bf6862fc86803c800b0c8b85cd4a7519e9c15d4f39f",
+  "experiments/19_token_budget_nested_lrt_controls_first_start_27Nov2026_end_27Nov2026/results/design_rw.csv": "68bae5c120dca415681f562ca9cac4f63dcb7d5eb2e1a2a8d8f363f29e2d45e4",
+  "experiments/19_token_budget_nested_lrt_controls_first_start_27Nov2026_end_27Nov2026/results/design_owt2.csv": "ad29bc29b3dddc879c54088e15ede3b669bf63c21134f9b5099f7a9552cf48c2",
+  "experiments/11_e5_embedding_ladder_runs/out/phase1/analysis.json": "8a81d854cb9514b7fa63465a812c05b9632c7eb98a30793a456c0232b3e53c77",
+  "py_src/nested_joint_lrt.py": "b9d9e86c18861e090fc93280af37f8b47cf08c1228cbade56ac62588cb028cf0",
+  "py_src/safe_pickle.py": "e6109f0c9f96e031326af850c51b8a0b3d01bbbe360663e1228811e57a60cec1",
+  "py_src/scaling_laws_fit.py": "46c881a3ed54b05e3818ab4a225fede3a8af07c6f839669548fcc9a9414151d6"
+ },
+ "prereg_hashes_before_controls": [
+  "5f02d6c72263ccae779cecb6126217edd6b87daa939d9227bfbca35f941fd2a1  README.md",
+  "61a040ee9df5937cd373a6c99277f6ae6b4fd47a63813d64f1994e24fc1ab9b0  controls.py",
+  "6d36a4101e88f7a2583d1ed56abf34ff0be345ec57e6250a2ae705fac0676dd7  common.py",
+  "2026-12-01T10:56:20-08:00"
+ ]
+}

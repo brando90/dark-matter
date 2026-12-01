@@ -1,0 +1,12 @@
+PASS MoM: independent noise gives small tau2 tau2=0.0040 sigma_eps2=1.0119
+PASS MoM: rho 0.5 noise gives icc near 0.5 icc=0.504
+PASS MoM: sigma_eps2 floor and total preserved tau2=2.17e-20 s2=0.000501
+PASS width_groups: labels and count
+PASS MoM: rejects a single width
+PASS independent=True equals Design.bootstrap_lrt bit for bit p=0.8462
+PASS width RE with tau2_hat = 0 equals Design.bootstrap_lrt
+PASS tau2_hat = 0 reduces to folder 19's bootstrap bit for bit p=0.7778
+PASS rho 0.8 response on rw TS gives tau2_hat > 0 icc=0.928
+PASS ClusteredDesign rejects mismatched width labels
+PASS counts: e5_c between nonemb and tied
+11 of 11 passed

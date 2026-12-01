@@ -1,0 +1,28 @@
+{
+ "verdict": "FAIL (check 1: FAIL, 2: FAIL, 4: FAIL)",
+ "checks": {
+  "1": {
+   "status": "FAIL",
+   "failing_slices": [
+    "const@2.5"
+   ]
+  },
+  "2": {
+   "status": "FAIL",
+   "per_slice": {
+    "const@20": "FAIL",
+    "cool@20": "FAIL"
+   }
+  },
+  "3": {
+   "status": "PASS",
+   "dBIC": -2.273239974629405,
+   "p": 0.07584830339321358
+  },
+  "4": {
+   "status": "FAIL",
+   "p_fixed": 0.003992015968063872,
+   "p_reprofiled": 0.001996007984031936
+  }
+ }
+}

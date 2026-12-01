@@ -1,0 +1,17 @@
+PASS rw bc 100 runs, 16 widths (100, 16)
+PASS rw bc99 99 runs (99, widths 16)
+PASS rw ts 65 points, 16 widths (65, 16)
+PASS rw ts equals folder 19 design (max rel diff 1.989e-16)
+PASS rw e5_c count
+PASS rw tied count = N_nonemb + V w
+PASS owt2 bc 100 runs, 16 widths (100, 16)
+PASS owt2 bc99 99 runs (99, widths 16)
+PASS owt2 ts 65 points, 16 widths (65, 16)
+PASS owt2 ts equals folder 19 design (max rel diff 2.431e-16)
+PASS owt2 e5_c count
+PASS owt2 tied count = N_nonemb + V w
+PASS chinchilla 234 runs / 43 archs (234, 43)
+PASS chinchilla 9 archs < 200M with 37 runs (9, 37)
+PASS noiseless recovery on porian_rw_bc (max rel err 2.72e-08, rmse 2.22e-09)
+PASS noiseless recovery on chinchilla (max rel err 1.06e-08, rmse 3.09e-10)
+ALL PASS
