@@ -48,7 +48,7 @@ Held-out RMSE, median over 20 replicates (\(\sigma = 0.02\)):
 | Separated two-term | 0.0371 | 0.0448 | 0.0385 | 0.0526 | 0.50 | +0.005 |
 | Close two-term | **0.0580** | 0.0654 | 0.0648 | 0.119 | 0.40 | +0.016 |
 | Single term | **0.0309** | 0.0350 | 0.0316 | 0.0338 | 0.40 | +0.004 |
-| Log correction | **0.0315** | 0.0394 | 0.0322 | 0.0388 | 0.35 | +0.008 |
+| Log correction | **0.0315** | 0.0394 | 0.0322 | 0.0342 | 0.35 | +0.008 |
 
 The paired median of (two-term − single) is about 0 in every case, because a collapsed two-term fit copies the single-term error and those replicates sit in the middle of the list. The mean is positive: the active two-term fits have a heavier bad tail. On the separated truth, the 13 replicates that did not collapse have median test RMSE 0.045 against 0.037 for the single term. On the single-term truth, 9 of 20 two-term fits collapse and match the single term; the other 11 have median test RMSE 0.041 against 0.029. Every fit returned `success=True` and every held-out prediction stayed positive.
 
@@ -61,7 +61,7 @@ Parameter recovery on all 36 sizes (median absolute error, and the median fitted
 | Close, truth 0.35 / 0.28 | 0.02 | 0.61 | 0.27 | 0.257 | 0.042 | 10/20 |
 | Single, truth \(\alpha=0.50\) | 0.02 | 0.50 | — | 0.019 | — | — |
 
-\(A\) for the separated law (truth 12649) has a 10th–90th percentile of about \(2.8 \times 10^{3}\) to \(3.4 \times 10^{5}\) at \(\sigma = 0.02\). The slow coefficient is similarly loose (median fitted \(B = 28\) against 25, but the 90th percentile is 147). Quieter noise pulls the fast exponent to 0.51 and still leaves the slow exponent high (median 0.26 against 0.20) with \(B\) median 98 against 25. Close exponents collapse half the time, and when they do not, the fast exponent runs away (median 0.61 against 0.35).
+\(A\) for the separated law (truth 12649) has a 10th–90th percentile of about \(2.8 \times 10^{3}\) to \(3.4 \times 10^{5}\) at \(\sigma = 0.02\). The slow coefficient is similarly loose (median fitted \(B = 28\) against 25, but the 90th percentile is 147). Quieter noise pulls the fast exponent to 0.51 and still leaves the slow exponent high (median 0.26 against 0.20) with \(B\) median 98 against 25. Close exponents collapse half the time, and when they do not, the fast exponent runs away (median 0.55 against 0.35 over the 10 active fits; 0.61 over all 20).
 
 The joint control is the contrast. Median fitted \(\alpha = 0.356\) against 0.35, median \(\gamma = 0.407\) against 0.36, median \(E = 1.83\) against 1.8, all 10 successes. Two exponents are recoverable when they multiply different inputs and the design is a grid. Two exponents of the same \(N\) are not, at a few dozen sizes and 1–2% log noise. The noiseless self-check still recovers both \(N\) exponents, so this is sample size and noise, not a broken optimizer.
 

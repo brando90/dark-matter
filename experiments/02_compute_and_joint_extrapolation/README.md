@@ -63,7 +63,7 @@ Macro RMSE (nats):
 
 On the Chinchilla **compute** split the plain one-term compute law beats the joint law (0.028 vs 0.035). That split is not "predict a larger model": 80% of its test rows use an \(N\) that was already seen at smaller \(C\). On the **size** split, which does hold out larger models, the joint law is clearly better than any one-variable law, and the extra \(N\) term does not move the error (second-term fraction about 0.06 at the median training \(N\)).
 
-The GPT-3 compute split shows a 0.0003 nat edge for the extra term (0.03217 vs 0.03250). The validation-loss windows have an IQR of about 0.01 nats, so that edge is smaller than the binning noise. On the GPT-3 size split the extra term is worse (0.047 vs 0.045).
+The GPT-3 compute split shows a 0.0003 nat edge for the extra term (0.03217 vs 0.03249). The validation-loss windows have an IQR of about 0.01 nats, so that edge is smaller than the binning noise. On the GPT-3 size split the extra term is worse (0.047 vs 0.045).
 
 Pythia joint errors stay large (0.63 nats on the size split). LAMBADA NLL is a poor match to this functional family; the extra term still does not help.
 

@@ -47,7 +47,7 @@ The two-term law does **not** reliably extrapolate better than a single power pl
 | Chinchilla, same rule at \(D/N \approx 15\) | 0.0192 | 0.0192 (collapsed) | **0.0148** | 0.0213 |
 | Chinchilla, same rule at \(D/N \approx 30\) | 0.0163 | 0.0163 (collapsed) | **0.0125** | 0.0948 |
 | GPT-3, mean over 10 token budgets | 0.0250 | 0.0335 | **0.0245** | 0.1266 |
-| GPT-3, median over budgets | **0.0198** | 0.0310 | 0.0202 | 0.1365 |
+| GPT-3, median over budgets | **0.0198** | 0.0310 | 0.0202 | 0.1364 |
 | GPT-3, largest budget only (\(D \sim 2.5\times 10^{11}\)) | 0.0254 | **0.0073** | 0.0264 | 0.1736 |
 | Pythia LAMBADA, largest budget | **0.0377** | 0.0377 (collapsed) | 0.0546 | 0.1510 |
 | Pythia, mean / median over 16 budgets | 0.106 / 0.057 | 0.137 / 0.103 | **0.104 / 0.054** | 0.117 / 0.069 |
@@ -55,7 +55,7 @@ The two-term law does **not** reliably extrapolate better than a single power pl
 What that table is saying:
 
 - On the pre-specified Chinchilla ladder the two-term RMSE is only 0.004 nats below the single term (MAE 0.0447 vs 0.0487). The training Huber objective barely moves, and both curves over-predict every held-out run. Those runs are not monotone in \(N\) (losses 2.38, 2.33, 2.38, 2.37, 2.29, 2.30, 2.21), so a smooth law cannot get a tiny RMSE. At the two sensitivity ratios the second term dies (one exponent is unused) and the RMSE matches the single term. The broken power law wins only the ratio-20 split and is the worst model at ratio 30.
-- On GPT-3 the two-term model wins **1 of 10** budgets, the largest one, where it has 1 degree of freedom (6 training sizes, 5 parameters) and cuts RMSE from 0.025 to 0.007. On the other nine budgets it is tied or worse, and the mean RMSE is higher than the single term (0.033 vs 0.025). That one-budget win is not a stable extrapolation result.
+- On GPT-3 the two-term model has a lower RMSE on 2 of 10 budgets, but only one is a meaningful win: the largest budget, where it has 1 degree of freedom (6 training sizes, 5 parameters) and cuts RMSE from 0.025 to 0.007. The other is a tie (budget 0, lower by \(2\times 10^{-5}\) nats). On the other eight budgets it is tied or worse, and the mean RMSE is higher than the single term (0.033 vs 0.025). That one-budget win is not a stable extrapolation result.
 - On Pythia the two-term model has 0 degrees of freedom at each budget. At the final checkpoint it collapses to the single term (RMSE 0.0377 either way). Across budgets its mean RMSE is worse (0.137 vs 0.106). The earliest budget dominates the mean (single-term RMSE 0.72 there); the median is the fairer one-number summary and still favors the single term over the two-term law. This is downstream NLL, not Pile loss.
 
 Every retained fit returned L-BFGS `success=True`. No held-out prediction was non-positive. Train and test sizes are disjoint, and every test \(N\) is larger than every train \(N\).

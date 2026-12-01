@@ -46,7 +46,7 @@ Held-out RMSE (nats). The AIC winner on every N-only ladder is the single term (
 | Chinchilla \(D/N \approx 20\) | 0.0565 | 0.0523 | 0.0565 | **0.0389** |
 | Epoch \(D/N \approx 20\) | 0.0493 | 0.0493 (collapsed) | 0.0491 | 0.120 |
 | Pythia Pile val | **0.0059** | 0.0059 (collapsed) | 0.0146 | 0.0169 |
-| Porian rw | 0.0800 | 0.0798 (collapsed) | **0.0260** | 0.335 |
+| Porian rw | 0.0799 | 0.0798 (collapsed) | **0.0260** | 0.335 |
 
 The broken-power win is the ColPret Chinchilla coordinate set only. On the Epoch extraction of the same figure the broken power law is the worst model (0.120 versus 0.049), and its training Huber objective is not lower by enough to move AIC (10.0008 versus 6.0009). The log-correction win is the two Porian sizes only: the single term predicts both losses about 0.08 too low, and the log correction lands closer, but AIC still prefers the single term because the training objective drops by \(1.2 \times 10^{-4}\).
 

@@ -1,4 +1,4 @@
-# Results: five CPU checks of the two-term scaling conjecture
+# Results: ten CPU checks of the two-term scaling conjecture
 
 The conjecture, in the naming used by `py_src/conjecture_fits.py`, is
 
@@ -8,7 +8,7 @@ $$
 
 where \(\alpha\) is the fast exponent (it matters at small \(N\)) and \(\beta\) is the slow one. Experiment 06 makes the experiments index use this same naming. The root `README.md` still writes the fast exponent as \(\beta\). The joint baseline is the additive Chinchilla form \(E + A N^{-\alpha} + G D^{-\gamma}\), never the multiplicative form \(A N^{-\alpha} D^{-\beta}\).
 
-All five runs finished on CPU (Python 3.12.3, numpy / scipy / pandas / matplotlib). The repo pin is `>=3.11,<3.12`; this machine has 3.12.3, so the numbers below are from that interpreter. No SNAP, Sherlock, or FarmShare job was required.
+All ten runs finished on CPU (Python 3.12.3, numpy / scipy / pandas / matplotlib). The repo pin is `>=3.11,<3.12`; this machine has 3.12.3, so the numbers below are from that interpreter. No SNAP, Sherlock, or FarmShare job was required.
 
 ## One line each
 
@@ -47,7 +47,7 @@ They are not an optimizer failure. L-BFGS returned `success=True` on every fit c
 
 ## Cluster
 
-None of these five need a GPU or a larger machine. An embedding-width ladder that would need a cluster already lives in `experiments/dm4_embedding_ladder/` and was not run here.
+None of these ten need a GPU or a larger machine. An embedding-width ladder that would need a cluster already lives in `experiments/dm4_embedding_ladder/` and was not run here.
 
 ## Preregistered Porian follow-ups (11-26-2026)
 

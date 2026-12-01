@@ -37,7 +37,7 @@ Row-resample percentiles for the joint law (30/30 successes):
 | \(\gamma\) | 0.467 | 0.389 | 0.512 |
 | \(G\) | \(1.75 \times 10^{4}\) | \(3.3 \times 10^{3}\) | \(4.4 \times 10^{4}\) |
 
-\(\log A\) and \(\alpha\) correlate at 0.999, and \(\log G\) and \(\gamma\) at 0.999 (30 pairs). Exponents move less than prefactors; \(G\) still swings by an order of magnitude. The published \((G, \gamma) = (2085, 0.36)\) sits at the low-\(G\) edge of that cloud and is a worse objective on the full table.
+\(\log A\) and \(\alpha\) correlate at 0.999, and \(\log G\) and \(\gamma\) at 0.9999 (30 pairs). Exponents move less than prefactors; \(G\) still swings by an order of magnitude. The published \((G, \gamma) = (2085, 0.36)\) sits at the low-\(G\) edge of that cloud and is a worse objective on the full table.
 
 Huber delta does not move \(\alpha\) or \(\gamma\) much between \(10^{-4}\) and \(10^{-2}\) (\(\alpha\) stays 0.353–0.356, \(\gamma\) stays 0.453–0.477). At \(\delta = 0.1\) and \(\delta = 10\), where the two very short runs from experiment 03 are no longer downweighted, \(\gamma\) rises to 0.596 and 0.612 and \(G\) rises above \(10^{5}\). The token exponent on this table depends on how those runs are weighted.
 

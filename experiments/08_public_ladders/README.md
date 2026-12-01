@@ -34,7 +34,7 @@ The second \(N\) term still does not improve held-out RMSE. On the Epoch extract
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Epoch \(D/N \approx 20\) | 40 / 10 | 0.0493 | 0.0493 (collapsed) | 0.0491 | 0.120 |
 | Pythia Pile val, 300B tokens | 6 / 2 | 0.0059 | 0.0059 (collapsed) | 0.0146 | 0.0169 |
-| Porian rw | 11 / 2 | 0.0800 | 0.0798 (collapsed) | **0.0260** | 0.335 |
+| Porian rw | 11 / 2 | 0.0799 | 0.0798 (collapsed) | **0.0260** | 0.335 |
 | Porian owt2 | 11 / 2 | 0.0773 | 0.0780 | **0.0255** | 0.318 |
 | C4 scaling | 4 / 2 | 0.296 | 0.296 (saturated, collapsed) | 0.299 | 0.533 |
 
