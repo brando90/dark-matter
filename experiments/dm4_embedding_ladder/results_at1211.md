@@ -4,7 +4,7 @@
 
 **Takeaway:** at width 128 / 8k vocab and 20 tokens per parameter, untied is lower than tied on the const schedule in all three paired seeds: y(const, 20 TPP) tied mean 4.9791 (sd 0.0038), untied mean 4.9603 (sd 0.0068); paired untied minus tied = -0.0187 (per seed -0.0140, -0.0265, -0.0157). n=3, no interval or test run here; the gap is about 3 seed sds but is a single-width, single-vocab look. Cooldown (seed 0 only, as in runs.csv) at 20 TPP: tied 4.8671, untied 4.8471.
 
-y = validation negative log-likelihood per target token on the full val slice (the same y as the G1 gate), read at the 2.5/5/10/20 TPP checkpoints of one const-lr run.
+y = validation negative log-likelihood per NeoX reference token (NLL sum / 5,878,509 reference targets, the same y as the G1 gate; the per-own-token loss is `loss_own` in result.json) on the full val slice, read at the 2.5/5/10/20 TPP checkpoints of one const-lr run.
 
 | run | embeddings | seed | y const 2.5 TPP | y const 5 | y const 10 | y const 20 | y cool@20 | GPU min |
 |---|---|---|---|---|---|---|---|---|

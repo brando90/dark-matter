@@ -10,7 +10,7 @@ Rows read: 458 evals from 92 runs. Phase 2 present: False.
 - M2: c = 0.016, 95% set [0.01, 0.03], alpha 0.068, beta 4.068, B 0.07516, Wald z(B) 1.38, RSS 0.00750
 - dBIC (M1 minus M2, c counted, k 6 vs 8): 0.39
 - bootstrap B: 1000 refits, z 12.33, 95% [0.06314, 0.08622], share B=0 0.00
-- P3: {"status": "needs phase 2: no body with N_nonemb >= 17.7M landed"}
+- P3: {"status": "needs phase 2: no body with N_nonemb >= 17.6M (w384 and up) landed"}
 - **Verdict: interim**. after phase 1 only: c's 95% set under M2 [(0.007237567488425852, 0.025567942838355694, False)] (P1 holds), M1 set [(0.004844851788050207, 0.030551920133346944, False)]; P2 fails; no verdict (P3 needs phase 2)
 
 ## replication (cool@20)
@@ -41,8 +41,8 @@ Rows read: 458 evals from 92 runs. Phase 2 present: False.
 
 ## Gates
 
-- G1 w128: {"n": 3, "seed_mean": 4.732059626615695, "bar": [4.695, 4.795], "pass_": true, "diff_to_porian_slice_adjusted": -0.11494037338430552}
-- G1 w160: {"n": 3, "seed_mean": 4.560555222089501, "bar": [4.501, 4.601], "pass_": true, "diff_to_porian_slice_adjusted": -0.0844447779104982}
+- G1 w128: {"n": 3, "seed_mean": 4.732059626615695, "bar": [4.695, 4.795], "pass_": true, "diff_to_porian_slice_adjusted": -0.012940373384305204}
+- G1 w160: {"n": 3, "seed_mean": 4.560555222089501, "bar": [4.501, 4.601], "pass_": true, "diff_to_porian_slice_adjusted": 0.009555222089501214}
 - G1 w224: {"n": 3, "seed_mean": 4.302039381069367, "porian": 4.335, "diff_raw": -0.03296061893063307, "note": "no slice offset measured for this width; read the raw difference with the offset ~0.05"}
 - G1 w288: {"n": 3, "seed_mean": 4.13495368860763, "porian": 4.169, "diff_raw": -0.03404631139236969, "note": "no slice offset measured for this width; read the raw difference with the offset ~0.05"}
 - G1 w320: {"n": 3, "seed_mean": 4.009549017533923, "porian": 4.045, "diff_raw": -0.03545098246607736, "note": "no slice offset measured for this width; read the raw difference with the offset ~0.05"}

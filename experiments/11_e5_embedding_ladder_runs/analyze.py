@@ -39,7 +39,7 @@ BODY = {128: dict(lr=0.0115, nonemb=1048576), 160: dict(lr=0.0105), 224: dict(lr
         320: dict(lr=0.0074), 384: dict(lr=0.0068), 480: dict(lr=0.0059), 576: dict(lr=0.0051), 640: dict(lr=0.0047),
         704: dict(lr=0.0043)}
 PHASE1_WIDTHS = [128, 160, 224, 288, 320]
-LARGE_NONEMB_MIN = 17.7e6            # P3: bodies w384 and up
+LARGE_NONEMB_MIN = 17.6e6            # P3: bodies w384 and up (N_nonemb 17,694,720; w320 has 12,533,760)
 G1_BARS = {128: (4.695, 4.795, 4.796, 0.051), 160: (4.501, 4.601, 4.598, 0.047)}   # raw seed-mean window (Amendment 2), Porian, slice offset
 PORIAN_Y = {128: 4.796, 160: 4.598, 224: 4.335, 288: 4.169, 320: 4.045, 480: 3.771}
 EVAL_COOL = "cool@20"
@@ -258,8 +258,8 @@ def _boot_one(args):
     resid = P["y"] - fitted
     y = np.empty_like(P["y"])
     for i, s in enumerate(P["seeds"]):
-        if len(s) >= 2:
-            y[i] = np.mean(rng.choice(s, size=len(s), replace=True))      # seeds resampled where there are several
+        if len(s) >= 3:
+            y[i] = np.mean(rng.choice(s, size=len(s), replace=True))      # seeds resampled where there are 3 (PREREG)
         else:
             y[i] = fitted[i] + rng.choice(resid)                          # residual bootstrap elsewhere
     _, c, _ = profile(P["ne"], P["emb"], gx, G, y, C_GRID_BOOT, True, coarse=True)
@@ -311,7 +311,7 @@ def gates(rows):
         if c:
             m = float(np.mean(list(c["ys"].values())))
             g[f"G1 w{w}"] = dict(n=len(c["ys"]), seed_mean=m, bar=[lo, hi], pass_=bool(lo <= m <= hi),
-                                 diff_to_porian_slice_adjusted=m - (por + off))
+                                 diff_to_porian_slice_adjusted=m - (por - off))   # our slice is `off` nats easier than Porian's
     for w in (224, 288, 320):
         c = cells.get((w, 50432, "untied"))
         if c:
@@ -361,19 +361,19 @@ def load_porian(path):
     for r in csv.DictReader(open(path)):
         if r["curve"] == "porian/rw/tuned-short-const" and r["slice"] == "D=20N" and r["y"]:
             P["ne"].append(float(r["N_nonemb"]))
-            P["emb"].append(float(r["N_total"]) - float(r["N_nonemb"]))
+            P["emb"].append(2.0 * (float(r["N_total"]) - float(r["N_nonemb"])))   # Amendment 1: untied, N_emb = 2 V w (the csv N_total holds V w once)
             P["y"].append(float(r["y"]))
             P["w"].append(int(float(r["width"])))
     return {k: np.array(v) for k, v in P.items()}
 
 
 def p3(rows, p1pts, por):
-    """M1 (c profiled) fitted on bodies with N_nonemb >= 17.7M (own phase 2 + Porian untied-50k if given), predicting
+    """M1 (c profiled) fitted on bodies w384 and up (N_nonemb >= 17.6M; own phase 2 + Porian untied-50k if given), predicting
     every phase-1 point whose vocab group exists in that fit; mean residual (observed - predicted) and share positive."""
     cells = cell_table(rows, "const")
     big = {k: v for k, v in cells.items() if v["nonemb"] >= LARGE_NONEMB_MIN}
     if not big:
-        return dict(status="needs phase 2: no body with N_nonemb >= 17.7M landed")
+        return dict(status="needs phase 2: no body with N_nonemb >= 17.6M (w384 and up) landed")
     Q = points(big)
     ne, emb, grp, y = Q["ne"], Q["emb"], Q["grp"], Q["y"]
     if por is not None and len(por["y"]):
@@ -409,11 +409,14 @@ def verdict(fit, boot, p3r, phase2):
                            f"M1 set {fit['M1']['set']}; P2 {'passes' if p2 else 'fails' if zb is not None else 'not run (no bootstrap)'}; "
                            "no verdict (P3 needs phase 2)")
     r = p3r["mean_resid"]
+    # NOT checked here (PREREG: any of these makes the verdict undetermined): gate G1/G2 outcomes (see "Gates" in the report;
+    # the Porian points enter P3 whenever --porian-csv exists) and agreement of the const and cool@20 schedules.
+    chk = " [read the Gates section and the replication fit by hand: G1/G2 and schedule agreement are not enforced here]"
     if p1 and not p2 and abs(r) <= 0.05:
-        return "embedding accounting", "P1 holds, P2 fails, P3 mean residual within +-0.05"
+        return "embedding accounting", "P1 holds, P2 fails, P3 mean residual within +-0.05" + chk
     if p1 and p2 and r > 0.05 and p3r["share_positive"] >= 0.8:
-        return "dark matter (survives a pinned count)", "P1 holds, P2 passes, P3 residual > +0.05 with >= 80% positive"
-    return "undetermined", f"P1 {p1}, P2 {p2}, P3 mean residual {r:+.3f}, share positive {p3r['share_positive']:.2f}"
+        return "dark matter (survives a pinned count)", "P1 holds, P2 passes, P3 residual > +0.05 with >= 80% positive" + chk
+    return "undetermined", f"P1 {p1}, P2 {p2}, P3 mean residual {r:+.3f}, share positive {p3r['share_positive']:.2f}" + chk
 
 
 def fmt_set(s):

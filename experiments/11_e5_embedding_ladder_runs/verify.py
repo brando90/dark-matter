@@ -5,8 +5,8 @@
 Positive control: a synthetic ladder with known c = 0.4 and a known fast second term (make_fake_runs.py): analyze.py must
 put the true c inside M2's 95% profile set and detect the second term (Wald z > 2 and dBIC > 2; the bootstrap z is reported).
 Null control: the same ladder with no second term: P2 must fail (not [Wald z > 2 and dBIC > 2 and bootstrap z > 2]).
-Smoke: the exploratory A4000 rows under ../dm4_embedding_ladder (results_at1465_w128_n8, results_at1493_w224, results_at1211,
-results_at1336; EXPLORATORY, run before Amendment 2) must load, and T0 / gates must run on them. Exit 1 on any failure.
+Smoke: the exploratory A4000 rows in ../dm4_embedding_ladder/results_at1493_w224 (18 runs, 90 evals; EXPLORATORY, run after
+Amendment 2; the other exploratory folders use run<idx>_result.json files, which the result.json loader does not read) must load, and T0 / gates must run on them. Exit 1 on any failure.
 """
 import argparse, json, os, subprocess, sys
 import numpy as np
@@ -51,7 +51,7 @@ def main():
     ok &= (not p2) and inset0
 
     base = os.path.join(HERE, "..", "dm4_embedding_ladder")
-    dirs = [os.path.join(base, d) for d in ("results_at1465_w128_n8", "results_at1493_w224", "results_at1211", "results_at1336")]
+    dirs = [os.path.join(base, d) for d in ("results_at1493_w224",)]
     rows = A.load_runs([d for d in dirs if os.path.isdir(d)])
     n_run = len({r["path"] for r in rows})
     sm = A.analyse(rows, 0, 1)

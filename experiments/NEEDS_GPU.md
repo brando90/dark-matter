@@ -26,4 +26,4 @@ done
 wait
 ```
 
-Sherlock phase 1 for the wider rows is already queued as job 53727060 (`experiments/dm4_embedding_ladder/sherlock/phase1_pool.sbatch`). This SNAP command does not replace that job. It only runs the three smallest const seeds on the free skampere2 GPUs.
+Sherlock phase 1 for the wider rows was queued as job 53727060 and ended (85 rows; the other 7 finished in resubmitted array 54186174; 92 of 92 collected 2026-11-30, see `experiments/11_e5_embedding_ladder_runs/results.md`; `experiments/dm4_embedding_ladder/sherlock/phase1_pool.sbatch`). This SNAP command does not replace that job. It only runs the three smallest const seeds on the free skampere2 GPUs.

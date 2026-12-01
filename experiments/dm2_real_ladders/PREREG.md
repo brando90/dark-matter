@@ -434,7 +434,7 @@ validation-slice offset (our slice is 0.051 / 0.047 nats easier, porian_check.js
 weights with a fresh AdamW and train to step 2421 with the same hyperparameters): arm A (our stream, one batch = 28
 consecutive windows) 4.8104; arm B (the same windows, globally permuted over the 1,210 steps) 4.7659; Porian's own
 step-2421 checkpoint 4.7596. Arm A is +0.0507 behind Porian over those 1,210 steps, arm B +0.0063: batch composition
-(consecutive windows of one long document sharing a batch) accounts for 0.0445 nats (88%) of the gap over that stretch,
+(consecutive windows of one long document sharing a batch) accounts for 0.0444 nats (88%; arm A 4.8104 minus arm B 4.7659, diag_g1.json) of the gap over that stretch,
 and 0.006 is left. Adam epsilon, grad clip and init were not varied (the diagnostic starts from Porian's weights);
 they remain candidate suspects for the rest only if the rerun still fails.
 **What changes.** train.py gets ChunkShuffled: batch s draws its 28 windows from a seeded permutation of the windows of

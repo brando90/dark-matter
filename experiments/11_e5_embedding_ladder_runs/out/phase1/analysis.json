@@ -438,7 +438,7 @@
     4.795
    ],
    "pass_": true,
-   "diff_to_porian_slice_adjusted": -0.11494037338430552
+   "diff_to_porian_slice_adjusted": -0.012940373384305204
   },
   "G1 w160": {
    "n": 3,
@@ -448,7 +448,7 @@
     4.601
    ],
    "pass_": true,
-   "diff_to_porian_slice_adjusted": -0.0844447779104982
+   "diff_to_porian_slice_adjusted": 0.009555222089501214
   },
   "G1 w224": {
    "n": 3,
@@ -540,8 +540,8 @@
       false
      ]
     ],
-    "z_wald": 1.3806783222618526,
-    "se_b": 0.054440515754581725
+    "z_wald": 1.380678322744602,
+    "se_b": 0.05444051573554679
    },
    "dbic": 0.3872585650814244,
    "prof1": [
@@ -1463,7 +1463,7 @@
    "q975": 0.08622014712863006
   },
   "P3": {
-   "status": "needs phase 2: no body with N_nonemb >= 17.7M landed"
+   "status": "needs phase 2: no body with N_nonemb >= 17.6M (w384 and up) landed"
   },
   "verdict": [
    "interim",
@@ -1518,8 +1518,8 @@
       false
      ]
     ],
-    "z_wald": 1.3330999311674852,
-    "se_b": 0.05588175759150518
+    "z_wald": 1.3330999314995982,
+    "se_b": 0.05588175757758345
    },
    "dbic": -0.49294385083695147,
    "prof1": [
