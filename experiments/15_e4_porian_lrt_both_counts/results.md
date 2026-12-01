@@ -46,7 +46,7 @@ Figure 2. Reverse-ladder residuals at TS 20N, using the same held-out small arch
 
 ## Complete table
 
-All losses and residuals are nats. Every row has B = 1,000 completed refits and zero nonfinite refits. ΔBIC is BIC1 − BIC2. Full precision, separate BIC1/BIC2, T and all reverse residuals: [full_table.csv](results/full_table.csv). Fitted coefficients and cache metadata: [e4_cells.csv](results/e4_cells.csv). n/a means fewer than four reference sizes.
+All losses and residuals are nats. Every row has B = 1,000 completed refits and zero nonfinite refits. ΔBIC is BIC1 − BIC2. Full precision, separate BIC1/BIC2, T and all reverse residuals: [full_table.csv](results/full_table.csv). Fitted coefficients and cache metadata: [e4_cells.csv](results/e4_cells.csv). n/a means the value is unavailable, for two reasons: the test has fewer than four reference sizes, so its whole reverse ladder is unavailable (30 of 114 tests); or the test has a reverse ladder (6 or 7 reference sizes) but that small architecture has no loss in the recipe and D/N slice (48 residual entries in 24 tests).
 
 | Dataset | Recipe | D/N slice | Count | n | RMSE1 | RMSE2 | ΔBIC | p | Detect | 5M | 7M | 9M | 15M | Small mean | Positive fraction | Reverse signature |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
