@@ -2,7 +2,7 @@
 
 **Doc link:** <https://github.com/brando90/dark-matter/blob/main/experiments/17_bootstrap_lrt_port_parity_calibration_start_27Nov2026_end_27Nov2026/README.md>
 
-**TLDR:** The two-term test in `py_src/scaling_laws_fit.py` could never reject, so I replaced it with the calibrated bootstrap test the repo already had in `experiments/dm1_power_analysis/`, and made the two-term fitter raise instead of quietly fitting other data. The port reproduces 220 of 220 committed DM-1b rows exactly, rejects 33 of 600 additive-noise null ladders (0.055) and finds a strong second term in 40 of 40. Post hoc, with multiplicative noise and a wide loss range it rejects 0.115 of null ladders, about twice its nominal level.
+**TLDR:** The two-term test in `py_src/scaling_laws_fit.py` could never reject, so I replaced it with the calibrated bootstrap test the repo already had in `experiments/dm1_power_analysis/`, and made the two-term fitter raise instead of quietly fitting other data. The port reproduces 220 of 220 committed DM-1b rows (k, refits used and the decision identical; T and p within 1e-9 relative and 1e-12), rejects 33 of 600 additive-noise null ladders (0.055) and finds a strong second term in 40 of 40. Post hoc, with multiplicative noise and a wide loss range it rejects 0.115 of null ladders, about twice its nominal level.
 
 Date: 11-27-2026. Status: COMPLETE. Owner: Claude Code, Claude Sonnet 5.5, CPU only.
 
@@ -27,7 +27,7 @@ Every extra term in this folder is additive. The fitter block uses the additive 
 Written on 11-27-2026 before `parity_dm1b.py` or `calibration_power.py` was run. A failed criterion is reported as failed. Criterion 5 is the exception: `test_fail_loud.py` was written and run against the code during development, before this commit, and passed (17 of 17), so that criterion is not prospective.
 
 1. Source identity: the two blocks are identical after the three renames.
-2. Row parity: on all sampled rows `k_exceed`, the number of refits used and the detect decision match exactly, T matches to 1e-9 relative, and p to 1e-12.
+2. Row parity: on all sampled rows `k_exceed`, the number of refits used and the detect decision match exactly, T matches to 1e-9 (relative to max(1, abs(T))), and p to 1e-12.
 3. Null calibration: the pooled rejection rate over the six hundred null ladders is at most 0.07, and every cell is at most 0.10, which is DM-1b's own worst-cell gate. DM-1b measured 0.049 pooled and 0.070 in its worst cell.
 4. Power: at least thirty-six of the forty positive-control ladders are detected. The weak cell has no threshold and is reported as it comes out.
 5. Loud failure: every test in `test_fail_loud.py` passes, `python py_src/scaling_laws_fit.py` exits zero and fits a twenty-point ladder, and `check_naming.py` exits zero.
@@ -36,7 +36,7 @@ Written on 11-27-2026 before `parity_dm1b.py` or `calibration_power.py` was run.
 
 All five criteria pass. Numbers are in [results.md](results.md).
 
-1. The fitter block is identical to `dm1b.py`'s after three renames, and 220 of 220 sampled committed rows reproduce every decision field, with the largest relative difference in T at 1.8e-16.
+1. The fitter block is identical to `dm1b.py`'s after three renames, and 220 of 220 sampled committed rows reproduce: k, refits used and the decision are identical, and T and p are within tolerance. The largest difference in T is 1.8e-16 relative to max(1, abs(T)) and 9.0e-14 relative to abs(T); 45 of 220 rows are bit-identical in all five fields.
 2. On six hundred fresh one-term ladders with additive noise the public `lr_test` rejects 33 times, a rate of 0.055; the worst of the three cells is 0.085, inside the 0.1 cell gate. It detects DM-1b's positive control in 40 of 40 ladders and the weak cell in 2 of 40, as DM-1b predicts.
 3. Post hoc, not preregistered: with log-normal multiplicative noise at relative sd 0.005 the pooled null rejection is 0.115, and the rate rises with the loss range, 0.05 for losses of about 2 to 3.4, 0.12 for 2 to 5.5 and 0.175 for 2 to 10. The test assumes additive noise of constant size, so on real ladders a detection is weaker evidence than its five percent level suggests.
 4. All seventeen fail-loud tests pass. The repo smoke test now fits a genuine twenty-point N-ladder; it used to select zero points and silently fit all four hundred points of a grid whose data size also varied.

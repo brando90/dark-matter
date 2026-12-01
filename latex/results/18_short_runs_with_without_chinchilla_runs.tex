@@ -134,7 +134,7 @@ Rows that cannot depend on the short runs, experiments 02, 09 and 03 & 24, 19 an
 
 \subsubsection*{Provenance of the short runs, in brief}
 
-The 245 rows are not training logs. In every row FLOPs equal 6 N D to 4.4e-16, so tokens are derived from FLOPs and N (item 38); the rows were reconstructed from a scatter plot of the Hoffmann et al. paper by Besiroglu et al., who drop five high-loss runs near 1e19 FLOP as unexplained outliers. Our five lowest ratios, 0.036, 0.1732, 0.2332, 0.3085 and 0.4031, are all in that column and have losses up to 1.686 times those of neighbouring runs (item 37). Whether any of the runs was really trained that way cannot be checked from public data. Full account and sources: \texttt{provenance.md}.
+The 245 rows are not training logs. In every row FLOPs equal 6 N D to 4.4e-16, so tokens are derived from FLOPs and N (item 38); the rows were reconstructed from a scatter plot of the Hoffmann et al. paper by Besiroglu et al., who drop five high-loss runs near 1e19 FLOP as unexplained outliers. Our five lowest ratios, 0.036, 0.1732, 0.2332, 0.3085 and 0.4031, are all in that column and have losses up to 1.686 times the median loss of neighbouring runs (within 0.1 dex of their FLOPs and with at least as many tokens as parameters; 1.669 if all runs within 0.1 dex are used; item 37). Whether any of the runs was really trained that way cannot be checked from public data. Full account and sources: \texttt{provenance.md}.
 
 
 \subsection*{Caveats}
@@ -156,7 +156,7 @@ Refit the Chinchilla law with the five or eleven runs treated as censored or dow
 
 \subsubsection*{Rerun}
 
-\texttt{python3 experiments/\allowbreak{}18\_\allowbreak{}short\_\allowbreak{}runs\_\allowbreak{}with\_\allowbreak{}without\_\allowbreak{}exp02\_\allowbreak{}03\_\allowbreak{}04\_\allowbreak{}09\_\allowbreak{}start\_\allowbreak{}27Nov2026\_\allowbreak{}end\_\allowbreak{}27Nov2026/\allowbreak{}run\_\allowbreak{}all.py --workers 2}, then \texttt{summarize.py}, \texttt{trace\_\allowbreak{}short\_\allowbreak{}runs.py}, \texttt{control\_\allowbreak{}random\_\allowbreak{}drop.py}, \texttt{control\_\allowbreak{}dose\_\allowbreak{}response.py}, \texttt{python3 -I report\_\allowbreak{}numbers.py > results/\allowbreak{}report\_\allowbreak{}numbers.txt} and \texttt{python3 -I check\_\allowbreak{}results\_\allowbreak{}md.py}. The eight arms take about two minutes on two cores, the random-removal control about nine minutes.
+\texttt{python3 experiments/\allowbreak{}18\_\allowbreak{}short\_\allowbreak{}runs\_\allowbreak{}with\_\allowbreak{}without\_\allowbreak{}exp02\_\allowbreak{}03\_\allowbreak{}04\_\allowbreak{}09\_\allowbreak{}start\_\allowbreak{}27Nov2026\_\allowbreak{}end\_\allowbreak{}27Nov2026/\allowbreak{}run\_\allowbreak{}all.py --workers 2}, then \texttt{summarize.py}, \texttt{trace\_\allowbreak{}short\_\allowbreak{}runs.py}, \texttt{control\_\allowbreak{}random\_\allowbreak{}drop.py}, \texttt{control\_\allowbreak{}dose\_\allowbreak{}response.py}, \texttt{python3 -I report\_\allowbreak{}numbers.py > results/\allowbreak{}report\_\allowbreak{}numbers.txt} and \texttt{python3 -I check\_\allowbreak{}results\_\allowbreak{}md.py}. The eight arms took about two minutes on two cores and the random-removal control about nine minutes, from the author's run; the logs are not committed, so these durations are not checkable from the repository.
 
 \subsubsection*{Links}
 \begin{itemize}\raggedright

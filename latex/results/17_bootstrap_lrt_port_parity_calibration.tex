@@ -2,13 +2,13 @@
 %% result-date: 11-27-2026
 %% result-time: 17:10
 %% experiment: 17_bootstrap_lrt_port_parity_calibration_start_27Nov2026_end_27Nov2026
-%% headline: The port of DM-1b's bootstrap likelihood-ratio test matches it in 220 of 220 sampled rows and rejects 33 of 600 additive-noise null ladders (0.055), but with multiplicative noise it rejects 0.115 pooled, so a detection is weaker evidence than five percent suggests.
+%% headline: The port of DM-1b's bootstrap likelihood-ratio test matches it in 220 of 220 sampled rows (decisions identical, T and p within tolerance) and rejects 33 of 600 additive-noise null ladders (0.055), but with multiplicative noise it rejects 0.115 pooled, so a detection is weaker evidence than five percent suggests.
 % Fragment with no document class. Generated from the experiment's results.md; every number is copied from it, never retyped.
 % result-date is the day this result first lands on main; correct it in this header if the push happens on another day.
 
 \subsection*{Bottom line}
 
-\texttt{lr\_\allowbreak{}test(N, L)} in \texttt{py\_\allowbreak{}src/\allowbreak{}scaling\_\allowbreak{}laws\_\allowbreak{}fit.py} now runs the calibrated bootstrap test that DM-1b already had, instead of a chi-square test that could never reject. The fitter block is the same text as in \texttt{dm1b.py} after three renames, and 220 of 220 sampled committed DM-1b rows come out identical in every decision field. On six hundred fresh one-term ladders with additive noise it rejects 33 times, a rate of 0.055, inside its 0.07 gate, and it finds the strong second term in 40 of 40 ladders. It cannot see the weak second term that DM-1b says the data cannot resolve, and it says so, 2 of 40. \texttt{fit\_\allowbreak{}two\_\allowbreak{}term\_\allowbreak{}N\_\allowbreak{}only} and \texttt{lr\_\allowbreak{}test} now raise on an empty, too-small, non-finite or non-positive selection, and the repo smoke test, which used to fit all 400 grid points of a table whose data size also varied after selecting zero points, now fits a genuine twenty-point N-ladder. One result goes against easy use: when I repeated the null check with multiplicative noise, the rejection rate rose to 0.115 pooled and to 0.175 where the loss spans about two to ten. That check was not planned, but it is the one that matters for real ladders.
+\texttt{lr\_\allowbreak{}test(N, L)} in \texttt{py\_\allowbreak{}src/\allowbreak{}scaling\_\allowbreak{}laws\_\allowbreak{}fit.py} now runs the calibrated bootstrap test that DM-1b already had, instead of a chi-square test that could never reject. The fitter block is the same text as in \texttt{dm1b.py} after three renames, and 220 of 220 sampled committed DM-1b rows agree: k, refits used and the detection decision are identical, and T and p match within the preset tolerances (1e-9 relative for T, 1e-12 absolute for p). They are not all bit-identical: 45 of the 220 rows are identical in all five fields. On six hundred fresh one-term ladders with additive noise it rejects 33 times, a rate of 0.055, inside its 0.07 gate, and it finds the strong second term in 40 of 40 ladders. It cannot see the weak second term that DM-1b says the data cannot resolve, and it says so, 2 of 40. \texttt{fit\_\allowbreak{}two\_\allowbreak{}term\_\allowbreak{}N\_\allowbreak{}only} and \texttt{lr\_\allowbreak{}test} now raise on an empty, too-small, non-finite or non-positive selection, and the repo smoke test, which used to fit all 400 grid points of a table whose data size also varied after selecting zero points, now fits a genuine twenty-point N-ladder. One result goes against easy use: when I repeated the null check with multiplicative noise, the rejection rate rose to 0.115 pooled and to 0.175 where the loss spans about two to ten. That check was not planned, but it is the one that matters for real ladders.
 
 
 \subsection*{Results}
@@ -26,12 +26,14 @@ Every row is copied from results/report\_numbers.txt, which report\_numbers.py p
 \bottomrule
 \endfoot
 Fitter block identical to dm1b.py after three renames, lines compared & identical, 187 & 1 \\
-Sampled committed DM-1b rows reproduced in every decision field & 220 of 220 & 2 \\
-Mismatches in k, refits used, decision, T and p & 0, 0, 0, 0, 0 & 2 \\
-Largest relative difference in T & 1.8e-16 & 2 \\
+Sampled committed DM-1b rows reproduced (k, refits used and decision identical; T and p within tolerance) & 220 of 220 & 2 \\
+Mismatches in k, refits used and decision, and beyond tolerance in T and p & 0, 0, 0, 0, 0 & 2 \\
+Largest difference in T, relative to max(1, abs(T)) & 1.8e-16 & 2 \\
 Detections, port against committed rows & 118 against 118 & 2 \\
 \end{longtable}
 }
+
+The 1.8e-16 is measured against max(1, abs(T)), as in \texttt{parity\_\allowbreak{}dm1b.py}, not against abs(T) alone. Recomputed from the saved parity file against abs(T), the largest relative difference is 9.0e-14; 33 of the 220 T values and 167 of the 220 p values differ from the committed ones in the last digits (largest p difference 8.3e-17), and all 220 are inside the tolerances. In 28 rows the committed T is exactly 0 and the port also gives 0.
 
 \subsubsection*{Calibration and power on fresh ladders, additive noise (criteria 3 and 4)}
 
@@ -93,7 +95,7 @@ pytest on test\_fail\_loud.py & 17 passed in 4.45s & 10 \\
   \item The multiplicative-noise check has one relative noise level and one law. It shows the direction and rough size of the problem, not a calibration curve. Applying the port to the Porian grid, as folder 15 did, inherits this caveat, and I did not re-run folder 15.
   \item Criterion 5 was not prospective: the tests were written and passed before the criteria were committed.
   \item The fitter block is the exact DM-1b code. The same weak spots apply: DM-1b's fits can land on the bounds, and the bootstrap draws Gaussian noise whose sd comes from the one-term fit alone.
-  \item This ran in Python 3.13 with numpy 2.5.3, not the Python 3.11 the repository pins. The committed DM-1b rows were produced on a Slurm cluster (Sherlock job 48518244); I do not know its Python or numpy versions, and the match to 1.8e-16 holds across whatever the difference was.
+  \item This ran in Python 3.13 with numpy 2.5.3, not the Python 3.11 the repository pins. The committed DM-1b rows were produced on a Slurm cluster (Sherlock job 48518244); I do not know its Python or numpy versions, and the agreement within the tolerances holds across whatever the difference was.
 \end{enumerate}
 
 

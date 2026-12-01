@@ -27,7 +27,9 @@ Everything ran on CPU, in minutes, on two cores. Every extra term is additive.
 
 ## Result
 
-Verdict: no evidence for or against a second N term, and the repo's test cannot reject. The numbers are in results.md and the full argument is in REPORT.md.
+Verdict: no evidence for or against a second N term, and the repo's test as it stood when this ran (the chi-square version, since replaced; see the update note below) cannot reject. The numbers are in results.md and the full argument is in REPORT.md.
+
+Update, 11-27-2026: the chi-square test measured here has since been replaced. `lr_test` now runs the calibrated bootstrap test (folder 17), and the proposed re-run without the short runs was done in folder 18. The results below describe the old chi-square implementation and remain valid for it.
 
 1. The repo's test is off by more than four orders of magnitude. On simulated ten-size ladders its largest statistic is between about forty-three thousand and ninety-four thousand times below the five percent cutoff, and its own smoke test returns a statistic of zero and a p-value of one. A Gaussian version is roughly calibrated at ten sizes, but even there it has only sixty percent power at low noise and eighteen percent at one percent noise.
 2. The two-term fit is weakly identified. It lands on a boundary in about four of ten one-term ladders and half of the two-term ladders, and it recovers the shallow exponent to within zero point zero five in only eight to eleven percent of the two-term ladders.
@@ -38,8 +40,8 @@ Verdict: no evidence for or against a second N term, and the repo's test cannot 
 
 ## What would move this next
 
-1. Port the bootstrap likelihood-ratio test already on main (folders dm1_power_analysis and 15_e4_porian_lrt_both_counts) into lr_test, and make fit_two_term_N_only fail loudly when its narrow-D selection is empty.
-2. Re-run experiment 09 and experiments 02 to 04 with and without the runs under one token per parameter.
+1. (Done in folder 17.) Port the bootstrap likelihood-ratio test already on main (folders dm1_power_analysis and 15_e4_porian_lrt_both_counts) into lr_test, and make fit_two_term_N_only fail loudly when its narrow-D selection is empty.
+2. (Done in folder 18.) Re-run experiment 09 and experiments 02 to 04 with and without the runs under one token per parameter.
 3. Analyze the embedding ladder in folder 11 when it lands, with the bootstrap test and the exact-count definitions.
 
 ## Relation to other folders on main

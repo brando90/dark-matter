@@ -84,7 +84,7 @@ The 200 random removals took out 0, 1, 2 or 3 of the 11 short runs in 124, 56, 1
 
 ## Provenance of the short runs, in brief
 
-The 245 rows are not training logs. In every row FLOPs equal 6 N D to 4.4e-16, so tokens are derived from FLOPs and N (item 38); the rows were reconstructed from a scatter plot of the Hoffmann et al. paper by Besiroglu et al., who drop five high-loss runs near 1e19 FLOP as unexplained outliers. Our five lowest ratios, 0.036, 0.1732, 0.2332, 0.3085 and 0.4031, are all in that column and have losses up to 1.686 times those of neighbouring runs (item 37). Whether any of the runs was really trained that way cannot be checked from public data. Full account and sources: [provenance.md](provenance.md).
+The 245 rows are not training logs. In every row FLOPs equal 6 N D to 4.4e-16, so tokens are derived from FLOPs and N (item 38); the rows were reconstructed from a scatter plot of the Hoffmann et al. paper by Besiroglu et al., who drop five high-loss runs near 1e19 FLOP as unexplained outliers. Our five lowest ratios, 0.036, 0.1732, 0.2332, 0.3085 and 0.4031, are all in that column and have losses up to 1.686 times the median loss of neighbouring runs (within 0.1 dex of their FLOPs and with at least as many tokens as parameters; 1.669 if all runs within 0.1 dex are used; item 37). Whether any of the runs was really trained that way cannot be checked from public data. Full account and sources: [provenance.md](provenance.md).
 
 ## Caveats
 
@@ -101,4 +101,4 @@ Refit the Chinchilla law with the five or eleven runs treated as censored or dow
 
 ## Rerun
 
-`python3 experiments/18_short_runs_with_without_exp02_03_04_09_start_27Nov2026_end_27Nov2026/run_all.py --workers 2`, then `summarize.py`, `trace_short_runs.py`, `control_random_drop.py`, `control_dose_response.py`, `python3 -I report_numbers.py > results/report_numbers.txt` and `python3 -I check_results_md.py`. The eight arms take about two minutes on two cores, the random-removal control about nine minutes.
+`python3 experiments/18_short_runs_with_without_exp02_03_04_09_start_27Nov2026_end_27Nov2026/run_all.py --workers 2`, then `summarize.py`, `trace_short_runs.py`, `control_random_drop.py`, `control_dose_response.py`, `python3 -I report_numbers.py > results/report_numbers.txt` and `python3 -I check_results_md.py`. The eight arms took about two minutes on two cores and the random-removal control about nine minutes, from the author's run; the logs are not committed, so these durations are not checkable from the repository.

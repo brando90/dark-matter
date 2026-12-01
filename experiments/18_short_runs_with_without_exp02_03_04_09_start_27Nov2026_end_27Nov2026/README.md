@@ -59,4 +59,4 @@ python experiments/18_short_runs_with_without_exp02_03_04_09_start_27Nov2026_end
 python experiments/18_short_runs_with_without_exp02_03_04_09_start_27Nov2026_end_27Nov2026/control_random_drop.py
 python experiments/18_short_runs_with_without_exp02_03_04_09_start_27Nov2026_end_27Nov2026/control_dose_response.py
 ```
-Run logs in results/logs record the folder name from before the rename (the folder gained _end_27Nov2026 when results.md was written).
+The run logs are not committed (`results/logs` is git-ignored), so the run times quoted in results.md cannot be checked from the repository. The folder gained _end_27Nov2026 when results.md was written, so any logs name it before the rename.

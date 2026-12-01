@@ -2,13 +2,13 @@
 
 **Doc link:** <https://github.com/brando90/dark-matter/blob/main/experiments/16_two_term_lrt_calibration_chinchilla_backtest_porian_n_count_start_25Nov2026_end_26Nov2026/results.md>
 
-**TLDR:** The repo's two-term likelihood-ratio test cannot reject anything, and on the Chinchilla, Pythia, OPT and Porian data a second power of model size is neither supported nor excluded. The striking second data term on Chinchilla shrinks when the shortest runs are dropped, and the Porian parameter-count definition moves the compute-optimal exponent between about 0.52 and 0.75.
+**TLDR:** The repo's two-term likelihood-ratio test, as it stood when this ran, cannot reject anything, and on the Chinchilla, Pythia, OPT and Porian data a second power of model size is neither supported nor excluded. The striking second data term on Chinchilla shrinks when the shortest runs are dropped, and the Porian parameter-count definition moves the compute-optimal exponent between about 0.52 and 0.75.
 
 Date: 11-26-2026. Experiments run: 11-25-2026. As of: 11-27-2026 18:46 PST (mega QA corrections, appendix items 7 and 8).
 
-Status: COMPLETE, with no pending phase. Verdict: NO EVIDENCE FOR OR AGAINST A SECOND N TERM; THE REPO'S TEST CANNOT REJECT. Nothing here was preregistered.
+Status: COMPLETE, with no pending phase. Verdict: NO EVIDENCE FOR OR AGAINST A SECOND N TERM; THE REPO'S TEST AS IT STOOD WHEN THIS RAN (THE CHI-SQUARE VERSION, SINCE REPLACED) CANNOT REJECT. Nothing here was preregistered.
 
-Owner: Claude Code, Claude Sonnet 5.5, on CPU. Full report: [REPORT.md](REPORT.md). Overview: [README.md](README.md).
+Owner: Claude Code, Claude Sonnet 5.5, on CPU. Update, 11-27-2026: the chi-square test measured here has since been replaced. `lr_test` now runs the calibrated bootstrap test (folder 17), and the proposed re-run without the short runs was done in folder 18. The results below describe the old chi-square implementation and remain valid for it. Full report: [REPORT.md](REPORT.md). Overview: [README.md](README.md).
 
 ## Bottom line
 
