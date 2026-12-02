@@ -1,0 +1,40 @@
+{
+ "owt2": {
+  "gates": {
+   "E1": {
+    "control": "e0_null",
+    "detections": 1,
+    "replicates": 40,
+    "rule": "<= 4",
+    "passed": true
+   },
+   "E3": {
+    "control": "e0_fast03",
+    "detections": 18,
+    "replicates": 20,
+    "rule": ">= 16",
+    "passed": true
+   }
+  },
+  "gated_in": true
+ },
+ "rw": {
+  "gates": {
+   "E1": {
+    "control": "e0_null",
+    "detections": 1,
+    "replicates": 40,
+    "rule": "<= 4",
+    "passed": true
+   },
+   "E3": {
+    "control": "e0_fast03",
+    "detections": 2,
+    "replicates": 20,
+    "rule": ">= 16",
+    "passed": false
+   }
+  },
+  "gated_in": false
+ }
+}
