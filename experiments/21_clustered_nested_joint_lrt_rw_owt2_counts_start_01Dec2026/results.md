@@ -2,7 +2,7 @@
 
 **Doc link:** <https://github.com/brando90/dark-matter/blob/main/experiments/21_clustered_nested_joint_lrt_rw_owt2_counts_start_01Dec2026/results.md>
 
-As of 12-01-2026. Status: **DONE 12-01-2026**; QA (`QA_21.md`, PASS WITH FIXES) applied 12-01-2026, still uncommitted.
+As of 12-01-2026. Status: **DONE 12-01-2026**; QA (`QA_21.md`, PASS WITH FIXES) applied 12-01-2026; folder committed to main in d1d38a9 (12-01-2026).
 
 **Status sentence (copy-ready):** All 12 design grids passed the 100-replicate gates. Mechanical output of the preregistered rule: **CLEARED BY CORRELATION + E5 COUNT**. Substantively the result is **unresolved on TS**: the width random effect is estimated at exactly zero on every real TS ladder, so the correlation step leaves owt2 TS tied detected (p 0.021978). Switching owt2 TS to the e5_c count moves it to non-detection (p 0.236763), but only after the TS e5_c joint fit collapses to its uncalibrated E = 0 boundary (alpha 0.0556).
 

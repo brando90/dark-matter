@@ -192,8 +192,8 @@ found the test over-rejects under multiplicative noise.
   (5.0814 to 5.2265, read from the pickle and not saved under `results/`) and folder 15's +0.52 to +0.75 nats
   (quoted from `experiments/15_e4_porian_lrt_both_counts/results.md`).
 - Model, effort and harness: Claude Code, model Opus 5.5 (`claude-opus-5-5`). The reasoning-effort setting is not
-  visible to the agent in this session, so it is reported as unknown. The files are left uncommitted for a separate QA
-  pass.
+  visible to the agent in this session, so it is reported as unknown. The files were left uncommitted for a separate QA
+  pass (done 12-01-2026: Gemini 4 Carbon medium via the Antigravity CLI, PASS WITH FIXES; committed to main in d1d38a9).
 
 ## QA response (12-01-2026)
 

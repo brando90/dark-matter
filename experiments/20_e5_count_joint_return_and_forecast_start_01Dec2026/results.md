@@ -1,6 +1,6 @@
 # Experiment 20 results (12-01-2026): the E5 count inside the additive joint (N, D) law
 
-As of 12-01-2026. Status: finished, uncommitted. QA pass done (`QA_20.md` in this folder, 12-01-2026, `PASS WITH
+As of 12-01-2026. Status: finished, committed to main in d1d38a9 (12-01-2026). QA pass done (`QA_20.md` in this folder, 12-01-2026, `PASS WITH
 FIXES`); its prose fixes are applied below and the "QA response" section at the bottom records the dispositions. No
 number or verdict changed.
 
@@ -228,7 +228,7 @@ recorded SHA-256 still matches.
 
 ## Caveats
 
-1. The folder is uncommitted, so the only record that the preregistration came before the fits is the README hash in
+1. The folder was uncommitted while the fits ran (it was committed afterwards, d1d38a9), so the only record that the preregistration came before the fits is the README hash in
    `run_environment.json` and the stage times. The README was not edited after the controls ran (item 74).
 2. The gate tests the ability to tell two counts apart under a correctly specified law. It does not test misfit, and
    BC is misfit.
