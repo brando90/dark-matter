@@ -7,9 +7,9 @@ grid, the REAL M1 fit (E, A, alpha, B, beta) on the real losses, evaluated at th
 real fitted noise: sd_i x sigma_hat_real x (sqrt(rho) u_g + sqrt(1 - rho) z_i), sigma_hat_real = sqrt(RSS_1 / (npts - 5)) of
 that real fit. The real width random effect is estimated at 0 on TS, so rho = 0 is the real shape.
 Grids: owt2 TS e5_c and rw TS e5_c (the two grids whose real fit lands on E = 0 and that enter the pre-registered rule).
-  e0_null        c 0,    rho 0   GATE E1: detections <= 10 of 100 (size at the real E = 0 shape)
-  e0_fast03      c 0.30, rho 0   GATE E3: detections >= 40 of 50 (power at +0.30 nats at width 96)
-  e0_fast01      c 0.10, rho 0   descriptive power at +0.10 nats, 50 replicates
+  e0_null        c 0,    rho 0   GATE E1: detections <= 4 of 40 (size at the real E = 0 shape)
+  e0_fast03      c 0.30, rho 0   GATE E3: detections >= 16 of 20 (power at +0.30 nats at width 96)
+  e0_fast01      c 0.10, rho 0   descriptive power at +0.10 nats, 20 replicates
 Planted fast term: c (N_c / N_c_min)^-1.4 added to the truth, as in controls.py. B = 200 width-RE bootstrap draws, detect iff
 p <= 0.05, seeds SeedSequence([20261201, 77, dataset, control, replicate]) for the response and the same key + [1] for
 the bootstrap. Resumable: rows already in results/controls_e0/<ds>_TS_e5_c.csv are skipped.
@@ -28,7 +28,7 @@ from common import DATASETS, RESULTS, ClusteredDesign, Design, N_PARAMS_M1, coun
 SEED, B = 20261201, 200
 SCHED, COUNT = "TS", "e5_c"
 GRIDS = ("owt2", "rw")
-CONTROLS = {"e0_null": (0.0, 0.0, 100, "E1"), "e0_fast03": (0.30, 0.0, 50, "E3"), "e0_fast01": (0.10, 0.0, 50, "DESC")}
+CONTROLS = {"e0_null": (0.0, 0.0, 40, "E1"), "e0_fast03": (0.30, 0.0, 20, "E3"), "e0_fast01": (0.10, 0.0, 20, "DESC")}
 NAMES = tuple(CONTROLS)
 OUT = RESULTS / "controls_e0"
 _CACHE = {}

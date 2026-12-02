@@ -8,7 +8,7 @@ import pandas as pd
 from common import RESULTS, wilson
 from controls_e0 import CONTROLS, COUNT, GRIDS, OUT, SCHED
 
-RULES = {"E1": ("<=", 10), "E3": (">=", 40)}
+RULES = {"E1": ("<=", 4), "E3": (">=", 16)}
 
 
 def main():

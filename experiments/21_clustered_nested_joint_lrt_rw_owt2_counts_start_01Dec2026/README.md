@@ -87,8 +87,10 @@ Gap: the 12 gated controls above simulated a generic truth (E 2.0, A 3.0, alpha 
 
 | Control | Truth, planted fast term | Replicates | Rule |
 |---|---|---|---|
-| E1 `e0_null` | real M1 law, none | 100 | detections <= 10 of 100 (size) |
-| E3 `e0_fast03` | + 0.30 (N_c / N_c_min)^-1.4 | 50 | detections >= 40 of 50 (power) |
-| `e0_fast01` | + 0.10 | 50 | descriptive power |
+| E1 `e0_null` | real M1 law, none | 40 | detections <= 4 of 40 (size, the 10% rate of the first gates) |
+| E3 `e0_fast03` | + 0.30 (N_c / N_c_min)^-1.4 | 20 | detections >= 16 of 20 (power, the 80% rate of the first gates) |
+| `e0_fast01` | + 0.10 | 20 | descriptive power |
 
 Updated reading of the TS e5_c non-detection (fixed now): both grids pass E1 and E3 -> the non-detection is calibrated at the real E = 0 shape and reads as "no fast term detected at a stated power" (report the +0.10 power); E1 fails on a grid -> its p is not trustworthy and the result stays unresolved; E1 passes but E3 fails -> underpowered, unresolved. The pre-registered rule output above is not recomputed; this addendum only changes how the TS e5_c result is labelled.
+
+Size correction, 12-01-2026, still before the controls ran: a 1-replicate-per-control timing test of the committed script (6 replicates, seeds rep 0, kept as rows 0 of the final design) took about 50 CPU seconds per replicate, 3 times the first gates, because boundary fits are slow. The committed 100/50/50 design would need about 5.6 CPU hours against the 1 to 2 hours budgeted, so replicates are cut to 40/20/20 per grid (about 2.2 CPU hours) with the same rates: E1 detections <= 4 of 40, E3 detections >= 16 of 20. The wider intervals are reported. The timing test showed (not used to choose anything else): null 0 of 1 on both grids, +0.30 detected 1 of 1 on owt2 and 0 of 1 on rw, +0.10 0 of 1 on both.
