@@ -113,6 +113,25 @@ def main():
              f"{(c['real_data'] or 0) / 3600:.2f}, total {e['cpu_hours_total']:.2f}; wall minutes: gates "
              f"{wg['wall_seconds'] / 60 if wg else float('nan'):.1f}, MDE {wm['wall_seconds'] / 60 if wm else float('nan'):.1f}, "
              f"real data {(e['wall_seconds']['real_data'] or 0) / 60:.1f}.")
+
+    p = RESULTS / "controls_e0_summary.csv"
+    if p.exists():
+        from controls_e0 import grid as e0_grid
+        section("Boundary controls at the real fitted E = 0 shape (addendum, B = 200 width-RE draws per replicate)")
+        for ds in ("owt2", "rw"):
+            law = e0_grid(ds)["law"]
+            item(f"{ds} TS e5_c real M1 law used as truth: E {law['E']:.4f}, A {law['A']:.4f}, alpha {law['alpha']:.4f}, "
+                 f"B {law['B']:.4f}, beta {law['beta']:.4f}; real sigma_hat {law['sigma_hat']:.3f} used as the noise scale "
+                 f"(times the per-point seed sd), rho 0.")
+        e0 = pd.read_csv(p, keep_default_na=False).replace("", float("nan"))
+        for r in e0.itertuples():
+            rule = f"rule {r.rule}, {'PASSED' if str(r.passed) == 'True' else 'FAILED'}" if isinstance(r.rule, str) else "descriptive"
+            item(f"{r.dataset} TS e5_c, {r.control} (planted {float(r.planted):.2f} nats at width 96): {int(r.detections)} of "
+                 f"{int(r.replicates)} detections (95% Wilson {float(r.wilson_lo):.2f} to {float(r.wilson_hi):.2f}); median p "
+                 f"{float(r.median_p):.4f}; M1 fit at E = 0 in {float(r.share_E_at_zero):.3f} of replicates; median fitted "
+                 f"fast term at width 96 {float(r.median_fast_at_w96):.3f} nats; {rule}.")
+        item(f"Boundary controls CPU hours {e0.cpu_seconds.sum() / 3600:.2f} over {int(e0.replicates.sum())} replicates, "
+             "host skampere2.stanford.edu, 12 workers, 1 BLAS thread each, numpy 2.2.6, scipy 1.17.1, pandas 3.0.2.")
     print("\n".join(LINES).lstrip("\n"))
 
 
