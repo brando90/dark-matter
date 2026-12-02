@@ -80,3 +80,15 @@ python3 -P check_results_md.py
 ## Result (added 12-01-2026 after the run; everything above is the text hashed before the controls)
 
 Preregistered rule output (mechanical): **CLEARED BY CORRELATION + E5 COUNT.** Substantive verdict: **unresolved on TS.** A width random effect of 0 does not clear owt2 TS tied (p 0.021978). The owt2 TS e5_c non-detection (p 0.236763) sits at an uncalibrated E = 0, alpha = 0.0556 boundary fit. BC shows no detection under any count (p 1.000000). All 12 grids passed G1 to G3, with 0 to 6, 2 to 9 and 90 to 100 of 100 detections. Every gated e5_c test has p > 0.05: owt2 TS 0.236763, rw TS 0.567433, BC 1.000000 on both datasets. The correlation part did no work on real data: the width random effect is estimated at exactly 0 on every real TS ladder, and owt2 TS tied stays at width-RE p 0.021978 (folder 19's seed reproduces 0.034965 exactly). The E5 count moves owt2 TS from detection at tied to non-detection at e5_c. That is non-detection, not removal, because the TS e5_c joint fit sits at E = 0 with alpha about 0.05, a shape the controls did not simulate, and power at +0.10 nats is 26 of 50. The non-blocking MDE controls ran after `real_data.py`; the blocking gates ran before it. Rerun note (QA 12-01-2026): under `python3 -P`, the scripts import `common` only when the working directory is on the import path. On skampere1, a `PYTHONPATH` ending in `:` provides it. Elsewhere, run `PYTHONPATH=. python3 -P ...` from this folder. The `-P` sentence above is part of the hashed text and is left unchanged. Tables, MDE curve, caveats and QA response: [results.md](results.md).
+
+## Addendum, pre-registered 12-01-2026 before `controls_e0.py` ran: boundary controls at the real fitted E = 0 shape
+
+Gap: the 12 gated controls above simulated a generic truth (E 2.0, A 3.0, alpha 0.6, B 1.0, beta 0.2) with seed-sd noise, while the real e5_c fits on TS land at E = 0 with alpha about 0.05 and the real residual scale is about 9.5 x the seed sd. This addendum reruns the size and power controls with the truth set to each grid's own real fitted M1 law (including the E = 0 fit) and the real fitted noise (`controls_e0.py`, `summarize_e0.py`; model and noise in the docstring). Grids: owt2 TS e5_c and rw TS e5_c. Real width random effect is 0 on TS, so rho = 0.
+
+| Control | Truth, planted fast term | Replicates | Rule |
+|---|---|---|---|
+| E1 `e0_null` | real M1 law, none | 100 | detections <= 10 of 100 (size) |
+| E3 `e0_fast03` | + 0.30 (N_c / N_c_min)^-1.4 | 50 | detections >= 40 of 50 (power) |
+| `e0_fast01` | + 0.10 | 50 | descriptive power |
+
+Updated reading of the TS e5_c non-detection (fixed now): both grids pass E1 and E3 -> the non-detection is calibrated at the real E = 0 shape and reads as "no fast term detected at a stated power" (report the +0.10 power); E1 fails on a grid -> its p is not trustworthy and the result stays unresolved; E1 passes but E3 fails -> underpowered, unresolved. The pre-registered rule output above is not recomputed; this addendum only changes how the TS e5_c result is labelled.
