@@ -117,3 +117,14 @@
 ## Run environment
 107. Host skampere1.stanford.edu, Python 3.12.3, numpy 2.2.6, scipy 1.17.1, pandas 3.0.2, 12 workers, 1 BLAS thread each; 5400 of 5400 control replicates; median 17.0 CPU seconds per replicate.
 108. CPU hours: gates 17.00, MDE 8.46, real data 1.20, total 26.66; wall minutes: gates 85.2, MDE 42.4, real data 8.0.
+
+## Boundary controls at the real fitted E = 0 shape (addendum, B = 200 width-RE draws per replicate)
+109. owt2 TS e5_c real M1 law used as truth: E 0.0000, A 3.4828, alpha 0.0556, B 0.6549, beta 0.3281; real sigma_hat 9.276 used as the noise scale (times the per-point seed sd), rho 0.
+110. rw TS e5_c real M1 law used as truth: E 0.0000, A 3.6124, alpha 0.0499, B 0.7887, beta 0.2461; real sigma_hat 11.108 used as the noise scale (times the per-point seed sd), rho 0.
+111. owt2 TS e5_c, e0_null (planted 0.00 nats at width 96): 1 of 40 detections (95% Wilson 0.00 to 0.13); median p 1.0000; M1 fit at E = 0 in 0.525 of replicates; median fitted fast term at width 96 0.000 nats; rule detections <= 4 of 40, PASSED.
+112. owt2 TS e5_c, e0_fast03 (planted 0.30 nats at width 96): 18 of 20 detections (95% Wilson 0.70 to 0.97); median p 0.0050; M1 fit at E = 0 in 0.000 of replicates; median fitted fast term at width 96 0.296 nats; rule detections >= 16 of 20, PASSED.
+113. owt2 TS e5_c, e0_fast01 (planted 0.10 nats at width 96): 4 of 20 detections (95% Wilson 0.08 to 0.42); median p 0.1716; M1 fit at E = 0 in 0.300 of replicates; median fitted fast term at width 96 0.081 nats; descriptive.
+114. rw TS e5_c, e0_null (planted 0.00 nats at width 96): 1 of 40 detections (95% Wilson 0.00 to 0.13); median p 0.8383; M1 fit at E = 0 in 0.575 of replicates; median fitted fast term at width 96 0.010 nats; rule detections <= 4 of 40, PASSED.
+115. rw TS e5_c, e0_fast03 (planted 0.30 nats at width 96): 2 of 20 detections (95% Wilson 0.03 to 0.30); median p 0.2537; M1 fit at E = 0 in 0.150 of replicates; median fitted fast term at width 96 0.241 nats; rule detections >= 16 of 20, FAILED.
+116. rw TS e5_c, e0_fast01 (planted 0.10 nats at width 96): 0 of 20 detections (95% Wilson 0.00 to 0.16); median p 0.4975; M1 fit at E = 0 in 0.250 of replicates; median fitted fast term at width 96 0.159 nats; descriptive.
+117. Boundary controls CPU hours 0.64 over 160 replicates, host skampere2.stanford.edu, 12 workers, 1 BLAS thread each, numpy 2.2.6, scipy 1.17.1, pandas 3.0.2.

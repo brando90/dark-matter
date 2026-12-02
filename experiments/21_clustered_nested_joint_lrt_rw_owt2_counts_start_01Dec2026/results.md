@@ -2,9 +2,11 @@
 
 **Doc link:** <https://github.com/brando90/dark-matter/blob/main/experiments/21_clustered_nested_joint_lrt_rw_owt2_counts_start_01Dec2026/results.md>
 
-As of 12-01-2026. Status: **DONE 12-01-2026**; QA (`QA_21.md`, PASS WITH FIXES) applied 12-01-2026; folder committed to main in d1d38a9 (12-01-2026).
+As of 12-01-2026. Status: **DONE 12-01-2026**; QA (`QA_21.md`, PASS WITH FIXES) applied 12-01-2026; folder committed to main in d1d38a9 (12-01-2026). **Addendum 12-01-2026 (later, after d1d38a9): boundary controls at the real fitted E = 0 shape, see the section below; they update the label of the TS e5_c non-detection.**
 
 **Status sentence (copy-ready):** All 12 design grids passed the 100-replicate gates. Mechanical output of the preregistered rule: **CLEARED BY CORRELATION + E5 COUNT**. Substantively the result is **unresolved on TS**: the width random effect is estimated at exactly zero on every real TS ladder, so the correlation step leaves owt2 TS tied detected (p 0.021978). Switching owt2 TS to the e5_c count moves it to non-detection (p 0.236763), but only after the TS e5_c joint fit collapses to its uncalibrated E = 0 boundary (alpha 0.0556).
+
+**Addendum status sentence (12-01-2026, boundary controls at each grid's real fitted law):** On owt2 TS e5_c the test is calibrated at the real E = 0 shape: size 1 of 40, power 18 of 20 at +0.30 nats and 4 of 20 at +0.10, so its non-detection (p 0.236763) is a calibrated non-detection that excludes a fast term of +0.30 nats at width 96 but not one of +0.10. On rw TS e5_c the test has power 2 of 20 at +0.30, so its non-detection (p 0.567433) says nothing about a fast term. The mechanical rule output is unchanged.
 
 **Collaborator message:** Folder 19's owt2 fast N term (p about 0.03 at the tied count) is no longer detected once embeddings are counted as E5 measured (1.66% of a body parameter): p 0.237 on owt2 TS and 0.567 on rw TS. Porian's independent cosine runs show no fast term under any count. Read this as non-detection, not removal, for three reasons. First, the within-width correlation that folder 19 worried about is not a random intercept on the real TS ladders, where the estimate is 0. (owt2 BC estimates icc_hat 0.052 to 0.203.) Second, the TS e5_c joint fit puts E at 0 with alpha about 0.05, a regime the controls did not simulate. Third, power at +0.10 nats under e5_c is only 26 of 50 (owt2 TS).
 
@@ -89,6 +91,28 @@ Both laws are additive: E + A n^-alpha + B d^-beta, plus C n^-gamma in M2, never
 
 Under rho 0.5, power at +0.10 nats is 9 of 50 to 36 of 50, so a fast term of about 0.1 nats at width 96 would usually be missed on most grids. At +0.20 nats, power on rw at e5_c is 28 of 50 (TS) and 33 of 50 (BC). A non-detection at e5_c therefore rules out a large fast term (about 0.3 nats, the G3 size) under the control truth, not a 0.1 to 0.2 nat one. Size holds at rho 0.8: 1 to 4 false detections of 50 on every grid.
 
+## Boundary controls at the real fitted E = 0 shape (addendum, 12-01-2026)
+
+Pre-registered in the README addendum (commits 22d0331 and 5e28e22, both before any replicate ran; hashes in `results/prereg_hashes_before_controls_e0.txt`). Truth: each grid's own real M1 fit on the real losses (E 0, items 109 and 110), noise: the real fitted sigma_hat (9.276 on owt2, 11.108 on rw, items 109 and 110) times the per-point seed sd, rho 0 (the real width effect is 0 on TS). Grids: owt2 TS e5_c and rw TS e5_c. B = 200 width-RE draws per replicate, detect iff p <= 0.05. The replicates were cut from 100/50/50 to 40/20/20 per grid before running, on a timing test taken on the loaded host (skampere1, about 50 CPU seconds per replicate); on skampere2 the same code ran at about 14 CPU seconds per replicate, so the cut was larger than needed (160 replicates, 0.64 CPU hours, item 117).
+
+| Dataset | Control | Planted (nats at width 96) | Detections | 95% Wilson | Rule | Items |
+|---|---|---|---|---|---|---|
+| owt2 | e0_null | 0.00 | 1 of 40 | 0.00 to 0.13 | detections <= 4 of 40, PASSED | 111 |
+| owt2 | e0_fast03 | 0.30 | 18 of 20 | 0.70 to 0.97 | detections >= 16 of 20, PASSED | 112 |
+| owt2 | e0_fast01 | 0.10 | 4 of 20 | 0.08 to 0.42 | descriptive | 113 |
+| rw | e0_null | 0.00 | 1 of 40 | 0.00 to 0.13 | detections <= 4 of 40, PASSED | 114 |
+| rw | e0_fast03 | 0.30 | 2 of 20 | 0.03 to 0.30 | detections >= 16 of 20, FAILED | 115 |
+| rw | e0_fast01 | 0.10 | 0 of 20 | 0.00 to 0.16 | descriptive | 116 |
+
+Reading under the pre-registered addendum rule:
+
+1. **Size is fine on both grids.** Under the real E = 0 truth the test falsely detects 1 of 40 on owt2 and 1 of 40 on rw (items 111 and 114). In those null replicates the M1 fit itself lands on E = 0 in 0.525 (owt2) and 0.575 (rw) of replicates, so the boundary is a normal place for this fit to sit and the width-RE bootstrap handles it (items 111 and 114).
+2. **owt2 TS e5_c: calibrated non-detection.** Gates E1 and E3 pass (items 111 and 112). A planted fast term of +0.30 nats at width 96 is detected 18 of 20; of +0.10 only 4 of 20 (95% Wilson 0.08 to 0.42, item 113). The real fitted fast term on owt2 TS e5_c is 0.042 nats (item 100), below what this test detects reliably. So the p 0.236763 means: a fast term of +0.30 is excluded, one of about +0.10 or less is not.
+3. **rw TS e5_c: underpowered.** E3 fails: +0.30 nats is detected only 2 of 20 (items 115; +0.10: 0 of 20, item 116), because the real noise scale there is 11.108 times the seed sd (item 110). The rw TS e5_c non-detection (p 0.567433, item 95) carries no information about a fast term. (rw TS tied was not detected either, p 0.2398, so there was no detection to remove on rw.)
+4. **What changes in the label.** The mechanical rule output stays CLEARED BY CORRELATION + E5 COUNT, because it rests on the 100-replicate gates run earlier. The substantive label becomes: owt2 TS e5_c non-detection is calibrated at the real boundary shape (it does exclude +0.30, not +0.10); rw TS e5_c is unresolved for lack of power. The bottom line is therefore still not "the fast term is removed": owt2's tied detection goes away under the E5 count, with power only against effects well above the fitted 0.042 nats (item 100) to 0.194 nats (item 93).
+
+Not covered here: the nonemb count (also E = 0, outside the rule), BC (E interior), a per-width slope effect (Next step 2), and other values of c (Next step 3). The noise is the real misfit-inflated scale, so power would be higher if the law were better specified.
+
 ## Design and checks
 
 | Quantity | Value | Items |
@@ -107,7 +131,7 @@ Under rho 0.5, power at +0.10 nats is 9 of 50 to 36 of 50, so a fast term of abo
 
 ## Caveats
 
-1. **Boundary fit under e5_c and nonemb (TS).** M1 puts E at its lower bound of 0 with alpha 0.0492 to 0.0556 (items 95, 96, 100, 101). On BC, E stays interior under every count (items 97 to 99, 102 to 104). The controls simulate E = 2, alpha = 0.6. Size and power at the real e5_c shape are not shown, and an E = 0 floor is not a physical irreducible loss. A control whose truth is each grid's real fitted M1 (post hoc) is the obvious next check.
+1. **Boundary fit under e5_c and nonemb (TS).** M1 puts E at its lower bound of 0 with alpha 0.0492 to 0.0556 (items 95, 96, 100, 101). On BC, E stays interior under every count (items 97 to 99, 102 to 104). The 12 gated controls simulate E = 2, alpha = 0.6; size and power at the real e5_c shape were measured afterwards in the boundary-controls addendum (12-01-2026, above): fine size, calibrated on owt2, underpowered on rw. An E = 0 floor is not a physical irreducible loss.
 2. **The width random effect is a random intercept only.** It estimates 0 on all real TS ladders, so on real TS data it never changed the bootstrap. The 5 TS slices at a width come from one trajectory, so the correlation may live in the curve's shape along D (a per-width slope) rather than in an offset. A per-width slope effect, or resampling whole widths, is untested.
 3. **The fitted width-96 fast-term size is descriptive.** Under the null the fitted M2 often relabels the slow term (folder 19, post hoc section). Here the null-control medians at width 96 run up to 0.157 nats (item 38) at a non-detecting median p of 0.5995 (1 of 50 false detections). The survive rule reads it only together with p <= 0.05.
 4. **BC weights borrow the tuned recipe's seed sd.** BC was not seed-replicated, and its sigma_hat is about 20 to 27 times that sd (items 97 to 99, 102 to 104). The test is scale free in the weights; only the relative sd across widths matters.
@@ -119,17 +143,17 @@ Under rho 0.5, power at +0.10 nats is 9 of 50 to 36 of 50, so a fast term of abo
 
 ## Next steps (graded)
 
-1. **High value, cheap (about 1 to 2 CPU hours):** post hoc control with each grid's real fitted M1 (including E = 0 for e5_c) as truth, to measure size and power where the real data sit.
+1. **Done 12-01-2026:** control with each grid's real fitted M1 (including E = 0 for e5_c) as truth (addendum above, 0.64 CPU hours). Follow-up if wanted: more replicates on rw TS e5_c, where power is 2 of 20 at +0.30.
 2. **High value:** a width-resampling or per-width-slope bootstrap on owt2 TS tied, to test whether folder 19's 9.512-times-seed-sd scatter is along-trajectory correlation that a random intercept misses.
 3. **Medium:** rerun the e5_c test at c = 0.005 and c = 0.031 (the ends of E5's M1 interval) to see whether the e5_c non-detection depends on c within its uncertainty.
 4. **Medium:** E5 phase 2 (Sherlock, not touched here) will give a c measured with larger bodies; rerun only the e5_c real stage then.
 
 ## Who ran this
 
-Model Claude Opus 5.5 (`claude-opus-5-5`), harness Claude Code (Claude Agent SDK), reasoning effort setting not visible to the model, host skampere1.stanford.edu (12 workers, 1 BLAS thread each). This is not the pinned Claude Fable 5.1 max default. Numbers come from executed Python CPU fits.
+Model Claude Opus 5.5 (`claude-opus-5-5`), harness Claude Code (Claude Agent SDK), reasoning effort setting not visible to the model, host skampere1.stanford.edu (12 workers, 1 BLAS thread each). This is not the pinned Claude Fable 5.1 max default. Numbers come from executed Python CPU fits. The addendum (boundary controls) was written and run 12-01-2026 by Claude Code with model Sonnet 5.5 (`claude-sonnet-5-5`), reasoning effort setting not visible to the model, on skampere2.stanford.edu (12 workers, 1 BLAS thread each, numpy 2.2.6, scipy 1.17.1, pandas 3.0.2); QA of the addendum: see the QA section below.
 
 ## QA response (12-01-2026)
 
 `QA_21.md` (Gemini 4 Carbon, PASS WITH FIXES) was applied without rerunning anything or changing any computed number or verdict. Changes: the alpha range (Finding 1), TS qualifiers on the zero width effect and on E = 0 (Findings 2 and 4), the item 38 wording (Finding 3), the substantive verdict next to the mechanical rule output and non-detection wording (Finding 6), Caveats 8 and 9 on run order (Finding 7), and the `-P` import note in Caveat 7 (Finding 8). Finding 5 is noted, not changed: those prose numbers (1.66%, c, 30 points, 0.005 to 0.031, 0.121756, 15 of 20, E = 2 and alpha = 0.6, 4.5 CPU-core-hours, the 0.005 standard error) come from cited files outside `results/` or are analytic, and the QA confirms they match their sources. Finding 8's code fix was not applied, because `controls.py` and `common.py` are hash-locked and the README rerun block is inside the hashed text. It is documented instead. No finding was judged wrong.
 
-TLDR-end: [dark-matter: exp 21] All 12 grids pass 100-replicate gates. The mechanical rule output is CLEARED BY CORRELATION + E5 COUNT, but the result is substantively unresolved on TS. The width random effect estimates zero on every real TS ladder, leaving owt2 TS tied detected (p 0.021978). The e5_c non-detection (p 0.236763) sits at an uncalibrated E = 0 boundary fit, outside what the controls simulated.
+TLDR-end: [dark-matter: exp 21] All 12 grids pass 100-replicate gates. The mechanical rule output is CLEARED BY CORRELATION + E5 COUNT. Boundary controls at the real E = 0 shape (12-01-2026): owt2 TS e5_c non-detection (p 0.236763) is calibrated, excluding +0.30 nats but not +0.10; rw TS e5_c is underpowered, so the result stays unresolved overall, not removed.
