@@ -26,7 +26,7 @@ This is the constraint in `fit_two_term_N_only` and `py_src/conjecture_fits.py` 
 | `08_public_ladders` | Epoch Figure 4, Pythia Pile val, Porian, C4 scaling; same holdout as 01 | Grok |
 | `09_alternative_forms` | broken power, log correction, and a second \(D\) term; held-out RMSE and Huber AIC/BIC | Grok |
 | `10_tiny_n_residual` | fit on large \(N\), score the residual on the smallest sizes | Grok |
-| `11_e5_embedding_ladder_runs` | E5: raw results and PREREG analysis of the DM-4 embedding ladder run on Sherlock (phase 1 done 11-30: 92 of 92 rows, interim c statement; phase 2 submitted on Sherlock 11-30, no results yet) | ub9sc |
+| `11_e5_embedding_ladder_runs` | E5: raw results and PREREG analysis of the DM-4 embedding ladder run on Sherlock (phase 1 done 11-30: 92 of 92 rows, interim c statement; phase 2 done 12-07: 10 of 10 rows, combined analysis in `out/phase2`, PREREG verdict undetermined, Astra QA in `qa_astra_12-07-2026`) | ub9sc |
 | `12_e1_profiled_param_count` | E1: profiled embedding weight c (N_c = N_nonemb + c N_emb) on Porian rw/owt2, Chinchilla, Pythia; one-c and tiny-model-return verdicts (PREREG, verify, results.md) | ub9sc |
 | `13_e3_small_to_large_forecast` | E3: DM-5 rolling-origin forecast with the E1 count correction (strict and shared c) vs 1-term, Drop1/2, LRT 2-term | ub9sc |
 | `14_e2_token_budget_hparams_small_end` | E2: [scientifically unresolved](14_e2_token_budget_hparams_small_end/results.md); conditional PARTIAL/PARTIAL for matched token budgets and training recipe; numerical analysis complete, software checks pass, preregistered statistical controls fail | ub9sc; initial Claude Code, Opus 5.5; completion Codex CLI, GPT-6 Astra ultra (Vals); Python CPU on skampere1 |

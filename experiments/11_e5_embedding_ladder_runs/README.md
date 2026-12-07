@@ -1,15 +1,15 @@
-# 11_e5_embedding_ladder_runs: E5, DM-4 embedding ladder runs on Stanford clusters (2026-11-25, updated 2026-11-30)
+# 11_e5_embedding_ladder_runs: E5, DM-4 embedding ladder runs on Stanford clusters (2026-11-25, updated 2026-12-07)
 
 Question: does the embedding size at fixed body size move the small-model loss, and what weight c on embedding parameters puts the
 tiniest models back on the curve (N = N_nonemb + c N_emb)? Design, PREREG (with Amendments 1 and 2) and the trainer are in
 `../dm4_embedding_ladder/` and `../dm2_real_ladders/PREREG.md`; this folder holds the runs' raw results and the PREREG analysis.
 
-State, 2026-12-07 05:00 PST: **phase 1 (92 rows) and phase 2 (10 rows) both collected** (`raw/phase1`, `raw/phase2`), analysed in `out/phase2` (G1 and G2 pass; c = 0.039, 95% set [0.020, 0.060]; no second term; P3 mean residual -0.082, PREREG verdict undetermined). See results.md. Earlier 85-row reads: `out/phase1_85rows`, `out/phase1_interim_85rows`.
+State, 2026-12-07 05:00 PST: **phase 1 (92 rows) and phase 2 (10 rows) both collected** (`raw/phase1`, `raw/phase2`), analysed in `out/phase2` (G1 and G2 pass; c = 0.039, 95% set [0.020, 0.061]; no second term detected (Wald z 0.86, dBIC -5.80 on a corrected non-negative fit; the code's B = 0 is not the constrained optimum, see results.md); P3 mean residual -0.082, PREREG verdict undetermined). See results.md and `../qa_astra_12-07-2026/`. Earlier 85-row reads: `out/phase1_85rows`, `out/phase1_interim_85rows`.
 
 | phase | rows | host | job | state |
 |---|---|---|---|---|
-| 1 | 92 const rows of `runs.csv` (widths 128 to 320; each with its cooldown branches), about 68 L40S GPU-hours | Sherlock `gpu`, `-C GPU_SKU:L40S` | array 53727060 (20 pool tasks, 6 h each, `--requeue`; script `../dm4_embedding_ladder/sherlock/phase1_pool.sbatch`; rows claimed by `mkdir` in `$SCRATCH/dm4/phase1_claims`) | ended Mixed 2026-11-26 21:05 with 85 rows; the other 7 rows ran in array 54186174 (`sherlock_resubmit.sh`); 92 of 92 collected 2026-11-30 |
-| 2 | 10 const rows (widths 384 to 704, 20 with cooldown branches), about 95 L40S GPU-hours | Sherlock | pool array 54196074 (after data prep 54196063/65/67/70; see results.md) | all 10 tasks COMPLETED exit 0 (about 107.5 L40S GPU-hours); 10 of 10 rows collected 2026-12-07 |
+| 1 | 92 const rows of `runs.csv` (widths 128 to 320; 30 of them with three cooldown branches), about 68 L40S GPU-hours | Sherlock `gpu`, `-C GPU_SKU:L40S` | array 53727060 (20 pool tasks, 6 h each, `--requeue`; script `../dm4_embedding_ladder/sherlock/phase1_pool.sbatch`; rows claimed by `mkdir` in `$SCRATCH/dm4/phase1_claims`) | ended Mixed 2026-11-26 21:05 with 85 rows; the other 7 rows ran in array 54186174 (`sherlock_resubmit.sh`); 92 of 92 collected 2026-11-30 |
+| 2 | 10 const rows (widths 384 to 704; each also ran cool@5, cool@10 and cool@20, 40 legs in all, the design planned cool@20 only), about 95 L40S GPU-hours planned | Sherlock | pool array 54196074 (after data prep 54196063/65/67/70; see results.md) | all 10 tasks COMPLETED exit 0 (107.4 L40S GPU-hours from result.json gpu_seconds; 107.5 reported from Slurm accounting); 10 of 10 rows collected 2026-12-07 |
 
 ## Files
 - `analyze.py --runs <dir> [--runs <dir2>] --out <dir> [--nboot 1000]`: the PREREG analysis of whatever has landed (T0, M1/M2 with one pooled c per model and schedule
