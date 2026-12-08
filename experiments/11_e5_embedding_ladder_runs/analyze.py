@@ -13,10 +13,15 @@ and writes `analysis.json` and `analysis.md` in --out:
     z > 2), P3 (reverse ladder, needs phase 2), gates G1 / G2, tokenizer-family control, LR check
   * the verdict by the PREREG decision rule; after phase 1 only it is an interim c statement, never a verdict
 Needs numpy and scipy. Analysis code: written 2026-11-30 by ub9sc (Claude Code, claude-sonnet-5-5).
+2026-12-07 (AT-3922): the linear step is now a true non-negative least-squares solve (scipy NNLS; `--solver legacy` is the
+2026-11-30 rule that threw away any solution with a negative coefficient and made B = 0 look like the optimum); the 2-term
+refinement always runs and starts at the delta bound too; the bootstrap, P3 and verdict are also computed for cool@20 (own
+phase-2 bodies only). Code and fix by ub9sc (Claude Code, claude-sonnet-5-5).
 """
 import argparse
 import csv
 import glob
+import itertools
 import json
 import math
 import os
@@ -25,12 +30,13 @@ from multiprocessing import Pool
 
 import numpy as np
 from scipy import stats
-from scipy.optimize import minimize, minimize_scalar
+from scipy.optimize import minimize, minimize_scalar, nnls
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "dm2_real_ladders"))
 import fitlib as F  # noqa: E402  (ALPHA_GRID, A2_GRID, D2_GRID, bic: DM-1..3's grids and BIC)
 
+SOLVER = "nnls"                      # "nnls" (true non-negative least squares, AT-3922) or "legacy" (reject any solution with a negative coefficient)
 N_REF = 1e6
 CHI2_95 = 3.841
 C_GRID = np.round(np.arange(0, 3.0001, 0.01), 3)
@@ -108,10 +114,51 @@ def _design(n, grp_idx, G, alphas, betas=None):
     return np.concatenate(cols, axis=2)
 
 
+def _nnls_enum(X, y):
+    """Reference NNLS by support enumeration (independent of scipy): for the rows whose unconstrained solution has a negative
+    coefficient, the optimum is the unconstrained least-squares solution on some support (KKT), so the best feasible one over
+    all supports is the constrained minimum. Used by test checks (k <= 6), not by the fits."""
+    coef, rss = F._solve(X, y)
+    bad = (coef < 0).any(1)
+    if not bad.any():
+        return coef, rss
+    k = X.shape[2]
+    Xb = X[bad]
+    best_rss = np.full(Xb.shape[0], float(y @ y))          # all-zero support
+    best_coef = np.zeros((Xb.shape[0], k))
+    for mask in itertools.product((0, 1), repeat=k):
+        idx = [j for j in range(k) if mask[j]]
+        if not idx or len(idx) == k:
+            continue
+        c, r = F._solve(Xb[:, :, idx], y)
+        ok = (c >= 0).all(1) & (r < best_rss)
+        if ok.any():
+            best_rss[ok] = r[ok]
+            full = np.zeros((int(ok.sum()), k))
+            full[:, idx] = c[ok]
+            best_coef[ok] = full
+    coef, rss = coef.copy(), rss.copy()
+    coef[bad], rss[bad] = best_coef, best_rss
+    return coef, rss
+
+
+def _nnls_batched(X, y):
+    """True non-negative least squares for a batch: X (g, n, k), y (n,) -> coefficients (g, k) >= 0, RSS (g,).
+    Rows whose unconstrained solution is already >= 0 are optimal as is; the others go through scipy's active-set NNLS
+    (Lawson-Hanson), which solves min ||X c - y|| s.t. c >= 0 exactly (checked against _nnls_enum in tests)."""
+    coef, rss = F._solve(X, y)
+    for i in np.flatnonzero((coef < 0).any(1)):
+        c, rn = nnls(X[i], y, maxiter=50 * X.shape[2])
+        coef[i], rss[i] = c, rn * rn
+    return coef, rss
+
+
 def _prof(n, gx, G, y, alphas, betas=None):
     X = _design(n, gx, G, np.atleast_1d(alphas), None if betas is None else np.atleast_1d(betas))
-    coef, rss = F._solve(X, y)
-    return coef, np.where((coef < 0).any(1), np.inf, rss)
+    if SOLVER == "legacy":
+        coef, rss = F._solve(X, y)
+        return coef, np.where((coef < 0).any(1), np.inf, rss)
+    return _nnls_batched(X, y)
 
 
 def fit1g(n, gx, G, y):
@@ -127,21 +174,36 @@ def fit1g(n, gx, G, y):
 
 
 def fit2g(n, gx, G, y, f1, coarse=False):
-    """2-term fit over (alpha, delta = beta - alpha); b = 0 (the 1-term fit) allowed, so RSS_2 <= RSS_1."""
+    """2-term fit over (alpha, delta = beta - alpha); b = 0 (the 1-term fit) allowed, so RSS_2 <= RSS_1.
+    Grid over (alpha, delta) then Nelder-Mead (delta in (0.005, 4.0), the PREREG-era bound). With the true NNLS solver the
+    refinement always runs, from the best grid point and from (alpha_M1, delta 3.9): the optimum can sit at the delta bound,
+    where a grid ending at delta 3.0 never looks (AT-3922); the grid gets two extra delta values (3.5, 3.999) for that."""
     A, D = (F.A2_GRID[::2], F.D2_GRID[::2]) if coarse else (F.A2_GRID, F.D2_GRID)
+    if SOLVER != "legacy":
+        D = np.concatenate([D, [3.5, 3.999]])
     AA, DD = np.meshgrid(A, D, indexing="ij")
     aa, dd = AA.ravel(), DD.ravel()
     coef, rss = _prof(n, gx, G, y, aa, aa + dd)
     i = int(np.argmin(rss))
     best = dict(E=f1["E"], a=f1["a"], alpha=f1["alpha"], b=0.0, beta=f1["alpha"] + 1.0, rss=f1["rss"])
-    if np.isfinite(rss[i]) and rss[i] < best["rss"]:
-        def obj(p):
-            if not (0.005 < p[0] < 2.5 and 0.005 < p[1] < 4.0):
-                return 1e9
-            v = _prof(n, gx, G, y, p[0], p[0] + p[1])[1][0]
-            return v if np.isfinite(v) else 1e9
-        r = minimize(obj, [aa[i], dd[i]], method="Nelder-Mead", options={"xatol": 1e-6, "fatol": 1e-14, "maxiter": 1500})
-        p = r.x if r.fun < rss[i] else np.array([aa[i], dd[i]])
+
+    def obj(p):
+        if not (0.005 < p[0] < 2.5 and 0.005 < p[1] < 4.0):
+            return 1e9
+        v = _prof(n, gx, G, y, p[0], p[0] + p[1])[1][0]
+        return v if np.isfinite(v) else 1e9
+
+    if SOLVER == "legacy":
+        starts = [(aa[i], dd[i])] if np.isfinite(rss[i]) and rss[i] < best["rss"] else []
+    else:
+        starts = [(aa[i], dd[i]), (min(max(f1["alpha"], 0.01), 2.4), 3.9)]
+        if coarse:
+            starts = starts[:1]                          # bootstrap refits: the grid (incl. delta 3.999) plus one refinement
+    for st in starts:
+        r = minimize(obj, list(st), method="Nelder-Mead", options={"xatol": 1e-6, "fatol": 1e-14, "maxiter": 1500})
+        p = r.x if (SOLVER != "legacy" or r.fun < rss[i]) and r.fun < 1e8 else np.array(st)
+        if not (0.005 < p[0] < 2.5 and 0.005 < p[1] < 4.0):
+            continue
         c, s = _prof(n, gx, G, y, p[0], p[0] + p[1])
         if np.isfinite(s[0]) and s[0] < best["rss"]:
             best = dict(E=c[0, :G], a=float(c[0, G]), alpha=float(p[0]), b=float(c[0, G + 1]), beta=float(p[0] + p[1]),
@@ -149,20 +211,26 @@ def fit2g(n, gx, G, y, f1, coarse=False):
     return best
 
 
-def wald_b(n, gx, G, y, f2):
-    """Wald z for B in (E_g, a, alpha, b, beta); stable via SVD pinv; z = 0 when b = 0."""
+def wald_b(n, gx, G, y, f2, drop_bound=False):
+    """Wald z for B in (E_g, a, alpha, b, beta); stable via SVD pinv; z = 0 when b = 0.
+    drop_bound=True (sensitivity, not the PREREG statistic): leave out the E_g that sit at their 0 bound, dof reduced to match."""
     a, al, b, be = f2["a"], f2["alpha"], f2["b"], f2["beta"]
     gi = np.zeros((len(n), G))
     gi[np.arange(len(n)), gx] = 1.0
     ln = np.log(n)
     J = np.column_stack([gi, n ** -al, -a * n ** -al * ln, n ** -be, -b * n ** -be * ln])
-    dof = len(n) - (G + 4)
+    keep = np.ones(J.shape[1], bool)
+    if drop_bound:
+        keep[:G] = np.array(f2["E"]) > 0
+    J = J[:, keep]
+    jb = J.shape[1] - 2
+    dof = len(n) - J.shape[1]
     if b <= 0 or dof <= 0:
         return 0.0, float("nan")
     s = np.linalg.norm(J, axis=0)
     s[s == 0] = 1.0
     cov = f2["rss"] / dof * np.linalg.pinv((J / s).T @ (J / s)) / np.outer(s, s)
-    se = math.sqrt(cov[G + 2, G + 2]) if cov[G + 2, G + 2] > 0 else float("nan")
+    se = math.sqrt(cov[jb, jb]) if cov[jb, jb] > 0 else float("nan")
     return (b / se if np.isfinite(se) and se > 0 else 0.0), se
 
 
@@ -237,10 +305,11 @@ def fit_full(P, grid=C_GRID):
     f1b = fit1g(n2, gx, G, P["y"])
     f2 = fit2g(n2, gx, G, P["y"], f1b)
     z, se = wald_b(n2, gx, G, P["y"], f2)
+    zf, _ = wald_b(n2, gx, G, P["y"], f2, drop_bound=True)
     out.update(M1=dict(c=c1, rss=r1, alpha=f1["alpha"], A=f1["a"], E=dict(zip(vs, f1["E"].tolist())),
                        set=profile_set(grid, v1, r1, npts)),
                M2=dict(c=c2, rss=r2, alpha=f2["alpha"], beta=f2["beta"], A=f2["a"], B=f2["b"],
-                       E=dict(zip(vs, f2["E"].tolist())), set=profile_set(grid, v2, r2, npts), z_wald=z, se_b=se),
+                       E=dict(zip(vs, f2["E"].tolist())), set=profile_set(grid, v2, r2, npts), z_wald=z, se_b=se, z_wald_free=zf),
                dbic=F.bic(r1, npts, k1) - F.bic(r2, npts, k2), prof1=v1.tolist(), prof2=v2.tolist(), grid=grid.tolist())
     return out
 
@@ -367,10 +436,10 @@ def load_porian(path):
     return {k: np.array(v) for k, v in P.items()}
 
 
-def p3(rows, p1pts, por):
+def p3(rows, p1pts, por, kind="const"):
     """M1 (c profiled) fitted on bodies w384 and up (N_nonemb >= 17.6M; own phase 2 + Porian untied-50k if given), predicting
     every phase-1 point whose vocab group exists in that fit; mean residual (observed - predicted) and share positive."""
-    cells = cell_table(rows, "const")
+    cells = cell_table(rows, kind)
     big = {k: v for k, v in cells.items() if v["nonemb"] >= LARGE_NONEMB_MIN}
     if not big:
         return dict(status="needs phase 2: no body with N_nonemb >= 17.6M (w384 and up) landed")
@@ -424,7 +493,7 @@ def fmt_set(s):
 
 
 def analyse(rows, nboot, workers, porian_csv=None):
-    res = dict(n_rows=len(rows), n_runs=len({r["path"] for r in rows}))
+    res = dict(n_rows=len(rows), n_runs=len({r["path"] for r in rows}), solver=SOLVER)
     cells = {k: cell_table(rows, k) for k in ("const", EVAL_COOL)}
     res["cells"] = {k: {f"w{c[0]}-V{c[1]}-{c[2]}": dict(n=len(v["ys"]), y_mean=float(np.mean(list(v["ys"].values()))),
                                                          y_sd=float(np.std(list(v["ys"].values()), ddof=1)) if len(v["ys"]) > 1 else None)
@@ -442,9 +511,10 @@ def analyse(rows, nboot, workers, porian_csv=None):
             continue
         P = points(cells[key])
         fit = fit_full(P)
-        boot = bootstrap_b(P, fit, nboot, workers) if "error" not in fit and name == "primary" else None
-        p3r = p3(rows, P, por) if name == "primary" else None
-        v = verdict(fit, boot, p3r, phase2) if name == "primary" else None
+        boot = bootstrap_b(P, fit, nboot, workers) if "error" not in fit else None
+        # replication (cool@20): own phase-2 bodies only; the Porian points are constant-LR losses, not comparable to cooldown losses
+        p3r = p3(rows, P, por if name == "primary" else None, key)
+        v = verdict(fit, boot, p3r, phase2)
         res[name] = dict(npts=len(P["y"]), fit=fit, bootstrap=boot, P3=p3r, verdict=v)
     return res
 
@@ -452,7 +522,7 @@ def analyse(rows, nboot, workers, porian_csv=None):
 def write_md(res, path, cmd):
     L = [f"# E5 analysis (generated by analyze.py; {cmd})", "",
          "Harness: analysis code by ub9sc (Claude Code, claude-sonnet-5-5), run on the collected result.json files; training: train.py on Sherlock L40S.", "",
-         f"Rows read: {res['n_rows']} evals from {res['n_runs']} runs. Phase 2 present: {res['phase2_present']}.", ""]
+         f"Rows read: {res['n_rows']} evals from {res['n_runs']} runs. Phase 2 present: {res['phase2_present']}. Solver: {res['solver']}.", ""]
     for name in ("primary", "replication"):
         s = res[name]
         L.append(f"## {name} (const leg D/N=20)" if name == "primary" else f"## {name} (cool@20)")
@@ -466,7 +536,7 @@ def write_md(res, path, cmd):
             continue
         L += [f"- M1: c = {f['M1']['c']:.3f}, 95% set {fmt_set(f['M1']['set'])}, alpha {f['M1']['alpha']:.3f}, RSS {f['M1']['rss']:.5f}",
               f"- M2: c = {f['M2']['c']:.3f}, 95% set {fmt_set(f['M2']['set'])}, alpha {f['M2']['alpha']:.3f}, beta {f['M2']['beta']:.3f}, "
-              f"B {f['M2']['B']:.4g}, Wald z(B) {f['M2']['z_wald']:.2f}, RSS {f['M2']['rss']:.5f}",
+              f"B {f['M2']['B']:.4g}, Wald z(B) {f['M2']['z_wald']:.2f} (E_g at 0 left out: {f['M2'].get('z_wald_free', float('nan')):.2f}), RSS {f['M2']['rss']:.5f}",
               f"- dBIC (M1 minus M2, c counted, k {f['k1']} vs {f['k2']}): {f['dbic']:.2f}"]
         if s["bootstrap"]:
             b = s["bootstrap"]
@@ -492,8 +562,13 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--nboot", type=int, default=1000)
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--solver", choices=("nnls", "legacy"), default="nnls",
+                    help="nnls: true non-negative least squares (default, AT-3922); legacy: the 2026-11-30 rule that discards any "
+                         "solution with a negative coefficient (kept only to reproduce the earlier numbers)")
     ap.add_argument("--porian-csv", default=os.path.join(HERE, "..", "dm2_real_ladders", "results", "curves.csv"))
     a = ap.parse_args()
+    global SOLVER
+    SOLVER = a.solver
     rows = load_runs(a.runs)
     por = a.porian_csv if os.path.exists(a.porian_csv) else None
     res = analyse(rows, a.nboot, a.workers, por)
