@@ -4,7 +4,7 @@ Question: does the embedding size at fixed body size move the small-model loss, 
 tiniest models back on the curve (N = N_nonemb + c N_emb)? Design, PREREG (with Amendments 1 and 2) and the trainer are in
 `../dm4_embedding_ladder/` and `../dm2_real_ladders/PREREG.md`; this folder holds the runs' raw results and the PREREG analysis.
 
-State, 2026-12-07 05:00 PST: **phase 1 (92 rows) and phase 2 (10 rows) both collected** (`raw/phase1`, `raw/phase2`), analysed in `out/phase2` (G1 and G2 pass; c = 0.039, 95% set [0.020, 0.061]; no second term detected (Wald z 0.86, dBIC -5.80 on a corrected non-negative fit; the code's B = 0 is not the constrained optimum, see results.md); P3 mean residual -0.082, PREREG verdict undetermined). See results.md and `../qa_astra_12-07-2026/`. Earlier 85-row reads: `out/phase1_85rows`, `out/phase1_interim_85rows`.
+State, 2026-12-07 (AT-3922): **phase 1 (92 rows) and phase 2 (10 rows) both collected** (`raw/phase1`, `raw/phase2`), analysed with the true-NNLS `analyze.py` in `out/phase2_nnls` (phase 1 alone: `out/phase1_nnls`; the earlier legacy-solver outputs `out/phase2`, `out/phase1` stay, `out/phase2_legacy_check` reproduces them with `--solver legacy`). G1 and G2 pass; c = 0.0385, 95% set [0.021, 0.059]; B = 0.0395, Wald z 0.86, dBIC -5.80, bootstrap z 3.54, so P2 fails (needs all three > 2); P3 mean residual -0.082 (const) and -0.0487 (cool@20); PREREG verdict undetermined. See results.md and `../qa_astra_12-07-2026/`. Earlier 85-row reads: `out/phase1_85rows`, `out/phase1_interim_85rows`.
 
 | phase | rows | host | job | state |
 |---|---|---|---|---|
