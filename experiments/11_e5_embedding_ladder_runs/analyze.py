@@ -197,8 +197,7 @@ def fit2g(n, gx, G, y, f1, coarse=False):
         starts = [(aa[i], dd[i])] if np.isfinite(rss[i]) and rss[i] < best["rss"] else []
     else:
         starts = [(aa[i], dd[i]), (min(max(f1["alpha"], 0.01), 2.4), 3.9)]
-        if coarse:
-            starts = starts[:1]                          # bootstrap refits: the grid (incl. delta 3.999) plus one refinement
+        starts.append((min(max(f1["alpha"], 0.01), 2.4), 3.999))   # the delta-bound face (QA 2026-12-07 M1: one start missed it in bootstrap refits)
     for st in starts:
         r = minimize(obj, list(st), method="Nelder-Mead", options={"xatol": 1e-6, "fatol": 1e-14, "maxiter": 1500})
         p = r.x if (SOLVER != "legacy" or r.fun < rss[i]) and r.fun < 1e8 else np.array(st)
@@ -244,7 +243,7 @@ def refine_c(fun, grid, vals):
     a, b = grid[max(i - 1, 0)], grid[min(i + 1, len(grid) - 1)]
     if b <= a:
         return float(grid[i]), float(vals[i])
-    r = minimize_scalar(fun, bounds=(a, b), method="bounded", options={"xatol": 1e-5})
+    r = minimize_scalar(fun, bounds=(a, b), method="bounded", options={"xatol": 1e-5 if SOLVER == "legacy" else 1e-7})
     return (float(r.x), float(r.fun)) if r.fun <= vals[i] else (float(grid[i]), float(vals[i]))
 
 
@@ -336,7 +335,14 @@ def _boot_one(args):
         return float("nan")
     nb = n_of(c, P["ne"], P["emb"])
     f1 = fit1g(nb, gx, G, y)
-    return fit2g(nb, gx, G, y, f1)["b"] if f1 else float("nan")
+    if not f1:
+        return float("nan")
+    full = fit2g(nb, gx, G, y, f1)
+    if SOLVER != "legacy":
+        coarse = fit2g(nb, gx, G, y, f1, coarse=True)        # keep the better of the full and the coarse candidate (QA 2026-12-07 M2)
+        if coarse["rss"] < full["rss"]:
+            full = coarse
+    return full["b"]
 
 
 def bootstrap_b(P, f, nboot, workers, seed=20261130):
