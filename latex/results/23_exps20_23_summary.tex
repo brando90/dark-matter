@@ -1,0 +1,24 @@
+%% title: Experiments 20--23 (12-01-2026): E5 count in joint law, width-RE nested LRT, E5 multi-budget drift, and Porian sweep
+%% result-date: 12-01-2026
+%% result-time: 19:25
+%% experiment: 22_e5_phase1_multibudget_cooldown_c_invariance_start_01Dec2026
+%% headline: Exp 20 failed G3 on rw TS; Exp 21 left owt2 TS non-detected at E=0 boundary; Exp 22 found per-width $c_w$ drift (+0.011 to -0.076) and $c_{\text{tie}} \le 0$ at 50k; Exp 23 showed +0.23 to +0.52 nat fixed-recipe excess but failed G1 and monotone $M_{\text{hparam}}$.
+
+\subsection*{Bottom line}
+Experiments 20--23 probed four follow-up hypotheses on CPU before Phase 2 landed: (Exp 20) plugging Phase-1 $c = 0.016594$ into the joint $(N, D)$ law failed control gate G3 on Porian \texttt{rw} TS ($6/20$, post hoc $45/200$); (Exp 21) width random-effects nested LRT estimated zero random intercept on all TS ladders and moved \texttt{owt2} TS from detection under tied ($p = 0.0220$) to non-detection under \texttt{e5\_c} ($p = 0.2368$) at an $E = 0$ boundary (boundary power $18/20$ at $+0.30$ nats on \texttt{owt2}, $2/20$ underpowered on \texttt{rw}); (Exp 22) across Phase-1 budgets/cooldowns, per-width $c_w$ drifted from $+0.011$ (\texttt{w128}) to $-0.076$ (\texttt{w320}, $p = 0.0160$) while within-vocab tying-only $c_{\text{tie}} \le 0$ on all 7 slices at 50k; (Exp 23) fixed-recipe mis-tuning produced $+0.228$ to $+0.522$ nat tiny-model excess on Porian \texttt{rw}, but failed null gate G1 at high-noise \texttt{w96} ($28/40$, bias $-0.048$) and monotone \texttt{M\_hparam} blew up out of sample ($4.830$ vs.\ $0.194$ RMSE).
+
+\subsection*{Results}
+\FitWidth{\begin{tabular}{@{}l l l r@{}}
+\toprule
+Exp & Focus & Controls & Key Number \\ \midrule
+20 & E5 Phase-1 $c$ in joint $(N,D)$ & G3 failed on \texttt{rw} TS ($6/20$) & TS 5M resid $+0.16 \to +0.04$ nats \\
+21 & Width-RE nested LRT (12 grids) & All 12 passed; boundary addendum & \texttt{owt2} TS \texttt{e5\_c} $p=0.237$ ($E=0$) \\
+22 & E5 Phase-1 multi-budget \& $c_w$ & All 5 passed (sd $0.006$) & $c_w$: $+0.011 \to -0.076$ ($p=0.016$) \\
+23 & Porian 566-run \texttt{rw} sweep & G1 failed at \texttt{w96} ($28/40$) & $\Delta_{\text{small}} = +0.228/+0.522$; $M_{\text{hparam}} = 4.830$ \\
+\bottomrule
+\end{tabular}}
+
+\subsection*{Caveats}
+\begin{itemize}
+  \item Experiments 20, 21, and 22 used E5 Phase-1 $c = 0.016594$ before Phase 2 landed; Experiments 24--26 resolve the failed gates and Phase-2 updates.
+\end{itemize}

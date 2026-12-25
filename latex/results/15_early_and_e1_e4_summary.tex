@@ -1,0 +1,26 @@
+%% title: Experiments 01--15 (11-25-2026): Cross-corpus CPU checks and preregistered Porian/E1--E4 studies
+%% result-date: 11-26-2026
+%% result-time: 09:00
+%% experiment: 01_backtest_single_vs_two_term
+%% headline: Two-term power laws fail to reliably beat single-term power laws on held-out Chinchilla, Epoch, GPT-3, Pythia, and Porian ladders; E1/E3/E4 show tiny-model detections are convention-dependent and embedding re-weighting alone does not match drop2.
+
+\subsection*{Bottom line}
+Across ten cross-corpus CPU back-tests (Experiments 01--10) and four preregistered follow-ups (Experiments 12--15), a second additive power-law term in parameter count $N$ does not reliably improve held-out extrapolation over a single power law plus floor $E + A N^{-\alpha}$. On Porian \texttt{rw}/\texttt{owt2}, Experiment 15 (E4) shows bootstrap likelihood-ratio detections are strongly count-convention-dependent (non-embedding $1/38$, tied $13/38$, untied $12/38$ slices). Experiment 12 (E1) and Experiment 13 (E3) show that profiling an embedding weight $c$ on public ladders fails to match simply dropping the two smallest widths on the largest third (median gap $+0.049$ nats vs.\ \texttt{drop2}).
+
+\subsection*{Results}
+\FitWidth{\begin{tabular}{@{}l l r r@{}}
+\toprule
+Experiment & Target / Corpus & Headline Metric & Verdict \\ \midrule
+Exps 01--10 & Chinchilla, Epoch, GPT-3, Pythia, Porian & Held-out RMSE, AIC/BIC, recovery & Negative / null \\
+Exp 12 (E1) & Porian, Chinchilla, Pythia ($c \in [0,3]$) & Common 95\% $c \in [2.21, 2.66]$; $r_{\min} > 2\sigma$ & Not by $c$ alone \\
+Exp 13 (E3) & $\ge 10\times$ \& largest-third extrapolation & \texttt{e1\_strict} vs.\ \texttt{drop2}: $+0.049$ nats & Not established \\
+Exp 14 (E2) & Porian token-budget / hparam return & Controls failed ($3/20$ EXPLAINS, $0/20$ RETURNS) & Unresolved \\
+Exp 15 (E4) & Porian LRT across 3 count conventions & Detections: non-emb $1/38$, tied $13/38$, untied $12/38$ & Convention-dependent \\
+\bottomrule
+\end{tabular}}
+
+\subsection*{Caveats}
+\begin{itemize}
+  \item Experiments 01--10 were exploratory CPU checks without prior preregistration; Experiments 12--15 were preregistered before fits.
+  \item Detailed per-slice tables remain in \texttt{experiments/RESULTS.md} and each folder's \texttt{results.md}.
+\end{itemize}

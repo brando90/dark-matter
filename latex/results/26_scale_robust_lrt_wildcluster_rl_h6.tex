@@ -1,0 +1,23 @@
+%% title: Experiment 26 (12-25-2026): Scale-robust LRT calibration, Phase-2 wild-cluster cross-corpus sensitivity, and RL Hypothesis 6
+%% result-date: 12-25-2026
+%% result-time: 21:02
+%% experiment: 26_scale_robust_lrt_phase2_cross_corpus_and_rl_h6_start_25Dec2026
+%% headline: Wild-cluster LRT passes AR(1) rho=0.8 gate (2/20 null, 20/20 planted) and detects no 2nd term at c=0 on Porian owt2/rw (p=0.23/0.40) or clean Chinchilla (p=1.0); log-param LRT caps worst-cell size at 0.075; RL power laws get 9.52 vs 2.29 pp RMSE on 14B.
+
+\subsection*{Bottom line}
+Experiment 26 closes three remaining methodological questions. (26A) Across 600 additive and 600 multiplicative null ladders, \texttt{additive} over-rejects multiplicative noise ($0.1450$, worst cell $0.215$), \texttt{log\_param} controls worst-cell Type-I error at $0.075$ ($0.0583$ multiplicative, conservative $0.0117$ additive, $40/40$ strong power), and \texttt{wild\_normal} halves multiplicative over-rejection ($0.0817$) with nominal additive size ($0.0350$) and $32/40$ weak power; since no mode sits in $[0.025, 0.075]$ on both, \texttt{py\_src/two\_term\_lrt.py} is kept unchanged. (26B) Whole-width Rademacher wild-cluster LRT passes AR(1) $\rho=0.8$ controls ($2/20$ null, $20/20$ planted) and detects no second term at $c=0$ ($N_{\text{nonemb}}$) on Porian \texttt{owt2} ($p=0.230$), Porian \texttt{rw} ($p=0.400$), or clean Chinchilla ($n=234, p=1.000$), while positive $c$ monotonically manufactures $T_{\text{obs}}$ up to $29.92$--$31.11$ ($p=0.005$). (26C) On 32 Qwen3 Base math RL trajectories ($1.7\text{B}$--$8\text{B} \to 14\text{B}$), pure $(N,\text{step})$ power laws incur $9.52$ pp RMSE ($B_{\text{fast}}=0$) vs.\ $2.29$ pp for Anarres $(\rho, H)$, failing the Stage 2 RFC merge gate.
+
+\subsection*{Results}
+\FitWidth{\begin{tabular}{@{}l r r r r@{}}
+\toprule
+Part 26B ($E \ge 1.0$) & $c=0.0$ & $c=0.0166$ & $c=0.0387$ & $c=1.0$ \\ \midrule
+Porian \texttt{owt2} TS $T$ ($p$) & $0.30$ ($0.230$) & $6.24$ ($0.075$) & $14.96$ ($0.020$) & $29.92$ ($0.005$) \\
+Porian \texttt{rw} TS $T$ ($p$) & $0.12$ ($0.400$) & $6.96$ ($0.035$) & $16.34$ ($0.015$) & $31.11$ ($0.005$) \\
+Chinchilla clean ($n=234$) & \multicolumn{4}{c}{$T = 3.1 \times 10^{-7}$, $p = 1.000$ ($\text{RMSE} = 0.0141$)} \\
+\bottomrule
+\end{tabular}}
+
+\subsection*{Caveats}
+\begin{itemize}
+  \item Qwen3 Base RL has only 3 training scales ($1.7\text{B}, 4\text{B}, 8\text{B}$); testing higher-order RL scaling requires $\ge 6$ scales across multiple model families.
+\end{itemize}
