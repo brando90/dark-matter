@@ -190,7 +190,7 @@ def fit_m1_1d(cells: list[dict[str, Any]], c: float) -> dict[str, Any]:
         yhat=yhat,
         uV=uV,
         n=len(y),
-        k=len(uV) + 3,  # E_V + A + alpha + c
+        k=len(uV) + 2,  # E_V + A + alpha (fixed c)
     )
 
 
@@ -208,6 +208,7 @@ def profile_m1_1d(cells: list[dict[str, Any]], c_grid: np.ndarray | None = None)
     if best["rss"] > fits[idx]["rss"]:
         best = fits[idx]
     n = len(cells)
+    best["k"] = best["k"] + 1  # +1 for profiled c
     thresh = best["rss"] * math.exp(CHI2_95 / n)
     inside = c_grid[rss_arr <= thresh]
     ci_lo = float(inside[0]) if len(inside) else best["c"]
@@ -316,7 +317,7 @@ def fit_joint_m1(
     X = np.column_stack([Vmat, N ** (-best_a), D ** (-best_g)])
     coef, rss, yhat = _nnls_solve(X, y)
     n = len(y)
-    k = len(uV) + 5  # E_V + A + alpha + G + gamma + c
+    k = len(uV) + 4  # E_V + A + alpha + G + gamma (fixed c)
     return dict(
         c=float(c),
         alpha=best_a,
@@ -361,6 +362,8 @@ def profile_joint_m1(
     if best["rss"] > fits[idx]["rss"]:
         best = fits[idx]
     n = len(cells)
+    best["k"] = best["k"] + 1  # +1 for profiled c
+    best["bic"] = n * math.log(max(best["rss"] / n, 1e-30)) + best["k"] * math.log(n)
     thresh = best["rss"] * math.exp(CHI2_95 / n)
     inside = c_grid[rss_arr <= thresh]
     ci_lo = float(inside[0]) if len(inside) else best["c"]
@@ -441,7 +444,7 @@ def fit_joint_m2(
             d_key=d_key,
         )
     n = len(y)
-    k = len(uV) + 7
+    k = len(uV) + 6  # fixed c: E_V + A + alpha + B + delta + G + gamma
     return dict(
         c=float(c),
         alpha=alpha,

@@ -12,7 +12,7 @@ TEX = (HERE / "00_main_icml2027.tex").read_text()
 # 1. Anonymization check
 FORBIDDEN = [
     "brando", "miranda", "stanford", "stair", "sanmi", "koyejo", "rylan",
-    "schaeffer", "brando90", "skampere", "sherlock", "/Users/", "madanva", "ub9sc",
+    "schaeffer", "brando90", "skampere", "sherlock", "/Users/", "madanva", "ub9sc", "anarres",
 ]
 hits = []
 for tok in FORBIDDEN:
@@ -56,6 +56,9 @@ required_tokens = [
     f"{s26c['rl1_one_term_joint']['heldout_14b']['curve_rmse_pp']:.2f}",
     f"{s26c['anarres_frozen_rho_H_14b']['curve_rmse']:.2f}",
     f"{s26c['const_gain_from_pi0_baseline']['heldout_14b']['curve_rmse_pp']:.2f}",
+    # QA Pass B verified fixes
+    f"{s25['test_25B_full_fits']['N_e5_p2']['quad_full']['b_bs']:.3f}",
+    "5.45",
 ]
 
 missing = [tok for tok in required_tokens if tok not in TEX]

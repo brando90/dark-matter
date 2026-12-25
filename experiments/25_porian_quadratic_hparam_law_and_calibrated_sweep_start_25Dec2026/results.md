@@ -6,17 +6,17 @@ As of 12-25-2026.
 
 ## Verdict
 
-- **All three synthetic control gates PASSED (`G25-1`, `G25-2`, `G25-3`):** James-Stein empirical-Bayes calibrated `top-6` envelope eliminates Exp 23's `-0.048 nat` `w96` bias (new median bias `-0.0017 nats`, null coverage `38/40` and `37/40` vs `>= 34/40` needed).
-- **Test 25A (Calibrated direct excess): CONFIRMED.** Fixed-recipe mis-tuning adds `+0.2318 [+0.1674, +0.2981] nats` (`fixed_b64_lr3e3_b95`) and `+0.5253 [+0.4601, +0.5885] nats` (`fixed_b128_lr3e3_b99`) to tiny widths (`w96, w128`) relative to large widths (`w640, w832`), replicating cleanly in the low-noise `w128, w224` stratum (`+0.0861` and `+0.2931 nats`).
+- **All three synthetic control gates PASSED (`G25-1`, `G25-2`, `G25-3`):** Variance-preserving James-Stein empirical-Bayes calibrated `top-6` envelope (`sqrt(lam)`, coupled noise draws, pivotal bootstrap CI) cuts Exp 23's `-0.048 nat` `w96` bias to `-0.0106 nats` (`4.5×` reduction, inside `±0.015`), with null coverage `38/40` and `37/40` (`>= 34/40`).
+- **Test 25A (Calibrated direct excess): CONFIRMED.** Fixed-recipe mis-tuning adds `+0.2324 [+0.1720, +0.2971] nats` (`fixed_b64_lr3e3_b95`) and `+0.5259 [+0.4626, +0.5901] nats` (`fixed_b128_lr3e3_b99`) to tiny widths (`w96, w128`) relative to large widths (`w640, w832`), replicating cleanly in the low-noise `w128, w224` stratum (`+0.0861` and `+0.2931 nats`).
 - **Test 25B (Convex quadratic hyperparameter law `M_quad_full`): PARTIAL (`H25B-2` SUPPORTED on `N_e5_p2`; `H25B-1` `>= 30%` cut NOT MET on L2 loss).** Replacing Exp 23's monotone step penalty with a PSD convex quadratic penalty in $(\log \mathrm{lr} - \log \mathrm{lr}^*(N), \log \mathrm{bs} - \log \mathrm{bs}^*(N))$ eliminates the `4.830` out-of-sample blow-up, cuts held-out RMSE on `N_e5_p2` (`c = 0.03867`) by `16.3%` (tiny end `0.1935 -> 0.1619`), `19.2%` (large end `0.1399 -> 0.1130`), and `21.2%` (7-fold LOWO-CV `0.1801 -> 0.1419`), and removes **`97.1%`** (`+0.1041 -> +0.0031 nats`) and **`66.1%`** (`+0.3278 -> +0.1112 nats`) of held-out fixed-recipe tiny-model excess out of sample.
 
 ## Controls (all passed before real-data fits; `results/controls.json`)
 
 | Gate | Requirement | Observed | Pass |
 |---|---|---|---|
-| `G25-1` null coverage (`fixed_b64_lr3e3_b95`, all 7w / low-noise) | `>= 34/40` | `38/40` / `37/40` | yes |
+| `G25-1` null coverage (`fixed_b64_lr3e3_b95`, all 7w / low-noise) | `>= 34/40` | `38/40` / `35/40` | yes |
 | `G25-1` null coverage (`fixed_b128_lr3e3_b99`, all 7w / low-noise) | `>= 34/40` | `37/40` / `39/40` | yes |
-| `G25-1` median envelope bias (`w96` / `w128`) | within `±0.015 nats` | `-0.0017` / `-0.0018` | yes |
+| `G25-1` median envelope bias (`w96` / `w128`) | within `±0.015 nats` | `-0.0106` / `-0.0045` | yes |
 | `G25-2` planted detection (`fixed_b64` / `fixed_b128`) | `>= 32/40` | `40/40` / `40/40` | yes |
 | `G25-3` `M_quad_full` `>= 30%` held-out cut (tiny / large) | `>= 18/20` both, never worse | `20/20` / `20/20` (never worse) | yes |
 
@@ -24,10 +24,10 @@ As of 12-25-2026.
 
 | Variant | Stratum | `Delta_small` (nats) | 95% bootstrap CI | `gap_small` | `gap_large` |
 |---|---|---|---|---|---|
-| `fixed_b64_lr3e3_b95` | `all_w96_w128` | `+0.2318` | `[+0.1674, +0.2981]` | `+0.3051` | `+0.0732` |
-| `fixed_b64_lr3e3_b95` | `low_noise_w128_w224` | `+0.0861` | `[+0.0724, +0.1002]` | `+0.1593` | `+0.0732` |
-| `fixed_b128_lr3e3_b99` | `all_w96_w128` | `+0.5253` | `[+0.4601, +0.5885]` | `+0.5288` | `+0.0035` |
-| `fixed_b128_lr3e3_b99` | `low_noise_w128_w224` | `+0.2931` | `[+0.2798, +0.3065]` | `+0.2966` | `+0.0035` |
+| `fixed_b64_lr3e3_b95` | `all_w96_w128` | `+0.2324` | `[+0.1720, +0.2971]` | `+0.3057` | `+0.0732` |
+| `fixed_b64_lr3e3_b95` | `low_noise_w128_w224` | `+0.0861` | `[+0.0718, +0.0998]` | `+0.1593` | `+0.0732` |
+| `fixed_b128_lr3e3_b99` | `all_w96_w128` | `+0.5259` | `[+0.4626, +0.5901]` | `+0.5294` | `+0.0035` |
+| `fixed_b128_lr3e3_b99` | `low_noise_w128_w224` | `+0.2931` | `[+0.2789, +0.3066]` | `+0.2966` | `+0.0035` |
 
 ## Test 25B: Out-of-sample RMSE (`M_base` vs `M_quad_full` / `M_quad_diag` / `M_quad_huber`)
 

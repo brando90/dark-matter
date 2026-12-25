@@ -1,15 +1,15 @@
 {
-  "timestamp_utc": "2026-12-25T20:48:04Z",
-  "elapsed_sec": 2.9,
+  "timestamp_utc": "2026-12-25T21:17:53Z",
+  "elapsed_sec": 7.37,
   "G25_1": {
     "coverage_out_of_40": {
       "fixed_b64_lr3e3_b95__all_w96_w128": 38,
-      "fixed_b64_lr3e3_b95__low_noise_w128_w224": 37,
+      "fixed_b64_lr3e3_b95__low_noise_w128_w224": 35,
       "fixed_b128_lr3e3_b99__all_w96_w128": 37,
       "fixed_b128_lr3e3_b99__low_noise_w128_w224": 39
     },
-    "median_bias_w96": -0.0017009300222587953,
-    "median_bias_w128": -0.0018067382307731528,
+    "median_bias_w96": -0.010575164569857076,
+    "median_bias_w128": -0.004473633564817003,
     "passed": true
   },
   "G25_2": {

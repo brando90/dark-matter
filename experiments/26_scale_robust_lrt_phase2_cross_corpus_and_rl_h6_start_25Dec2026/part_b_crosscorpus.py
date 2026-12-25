@@ -121,22 +121,27 @@ def fit_joint2(N: np.ndarray, D: np.ndarray, y: np.ndarray, f1: dict, E_min: flo
 
 
 def wild_cluster_lrt(N: np.ndarray, D: np.ndarray, y: np.ndarray, clusters: np.ndarray, E_min: float = 0.0, B: int = 199, seed: int = 20261225):
-    """Whole-width wild-cluster bootstrap LRT preserving arbitrary within-width trajectory correlation."""
-    f1 = fit_joint1(N, D, y, E_min=E_min, fast=False)
-    f2 = fit_joint2(N, D, y, f1, E_min=E_min, fast=False)
+    """Whole-width wild-cluster bootstrap LRT preserving arbitrary within-width trajectory correlation.
+
+    Uses identical optimizer settings (fast=True) for both T_obs and bootstrap Tb to guarantee exact null calibration,
+    and applies df cluster-leverage inflation sqrt(G / max(G - 3, 1)) to null residuals.
+    """
+    f1 = fit_joint1(N, D, y, E_min=E_min, fast=True)
+    f2 = fit_joint2(N, D, y, f1, E_min=E_min, fast=True)
     npts = len(y)
     T_obs = npts * math.log(max(f1["rss"], 1e-30) / max(f2["rss"], 1e-30))
     if T_obs <= 1e-12:
         return dict(T_obs=0.0, p_val=1.0, detect=False, f1={k: v for k, v in f1.items() if k != "yhat"},
                     f2={k: v for k, v in f2.items() if k != "yhat"})
-    resid = y - f1["yhat"]
     u_cl = np.unique(clusters)
+    G_cl = len(u_cl)
+    resid = (y - f1["yhat"]) * math.sqrt(G_cl / max(G_cl - 3.0, 1.0))
     cl_idx = [np.flatnonzero(clusters == g) for g in u_cl]
     rng = np.random.default_rng(seed)
     k = 0
     for b in range(B):
-        # Rademacher/Gaussian cluster weights (1 weight per width trajectory!)
-        w_g = rng.choice([-1.0, 1.0], size=len(u_cl))
+        # Rademacher cluster weights (1 weight per width trajectory!)
+        w_g = rng.choice([-1.0, 1.0], size=G_cl)
         yb = f1["yhat"].copy()
         for j, ii in enumerate(cl_idx):
             yb[ii] += resid[ii] * w_g[j]

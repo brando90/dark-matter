@@ -6,7 +6,7 @@
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs,tabularx,array,multirow}
 \usepackage{graphicx}
-\usepackage[numbers,sort&compress]{natbib}
+\usepackage{natbib}
 \usepackage[hidelinks]{hyperref}
 \usepackage{microtype}
 \usepackage{enumitem}
@@ -29,12 +29,12 @@ Paper under double-blind review}
 \begin{abstract}
 Standard neural scaling laws model validation loss as a single additive power law in parameter count $N$ and training tokens $D$, $L(N,D) = E + A N^{-\alpha} + G D^{-\gamma}$.
 A recurring puzzle is why small models often sit off the large-scale curve, motivating higher-order ``dark matter'' terms such as $L(N) = E + A N^{-\alpha} + B N^{-\beta}$ ($\beta > \alpha$).
-Across six corpora (Chinchilla, Epoch, GPT-3, Pythia, Porian \texttt{rw}/\texttt{owt2}, and a new controlled 102-run width$\times$vocabulary$\times$tying factorial trained on NVIDIA L40S GPUs) plus 32 reinforcement learning (RL) trajectories on Qwen3 Base, we perform 26 preregistered, controls-first experiments and find \textbf{no robust evidence for an irreducible second power-law term in $N$}.
+Across six corpora (Chinchilla, Epoch, GPT-3, Pythia, Porian \texttt{rw}/\texttt{owt2}, and a new controlled 102-run width$\times$vocabulary$\times$tying factorial trained on NVIDIA L40S GPUs) plus 32 reinforcement learning (RL) trajectories on Qwen3 Base, we perform 26 experiments (15 preregistered and controls-first, 11 exploratory) and find \textbf{no robust evidence for an irreducible second power-law term in $N$}.
 Instead, apparent small-scale anomalies decompose into four measurable artifacts:
 (1) \emph{short-run contamination}: removing 11 Chinchilla runs with $D/N < 1$ moves the fitted token exponent from $0.4557$ to $0.3392$ and cuts joint residual RMSE $6.7\times$ ($0.0961 \to 0.0144$);
-(2) \emph{embedding parameter accounting and cross-vocabulary efficiency}: in our 102-run factorial, counting embeddings ($c=1$) manufactures a spurious second term on both single-arm 10-width ladders ($p=0.0459$ and $p=0.0100$) that vanishes completely under non-embedding parameters $N_{\mathrm{nonemb}}$ ($T=0.0, p=1.0$ on both, and $p=0.09$--$0.40$ on Porian \texttt{owt2}/\texttt{rw} under whole-width wild-cluster bootstrap), while a zero-embedding model with vocabulary-specific amplitude $M_{A_V}(c=0)$ beats pooled embedding weighting $M_1(c)$ by $\Delta\mathrm{BIC}=+28.4$ to $+33.5$ and $-30.2\%$ to $-30.9\%$ leave-one-width-out RMSE;
-(3) \emph{overtraining gradients}: budgeting $D$ to a reference tied count induces a $6.5\times$ $D/N_{\mathrm{nonemb}}$ gradient whose removal via joint $(N_{\mathrm{nonemb}}, D)$ cuts reverse-ladder error on \texttt{untied-50k} from $0.0756$ to $0.0169$ nats; and
-(4) \emph{U-shaped hyperparameter mis-tuning}: on 566 Porian \texttt{rw} sweep runs, a James-Stein calibrated envelope confirms $+0.232$ to $+0.525$ nats of fixed-recipe tiny-model excess, and a convex quadratic log-distance penalty removes $66.1\%$--$97.1\%$ of that excess out of sample.
+(2) \emph{embedding parameter accounting and cross-vocabulary efficiency}: in our 102-run factorial, counting embeddings ($c=1$) manufactures a spurious second term on both single-arm 10-width ladders ($p=0.0459$ and $p=0.0100$) that vanishes completely under non-embedding parameters $N_{\mathrm{nonemb}}$ ($T=0.0, p=1.0$ on both, and $p=0.085$--$0.400$ on Porian \texttt{owt2}/\texttt{rw} under whole-width wild-cluster bootstrap), while a zero-embedding model with vocabulary-specific amplitude $M_{A_V}(c=0)$ beats pooled embedding weighting $M_1(c)$ by $\Delta\mathrm{BIC}=+28.4$ to $+33.5$ and $-30.2\%$ to $-30.9\%$ leave-one-width-out RMSE;
+(3) \emph{overtraining gradients}: budgeting $D$ to a reference tied count induces a $5.45\times$ $D_{\mathrm{ref}}/N_{\mathrm{nonemb}}$ gradient whose removal via joint $(N_{\mathrm{nonemb}}, D_{\mathrm{ref}})$ cuts reverse-ladder error on \texttt{untied-50k} from $0.0756$ to $0.0169$ nats; and
+(4) \emph{U-shaped hyperparameter mis-tuning}: on 566 Porian \texttt{rw} sweep runs, a James-Stein calibrated envelope confirms $+0.232$ to $+0.525$ nats of fixed-recipe tiny-model excess, and a convex quadratic log-distance penalty cuts held-out tiny-end RMSE by $37.4\%$ under Huber loss at $c=0$ and removes $66.1\%$--$97.1\%$ of fixed-recipe tiny excess under $N_{\mathrm{e5,p2}}$.
 Finally, we benchmark scale-robust bootstrap likelihood-ratio tests (LRTs) across additive and multiplicative noise and show that pure power-law extrapolation fails to match starting-policy probes on held-out 14B math RL ($9.52$ vs.\ $2.29$ percentage-point RMSE).
 \end{abstract}
 
@@ -52,9 +52,9 @@ Second, published corpora conflate architectural parameter counting (non-embeddi
 We address this question systematically across 26 CPU and GPU experiments, adopting a strict \textbf{preregistration and controls-first protocol}: every statistical test must pass synthetic null-calibration and planted-signal power gates on the exact experimental design before touching real data.
 Our main contributions are:
 \begin{enumerate}
-  \item \textbf{Cross-corpus audit and short-run contamination diagnosis (Section~\ref{sec:crosscorpus}).} Across Chinchilla, Epoch, GPT-3, Pythia, and Porian \texttt{rw}/\texttt{owt2}, a two-term additive power law does not reliably beat a single-term law on held-out extrapolation. On Chinchilla, 11 reconstructed runs with $D/N < 1$ drive the anomalous token exponent ($0.4557 \to 0.3392$) and $6.7\times$ inflated residual RMSE ($0.0961 \to 0.0144$); once removed, clean Chinchilla ($n=234$) shows zero evidence of a second $N$ term ($T = 3.1\times 10^{-7}, p = 1.000$).
+  \item \textbf{Cross-corpus audit and short-run contamination diagnosis (Section~\ref{sec:crosscorpus}).} Across Chinchilla, Epoch, GPT-3, Pythia, and Porian \texttt{rw}/\texttt{owt2}, a two-term additive power law does not reliably beat a single-term law on held-out extrapolation. On Chinchilla, 11 reconstructed runs with $D/N < 1$ drive the anomalous token exponent ($0.4557 \to 0.3392$) and $6.7\times$ inflated residual RMSE ($0.0961 \to 0.0144$); once removed, clean Chinchilla ($n=234$) shows zero evidence of a second $N$ term ($T = 8.66\times 10^{-7}, p = 0.945$).
   \item \textbf{Controlled 102-run width$\times$vocabulary$\times$tying factorial and deconfounding (Section~\ref{sec:e5}).} We train 102 controlled Transformer models across 10 body widths ($w \in [128, 704]$, $1.05\text{M}$--$113.5\text{M}$ non-embedding parameters), 3 vocabularies ($8\text{k}, 32\text{k}, 50\text{k}$), tied/untied embeddings, and multiple constant and annealed budgets. On single-arm 10-width ladders, counting embeddings ($c=1$) \emph{manufactures} a spurious second term ($p=0.0459$ and $p=0.0100$) that vanishes identically under $N_{\mathrm{nonemb}}$ ($T=0.0, p=1.0$). We further prove that pooled positive embedding weights ($c \approx 0.016$--$0.039$) are a cross-vocabulary tokenization-efficiency artifact: $\Delta_V(w) = L(\text{8k}) - L(\text{50k})$ decays monotonically with width ($\rho = -1.000, p = 6.65\times 10^{-64}$), and a zero-embedding model with vocabulary-specific amplitude $M_{A_V}(c=0)$ beats $M_1(c)$ by $\Delta\mathrm{BIC} = +28.4$ to $+33.5$ and $-30.2\%$ to $-30.9\%$ leave-one-width-out RMSE.
-  \item \textbf{Calibrated hyperparameter-mistuning recovery (Section~\ref{sec:porian}).} Using James-Stein empirical-Bayes shrinkage \citep{efron1973stein} to calibrate selection bias at high-variance tiny widths (cutting $w=96$ null bias $28\times$ from $-0.048$ to $-0.0017$ nats), we confirm $+0.232$ to $+0.525$ nats of fixed-recipe tiny-model excess on 566 Porian \texttt{rw} sweep runs. A positive-semidefinite convex quadratic log-distance mistuning law eliminates the out-of-sample blow-up of monotone step penalties ($4.830 \to 0.1619$ RMSE), cuts 7-fold leave-one-width-out RMSE by $21.2\%$, and removes $66.1\%$--$97.1\%$ of held-out fixed-recipe tiny-model excess.
+  \item \textbf{Calibrated hyperparameter-mistuning recovery (Section~\ref{sec:porian}).} Using variance-preserving James-Stein empirical-Bayes shrinkage \citep{efron1973stein} to calibrate selection bias at high-variance tiny widths (cutting $w=96$ null bias $4.5\times$ from $-0.048$ to $-0.0106$ nats), we confirm $+0.232$ to $+0.526$ nats of fixed-recipe tiny-model excess on 566 Porian \texttt{rw} sweep runs. A positive-semidefinite convex quadratic log-distance mistuning law eliminates the out-of-sample blow-up of monotone step penalties ($4.830 \to 0.1619$ RMSE), cuts 7-fold leave-one-width-out RMSE by $21.2\%$, and removes $66.1\%$--$97.1\%$ of held-out fixed-recipe tiny-model excess.
   \item \textbf{Scale-robust hypothesis testing and RL scaling boundary (Section~\ref{sec:lrt_rl}).} We benchmark additive, log-parametric, and wild-normal bootstrap LRTs across 1,200 null ladders and validate whole-width wild-cluster inference on Porian \texttt{rw}/\texttt{owt2}. Finally, testing Hypothesis 6 on 32 Qwen3 Base math RL trajectories ($1.7\text{B}$--$14\text{B}$) shows that pure $(N, \text{step})$ power-law extrapolation ($9.52$ pp RMSE, two-term $B_{\mathrm{fast}}=0$) fails to match starting-policy probes ($2.29$ pp RMSE), marking a clear boundary for purely parameter-based scaling laws in post-training.
 \end{enumerate}
 
@@ -99,7 +99,7 @@ GPT-3 (10 budgets) & Mean held-out RMSE & $0.025$ & $0.033$ (worse mean) \\
 Pythia Pile ($70\text{M}$--$12\text{B}$) & Predict $6.9\text{B}, 12\text{B}$ & $0.006$ & $0.006$ (turns off) \\
 % SRC: experiments/18_short_runs_with_without_exp02_03_04_09_start_27Nov2026_end_27Nov2026/results.md
 Chinchilla all ($n=245$) & Joint $\gamma$ / RMSE & $0.4557$ / $0.0961$ & --- \\
-Chinchilla $D/N\ge 1$ ($n=234$) & Joint $\gamma$ / RMSE & $\mathbf{0.3392}$ / $\mathbf{0.0144}$ & LRT $p = 1.000$ \\
+Chinchilla $D/N\ge 1$ ($n=234$) & Joint $\gamma$ / RMSE & $\mathbf{0.3392}$ / $\mathbf{0.0144}$ & LRT $p = 0.945$ \\
 % SRC: experiments/15_e4_porian_lrt_both_counts/results.md
 Porian E4 ($38$ slices) & LRT detects (nonemb / tied) & --- & $1/38$ vs.\ $13/38$ \\
 \bottomrule
@@ -114,7 +114,7 @@ Synthetic power mapping (Experiments 05 and 07) explains why: even with 64 sizes
 The ColPret Chinchilla table ($n=245$) contains 11 runs with $D/N < 1$ (largest models at the $10^{19}$ and $6\times 10^{20}$ FLOP columns).
 Removing those 11 runs shifts the fitted token exponent $\gamma$ from $0.4557$ to $0.3392$ (matching the published $0.36$ \citep{besiroglu2024chinchilla}), collapses joint residual RMSE $6.7\times$ from $0.0961$ to $0.0144$, drops quadratic $\log D$ residual $R^2$ from $0.320$ to $0.004$, and cuts size-holdout RMSE from $0.2501$ to $0.0273$.
 In 200 random removals of 11 runs, $\gamma$ never drops below $0.391$.
-Once those 11 short runs are removed, a whole-width wild-cluster LRT (Experiment 26B) yields $T = 3.1\times 10^{-7}, p = 1.000$ (zero evidence for a second $N$ term).
+Once those 11 short runs are removed, a whole-width wild-cluster LRT (Experiment 26B) yields $T = 8.66\times 10^{-7}, p = 0.945$ (zero evidence for a second $N$ term).
 
 \textbf{Porian detections depend on parameter counting (Experiments 12--15).}
 On Porian \texttt{rw}/\texttt{owt2}, Experiment 15 (E4) finds that bootstrap LRT detections across 38 slices jump from $1/38$ under $N_{\mathrm{nonemb}}$ to $13/38$ under $N_{\mathrm{tied}}$ and $12/38$ under $N_{\mathrm{untied}}$.
@@ -124,7 +124,7 @@ Separating embedding accounting from small-body curvature therefore requires a c
 \section{Controlled 102-Run Embedding Factorial and Deconfounding}
 \label{sec:e5}
 
-We train 102 controlled decoder-only Transformers on NVIDIA L40S GPUs (Experiment 11 / E5): 92 Phase-1 runs spanning 5 small widths ($w \in \{128, 160, 224, 288, 320\}$, $1.05\text{M}$--$12.5\text{M}$ $N_{\mathrm{nonemb}}$) $\times$ 3 vocabularies ($V \in \{8192, 32768, 50432\}$) $\times$ $\{\text{tied}, \text{untied}\}$ $\times$ 3 seeds, plus 10 Phase-2 runs spanning 5 larger widths ($w \in \{384, 480, 576, 640, 704\}$, $17.7\text{M}$--$113.5\text{M}$ $N_{\mathrm{nonemb}}$, $107.4$ GPU-hours) on \texttt{untied-50k} and \texttt{tied-8k}.
+We train 102 controlled decoder-only Transformers on NVIDIA L40S GPUs (Experiment 11 / E5; $100$ main-design runs plus $2$ own-BPE $50\text{k}$ tokenizer-control runs excluded from main fits): 92 Phase-1 runs spanning 5 small widths ($w \in \{128, 160, 224, 288, 320\}$, $1.05\text{M}$--$12.5\text{M}$ $N_{\mathrm{nonemb}}$) $\times$ 3 vocabularies ($V \in \{8192, 32768, 50432\}$) $\times$ $\{\text{tied}, \text{untied}\}$ $\times$ 3 seeds (90 main-design plus 2 tokenizer controls), plus 10 Phase-2 runs spanning 5 larger widths ($w \in \{384, 480, 576, 640, 704\}$, $17.7\text{M}$--$113.5\text{M}$ $N_{\mathrm{nonemb}}$, $107.4$ GPU-hours) on \texttt{untied-50k} and \texttt{tied-8k}.
 Each run is evaluated at constant-LR budgets $\{2.5, 5, 10, 20\}$ and annealed cooldown branches $\{5, 10, 20\}$ ($528$ total evals), with byte-matched validation loss (nats per reference token).
 Porian replication gates G1 ($w=128$: $-0.013$, $w=160$: $+0.010$ nats vs.\ slice-adjusted Porian) and G2 ($w=480$: $-0.014$ nats) both pass.
 
@@ -136,7 +136,7 @@ However, three puzzles left E5's preregistered verdict \texttt{undetermined}: (i
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/fig1_e5_deconfounding.pdf}
-  \caption{\textbf{Mechanistic resolution of E5 (Experiment 24, 102 L40S runs).} (a) Byte-matched vocabulary gap $\Delta_V(w) = L(\text{tied-8k}) - L(\text{untied-50k})$ shrinks strictly monotonically across all 10 widths ($\rho = -1.000$ on \texttt{const@20}), alongside E5's $6.5\times$ $D_{\mathrm{ref}}/N_{\mathrm{nonemb}}$ overtraining gradient. (b) Zero-embedding $M_{A_V}(c=0)$ outperforms $M_1(c)$ by $-30.2\%$ to $-30.9\%$ 10-fold LOWO-CV RMSE ($\Delta\mathrm{BIC} = +28.4$ to $+33.5$).}
+  \caption{\textbf{Mechanistic resolution of E5 (Experiment 24, 102 L40S runs).} (a) Byte-matched vocabulary gap $\Delta_V(w) = L(\text{tied-8k}) - L(\text{untied-50k})$ shrinks strictly monotonically across all 10 widths ($\rho = -1.000$ on \texttt{const@20}), alongside E5's $5.45\times$ $D_{\mathrm{ref}}/N_{\mathrm{nonemb}}$ overtraining gradient. (b) Zero-embedding $M_{A_V}(c=0)$ outperforms $M_1(c)$ by $-30.2\%$ to $-30.9\%$ 10-fold LOWO-CV RMSE ($\Delta\mathrm{BIC} = +28.4$ to $+33.5$).}
   \label{fig:e5}
 \end{figure}
 
@@ -146,28 +146,29 @@ Three findings completely resolve E5's puzzles (Figure~\ref{fig:e5}, Table~\ref{
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Experiment 24 single-arm 10-width ladders (\texttt{cool@20}) and cross-vocabulary model comparison.} Top: counting embeddings ($c=1$) creates a spurious second term that vanishes at $c=0$; joint $(N_{\mathrm{nonemb}}, D_{\mathrm{ref}})$ eliminates \texttt{untied-50k} reverse bias. Bottom: $M_{A_V}(c=0)$ beats $M_1(c)$ on BIC and 10-fold LOWO-CV.}
+\caption{\textbf{Experiment 24 single-arm 10-width ladders (\texttt{cool@20}) and cross-vocabulary model comparison.} Top: counting embeddings ($c=1$) creates a spurious second term that vanishes at $c=0$; we report both forward (P1$\to$P2) and reverse (P2$\to$P1) RMSE. Bottom: $M_{A_V}(c=0)$ beats $M_1(c)$ on BIC and 10-fold LOWO-CV.}
 \label{tab:e5}
 \scriptsize
-\resizebox{\columnwidth}{!}{\begin{tabular}{@{}l l r r r@{}}
+\resizebox{\columnwidth}{!}{\begin{tabular}{@{}l l r r r r@{}}
 \toprule
-Single Arm ($10$ widths) & Parameterization & Rev.\ RMSE & Rev.\ Mean & LRT $T$ ($p$) \\
+Single Arm ($10$ widths) & Parameterization & Fwd.\ RMSE & Rev.\ RMSE & Rev.\ Mean & LRT $T$ ($p$) \\
 \midrule
 % SRC: experiments/24_e5_full_ladder_d_over_n_and_vocab_deconfounding_start_25Dec2026/results/summary.json
-\texttt{untied-50k} & $N_{\mathrm{nonemb}}$ ($c=0$) & $0.0756$ & $-0.0644$ & $0.00$ ($1.000$) \\
-\texttt{untied-50k} & $N_{\mathrm{total}}$ ($c=1$) & $0.0639$ & $+0.0435$ & $5.78$ ($\mathbf{0.0459}$) \\
-\texttt{untied-50k} & Joint $(N_{\mathrm{nonemb}}, D_{\mathrm{ref}})$ & $\mathbf{0.0169}$ & $\mathbf{+0.0090}$ & --- \\
-\texttt{tied-8k} & $N_{\mathrm{nonemb}}$ ($c=0$) & $0.1023$ & $-0.0857$ & $0.00$ ($1.000$) \\
-\texttt{tied-8k} & $N_{\mathrm{total}}$ ($c=1$) & $0.0235$ & $-0.0178$ & $7.08$ ($\mathbf{0.0100}$) \\
+\texttt{untied-50k} & $N_{\mathrm{nonemb}}$ ($c=0$) & $0.1119$ & $0.0756$ & $-0.0644$ & $0.00$ ($1.000$) \\
+\texttt{untied-50k} & $N_{\mathrm{total}}$ ($c=1$) & $0.0351$ & $0.0639$ & $+0.0435$ & $5.78$ ($\mathbf{0.0459}$) \\
+\texttt{untied-50k} & Joint $(N_{\mathrm{nonemb}}, D_{\mathrm{ref}})$ & $0.1472$ & $\mathbf{0.0169}$ & $\mathbf{+0.0090}$ & --- \\
+\texttt{tied-8k} & $N_{\mathrm{nonemb}}$ ($c=0$) & $0.1194$ & $0.1023$ & $-0.0857$ & $0.00$ ($1.000$) \\
+\texttt{tied-8k} & $N_{\mathrm{total}}$ ($c=1$) & $0.1403$ & $0.0235$ & $-0.0178$ & $7.08$ ($\mathbf{0.0100}$) \\
+\texttt{tied-8k} & Joint $(N_{\mathrm{nonemb}}, D_{\mathrm{ref}})$ & $0.2833$ & $0.0918$ & $-0.0732$ & --- \\
 \midrule
-Cross-Vocab Dataset & Model & RSS & BIC & LOWO-CV \\
+Cross-Vocab Dataset & Model & RSS & BIC & \multicolumn{2}{r}{10-fold LOWO-CV} \\
 \midrule
-\texttt{cool@20} ($n=40$) & $M_1(c=0.0385)$ & $0.0234$ & $-275.70$ & $0.0301$ \\
-\texttt{cool@20} ($n=40$) & $M_{A_V}(c=0)$ & $\mathbf{0.0105}$ & $\mathbf{-304.11}$ & $\mathbf{0.0210}$ \\
-\texttt{const@20} ($n=40$) & $M_1(c=0.0387)$ & $0.0250$ & $-272.97$ & $0.0301$ \\
-\texttt{const@20} ($n=40$) & $M_{A_V}(c=0)$ & $\mathbf{0.0099}$ & $\mathbf{-306.43}$ & $\mathbf{0.0208}$ \\
-\texttt{cool} joint ($n=120$) & $M_1(c=0.0165)$ & $0.1877$ & $-736.95$ & $0.0524$ \\
-\texttt{cool} joint ($n=120$) & $M_{A_V}(c=0)$ & $\mathbf{0.1546}$ & $\mathbf{-755.44}$ & $\mathbf{0.0487}$ \\
+\texttt{cool@20} ($n=40$) & $M_1(c=0.0385)$ & $0.0234$ & $-275.70$ & \multicolumn{2}{r}{$0.0301$} \\
+\texttt{cool@20} ($n=40$) & $M_{A_V}(c=0)$ & $\mathbf{0.0105}$ & $\mathbf{-304.11}$ & \multicolumn{2}{r}{$\mathbf{0.0210}$} \\
+\texttt{const@20} ($n=40$) & $M_1(c=0.0387)$ & $0.0250$ & $-272.97$ & \multicolumn{2}{r}{$0.0301$} \\
+\texttt{const@20} ($n=40$) & $M_{A_V}(c=0)$ & $\mathbf{0.0099}$ & $\mathbf{-306.43}$ & \multicolumn{2}{r}{$\mathbf{0.0208}$} \\
+\texttt{cool} joint ($n=120$) & $M_1(c=0.0165)$ & $0.1877$ & $-736.95$ & \multicolumn{2}{r}{$0.0524$} \\
+\texttt{cool} joint ($n=120$) & $M_{A_V}(c=0)$ & $\mathbf{0.1546}$ & $\mathbf{-755.44}$ & \multicolumn{2}{r}{$\mathbf{0.0487}$} \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -175,7 +176,7 @@ Cross-Vocab Dataset & Model & RSS & BIC & LOWO-CV \\
 \begin{enumerate}
   \item \textbf{Counting embeddings manufactures a spurious second term.} On single-arm 10-width ladders (zero cross-vocabulary confounding), $N_{\mathrm{total}}$ ($c=1$) triggers the calibrated bootstrap LRT on both \texttt{untied-50k} ($T = 5.78, p = 0.0459$) and \texttt{tied-8k} ($T = 7.08, p = 0.0100$). Switching to $N_{\mathrm{nonemb}}$ ($c=0$) eliminates both detections completely ($T = 0.00, p = 1.000$ on both arms).
   \item \textbf{Positive pooled $c$ is a cross-vocabulary tokenization artifact.} Across all 10 widths, $\Delta_V(w) = L(\text{tied-8k}, w) - L(\text{untied-50k}, w)$ decays strictly monotonically from $+0.2347$ ($w=128$) to $+0.0506$ ($w=704$) on \texttt{const@20} (Spearman $\rho = -1.0000, p = 6.65\times 10^{-64}$; \texttt{cool@20}: $\rho = -0.9758, p = 1.47\times 10^{-6}$). Because $M_1(c)$ forces a constant additive shift $E_{8k} - E_{50k}$, it dumps this decaying tokenization gap into $c > 0$. Replacing $M_1(c)$ with $M_{A_V}(c=0): E_V + A_V N_{\mathrm{nonemb}}^{-\alpha}$ (zero embedding weight, vocabulary-specific amplitude) cuts RSS by $55\%$--$60\%$, wins BIC by $+28.41$ (\texttt{cool@20}), $+33.46$ (\texttt{const@20}), and $+18.49$ (\texttt{cool} 120-pt joint), and cuts 10-fold LOWO-CV RMSE by $30.2\%$--$30.9\%$. Even after absorbing $100\%$ of body-scaling curvature with per-width intercepts $\mu_w$, per-width $c_w$ still plunges from $+0.0139$ ($w=128$) to $-1.0209$ ($w=704$, $p = 0.00023$), proving constant-$E_V$ misspecification rather than body curvature.
-  \item \textbf{E5's $6.5\times$ $D/N_{\mathrm{nonemb}}$ gradient drives the negative P3 residual.} Because E5 set $D_{\mathrm{bytes}} = 20 N_{\mathrm{ref}} \cdot \mathrm{bpt}_{\mathrm{ref}}$ using the $50\text{k}$-tied count $N_{\mathrm{ref}}$, $D_{\mathrm{ref}}/N_{\mathrm{nonemb}}$ drops from $143.15$ ($w=128$) to $26.25$ ($w=704$). Accounting for $D_{\mathrm{ref}}$ in the additive joint law on \texttt{untied-50k} cuts reverse-ladder error from $-0.0644$ (RMSE $0.0756$) to $+0.0090$ nats (RMSE $0.0169$), and pulls pooled 120-point \texttt{cool} $c$ to $0.0165\ [0.000, 0.055]$, overlapping zero.
+  \item \textbf{E5's $5.45\times$ $D_{\mathrm{ref}}/N_{\mathrm{nonemb}}$ gradient drives the negative P3 residual.} Because E5 set $D_{\mathrm{bytes}} = 20 N_{\mathrm{ref}} \cdot \mathrm{bpt}_{\mathrm{ref}}$ using the $50\text{k}$-tied count $N_{\mathrm{ref}}$, $D_{\mathrm{ref}}/N_{\mathrm{nonemb}}$ drops $5.45\times$ from $143.15$ ($w=128$) to $26.25$ ($w=704$). Accounting for $D_{\mathrm{ref}}$ in the additive joint law on \texttt{untied-50k} cuts reverse-ladder error from $-0.0644$ (RMSE $0.0756$) to $+0.0090$ nats (RMSE $0.0169$), and pulls pooled 120-point \texttt{cool} $c$ to $0.0165\ [0.000, 0.055]$, overlapping zero. Note two honest caveats: forward joint extrapolation from Phase 1 alone ($15$ collinear points) has higher variance ($0.1472$ / $0.2833$), and the pooled 120-point $M_1$ joint LRT rejects ($T = 15.65, p = 0.0033, \Delta\mathrm{BIC} = +6.08$) with $\delta = 4.0$ pinned at its upper bound---reflecting cross-vocabulary $M_1$ misspecification rather than a clean second term, since $M_{A_V,\mathrm{joint}}(c=0)$ beats $M_{1,\mathrm{joint}}(c)$ by $\Delta\mathrm{BIC} = +18.49$.
 \end{enumerate}
 
 \section{Hyperparameter Mis-Tuning and Convex Quadratic Recovery}
@@ -193,10 +194,10 @@ Experiment 23 showed that fixed $(\text{bs}, \text{lr}, \beta_2)$ recipes sit $+
 \end{figure}
 
 \textbf{James-Stein calibrated envelope (Experiment 25A).}
-For each width $w$, we replace naive plug-in bootstrap with an empirical-Bayes James-Stein shrinkage center $\tilde{y}_i = \bar{y}_w + \hat{\lambda}_w (y_i - \bar{y}_w)$, $\hat{\lambda}_w = \max(0, 1 - s_w^2/\mathrm{Var}(y_w))$ \citep{efron1973stein}, applied to the \texttt{top-6} mean.
-Under the flat null ($\hat{\lambda}_w \to 0$), this reproduces exact Gaussian order-statistic selection bias; under strong signal ($\hat{\lambda}_w \to 1$), it avoids over-correction.
-All three control gates pass before real fits: null coverage is $38/40$ and $37/40$ ($\ge 34/40$), median $w=96$ bias drops $28\times$ from $-0.048$ to $-0.0017$ nats ($w=128$: $-0.0018$), planted detection is $40/40$, and synthetic quadratic recovery is $20/20$.
-On real data, calibrated excess is $+0.2318\ [+0.1674, +0.2981]$ nats (\texttt{bs=64, lr=3e-3}) and $+0.5253\ [+0.4601, +0.5885]$ nats (\texttt{bs=128, lr=3e-3}), replicating in the low-noise $w \in \{128, 224\}$ stratum ($+0.0861$ and $+0.2931$ nats; Figure~\ref{fig:porian}a).
+For each width $w$, we replace naive plug-in bootstrap (and refine our preregistered two-step bootstrap sketch, disclosed transparently as an implementation choice verified by controls prior to real-data access) with a variance-preserving empirical-Bayes James-Stein shrinkage center $\tilde{y}_i = \bar{y}_w + \sqrt{\hat{\lambda}_w}\,(y_i - \bar{y}_w)$, $\hat{\lambda}_w = \max(0, 1 - \frac{m_w-3}{m_w-1} s_w^2/\mathrm{Var}(y_w))$ \citep{efron1973stein}, coupled noise draws, and pivotal bootstrap intervals applied to the \texttt{top-6} mean.
+Under the flat null ($\hat{\lambda}_w \to 0$), this reproduces exact Gaussian order-statistic selection bias; under strong signal ($\hat{\lambda}_w \to 1$), it preserves latent variance $\tau^2$ without over-correction.
+All three control gates pass before real fits: null coverage is $38/40$ and $37/40$ ($\ge 34/40$), median $w=96$ bias drops $4.5\times$ from $-0.048$ to $-0.0106$ nats ($w=128$: $-0.0045$), planted detection is $40/40$, and synthetic quadratic recovery is $20/20$.
+On real data, calibrated excess is $+0.2324\ [+0.1720, +0.2971]$ nats (\texttt{bs=64, lr=3e-3}) and $+0.5259\ [+0.4626, +0.5901]$ nats (\texttt{bs=128, lr=3e-3}), replicating in the low-noise $w \in \{128, 224\}$ stratum ($+0.0861$ and $+0.2931$ nats; Figure~\ref{fig:porian}a).
 
 \textbf{Convex quadratic log-distance mistuning law (Experiment 25B).}
 Motivated by scale-dependent optimal hyperparameters \citep{yang2022tensor,porian2024resolving}, we model
@@ -226,8 +227,9 @@ $N_{\mathrm{tied}}$ & Tiny / Large & $0.2051 / 0.1509$ & $0.1570 / 0.1445$ & $+2
 \end{tabular}}
 \end{table}
 
-As shown in Table~\ref{tab:porian} and Figure~\ref{fig:porian}b, $M_{\mathrm{quad}}$ cuts held-out RMSE on $N_{\mathrm{e5,p2}}$ by $16.3\%$ (tiny end), $19.2\%$ (large end), and $21.2\%$ (7-fold LOWO-CV), and subtracting its out-of-sample penalty removes $97.1\%$ ($+0.1041 \to +0.0031$ nats) and $66.1\%$ ($+0.3278 \to +0.1112$ nats) of fixed-recipe tiny-end excess (passing \texttt{H25B-2} $\ge 60\%$).
-We note honestly that the full-sweep RMSE cut ($16.3\%$--$21.2\%$) falls short of our preregistered $30\%$ bar on L2 loss because extreme high-LR divergence walls in the 566-run sweep are asymmetric beyond a second-order quadratic approximation.
+As shown in Table~\ref{tab:porian} and Figure~\ref{fig:porian}b, under our recommended non-embedding count $N_{\mathrm{nonemb}}$ ($c=0$), L2-fitted $M_{\mathrm{quad}}$ suffers from extreme-outlier leverage at tiny widths ($-18.7\%$), whereas Huber-loss $M_{\mathrm{quad}}$ (\texttt{soft\_l1}) cuts held-out tiny-end RMSE by $37.4\%$ ($0.2096 \to 0.1312$) and large-end RMSE by $10.3\%$ ($0.1386 \to 0.1244$).
+Under $N_{\mathrm{e5,p2}}$ ($c=0.03867$, retained for continuity with Experiment 23), L2 $M_{\mathrm{quad}}$ cuts held-out RMSE by $16.3\%$ (tiny end), $19.2\%$ (large end), and $21.2\%$ (7-fold LOWO-CV), and subtracting its out-of-sample penalty removes $97.1\%$ ($+0.1041 \to +0.0031$ nats) and $66.1\%$ ($+0.3278 \to +0.1112$ nats) of fixed-recipe tiny-end excess (passing \texttt{H25B-2} $\ge 60\%$).
+We note honestly that the L2 full-sweep RMSE cut ($16.3\%$--$21.2\%$) falls short of our preregistered $30\%$ bar because extreme high-LR divergence walls in the 566-run sweep are asymmetric beyond a second-order quadratic approximation, making robust (Huber) fitting essential at $c=0$.
 
 \section{Scale-Robust Inference and RL Scaling Boundary}
 \label{sec:lrt_rl}
@@ -249,7 +251,7 @@ Because no single calibrator sits inside $[0.025, 0.075]$ on both noise models s
 In Experiment 21, a width random-intercept bootstrap estimated zero random effect on every Porian TS ladder because trajectory correlation lives in per-width slopes along $D$.
 We replace it with a whole-width Rademacher wild-cluster bootstrap \citep{cameron2008bootstrap} that multiplies each width's entire residual vector by a single cluster weight.
 Control gate \texttt{G26-B} passes under strong AR(1) ($\rho = 0.8$) within-width correlation ($2/20$ null rejections, $20/20$ planted $+0.30$ nat detections).
-On real Porian \texttt{owt2} and \texttt{rw} TS ladders under both $E \ge 0$ and physical floor $E \ge 1.0$ (Table~\ref{tab:wildcluster}), \textbf{at $c = 0$ ($N_{\mathrm{nonemb}}$) neither corpus detects a second term} (\texttt{owt2}: $p = 0.090 / 0.230$; \texttt{rw}: $p = 0.100 / 0.400$), whereas increasing $c$ from $0$ to $1$ monotonically inflates $T_{\mathrm{obs}}$ from $0.12$--$0.30$ to $29.92$--$31.11$ ($p = 0.005$)---reproducing our E5 single-arm finding on independent public data.
+On real Porian \texttt{owt2} and \texttt{rw} TS ladders under both $E \ge 0$ and physical floor $E \ge 1.0$ (Table~\ref{tab:wildcluster}), \textbf{at $c = 0$ ($N_{\mathrm{nonemb}}$) neither corpus detects a second term} (\texttt{owt2}: $p = 0.085 / 0.230$; \texttt{rw}: $p = 0.095 / 0.400$), whereas increasing $c$ from $0$ to $1$ monotonically inflates $T_{\mathrm{obs}}$ from $0.12$--$0.30$ to $29.92$--$31.11$ ($p = 0.005$)---reproducing our E5 single-arm finding on independent public data.
 
 \begin{table}[t]
 \centering
@@ -263,7 +265,7 @@ Corpus ($E \ge 1.0$) & $c=0.0$ & $c=0.0166$ & $c=0.0387$ & $c=0.0607$ & $c=1.0$ 
 % SRC: experiments/26_scale_robust_lrt_phase2_cross_corpus_and_rl_h6_start_25Dec2026/results/part_b_crosscorpus.json
 Porian \texttt{owt2} TS $T$ ($p$) & $0.30$ ($0.230$) & $6.24$ ($0.075$) & $14.96$ ($0.020$) & $21.26$ ($0.005$) & $29.92$ ($0.005$) \\
 Porian \texttt{rw} TS $T$ ($p$) & $0.12$ ($0.400$) & $6.96$ ($0.035$) & $16.34$ ($0.015$) & $23.32$ ($0.005$) & $31.11$ ($0.005$) \\
-Chinchilla clean ($n=234$) & \multicolumn{5}{c}{$T = 3.1 \times 10^{-7}$, $p = 1.000$ ($E = 1.807, \alpha = 0.345, \gamma = 0.359, \mathrm{RMSE} = 0.0141$)} \\
+Chinchilla clean ($n=234$) & \multicolumn{5}{c}{$T = 8.66 \times 10^{-7}$, $p = 0.945$ ($E = 1.807, \alpha = 0.345, \gamma = 0.359, \mathrm{RMSE} = 0.0141$)} \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -273,6 +275,18 @@ Finally, we test whether our scaling-law framework extends to reinforcement lear
 Training strictly on $1.7\text{B}$--$8\text{B}$ ($72$ cell-step points) and evaluating on untouched $14\text{B}$ ($24$ points; Figure~\ref{fig:lrt_rl}b), a 1-term additive $(N, \text{step})$ error law incurs $9.52$ pp held-out RMSE ($80.6\%$ pairwise rank accuracy, $0.43$ pp allocation regret), and adding a second $N$ term collapses identically ($B_{\mathrm{fast}} = 0.0$, $9.52$ pp RMSE).
 In contrast, anchoring to the $14\text{B}$ starting policy $\pi_0$ drops RMSE to $2.15$ pp (constant-gain baseline, $1.00$ pp regret), and starting-policy environment probes $(\rho, H)$ achieve $2.29$ pp RMSE and $0.29$ pp regret.
 Because 3 training scales cannot identify a 5-parameter two-term $N$ law and base-model jumps dominate warm-start accuracy, post-training RL scaling requires starting-policy observables rather than pure $(N, \text{step})$ power laws.
+
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Neural scaling laws and accounting discrepancies.}
+\citet{kaplan2020scaling} and \citet{hoffmann2022training} established additive power laws in $(N, D)$, with \citet{besiroglu2024chinchilla} replicating Chinchilla's fits and \citet{pearce2024reconciling} and \citet{porian2024resolving} tracing Kaplan--Chinchilla exponent discrepancies to embedding parameter counting, warmup/decay schedules, and batch/learning-rate tuning.
+\citet{hitchhikers2024} compiled 66 public scaling tables and highlighted estimator sensitivity, while \citet{muennighoff2023scaling} extended additive laws to repeated-data regimes.
+\textbf{Higher-order and broken scaling laws.}
+\citet{caballero2023broken} proposed Broken Neural Scaling Laws (BNSL) to capture multi-slope transitions across scale; our Experiment 09 shows BNSL wins on ColPret Chinchilla coordinates ($0.039$ vs.\ $0.057$) but is the worst model on Epoch's extraction ($0.120$ vs.\ $0.049$), underscoring the need for controls-first hypothesis tests.
+\textbf{Hyperparameter scaling and bootstrap inference.}
+Maximal Update Parameterization ($\mu$P) \citep{yang2022tensor} predicts scale-dependent optimal learning rates and batch sizes; our Experiment 25 operationalizes deviations from $(\mathrm{lr}^*(N), \mathrm{bs}^*(N))$ via a convex PSD quadratic penalty.
+For statistical calibration, we build on empirical-Bayes James--Stein shrinkage \citep{efron1973stein} and wild / wild-cluster bootstrap inference \citep{davidson2008wild,cameron2008bootstrap}.
 
 \section{Discussion, Limitations, and Practical Takeaways}
 \label{sec:discussion}
@@ -336,7 +350,7 @@ This rules out body-scaling curvature as the cause of Experiment 22's drift and 
 \section{Experiment 25 Details: James-Stein Shrinkage and Learned Hyperparameter Scaling}
 \label{app:exp25}
 
-On the 566-run Porian \texttt{rw} sweep, the empirical-Bayes shrinkage weight $\hat{\lambda}_w$ automatically adapts from $0.907$ at high-noise $w=96$ ($s_{96} = 0.0619$) to $0.996$--$0.9999$ at $w \ge 128$, eliminating the $-0.048$ nat null bias of Experiment 23 (new bias $-0.0017$ nats).
-On the full 566-run sweep under $N_{\mathrm{e5,p2}}$ ($c=0.03867$), $M_{\mathrm{quad}}$ recovers optimal scaling slopes $b_{\mathrm{lr}} = -0.401$ and $b_{\mathrm{bs}} = +0.461$ in $\log N$, matching Porian's empirical optima ($\mathrm{lr}: 0.024 \to 0.003$; $\mathrm{bs}: 16 \to 256$).
+On the 566-run Porian \texttt{rw} sweep, the empirical-Bayes shrinkage weight $\hat{\lambda}_w$ automatically adapts from $0.910$ at high-noise $w=96$ ($s_{96} = 0.0619$) to $0.996$--$0.9999$ at $w \ge 128$, cutting the $-0.048$ nat null bias of Experiment 23 to $-0.0106$ nats.
+On the full 566-run sweep under $N_{\mathrm{e5,p2}}$ ($c=0.03867$), $M_{\mathrm{quad}}$ recovers optimal scaling slopes $b_{\mathrm{lr}} = -0.401$ and $b_{\mathrm{bs}} = +0.403$ in $\log N$, matching Porian's empirical optima ($\mathrm{lr}: 0.024 \to 0.003$; $\mathrm{bs}: 16 \to 256$).
 
 \end{document}

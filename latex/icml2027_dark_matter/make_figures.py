@@ -200,7 +200,7 @@ def make_fig3_lrt_and_rl():
 
     # Panel B: Held-out 14B RL extrapolation RMSE (pp)
     ax = axes[1]
-    names = ["RL-1\n(1-term N+step)", "RL-2\n(2-term N+step)", "Warm-start\nconst-gain", r"Anarres $(\rho, H)$" + "\n(prospective)"]
+    names = ["RL-1\n(1-term N+step)", "RL-2\n(2-term N+step)", "Warm-start\nconst-gain", "Starting-policy\n" + r"probe $(\rho, H)$"]
     rmses = [
         s26c["rl1_one_term_joint"]["heldout_14b"]["curve_rmse_pp"],
         s26c["rl2_two_term_joint"]["heldout_14b"]["curve_rmse_pp"],

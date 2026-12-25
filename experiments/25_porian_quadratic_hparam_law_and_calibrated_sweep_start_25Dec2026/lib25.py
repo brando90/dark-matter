@@ -107,30 +107,35 @@ def js_envelope_analysis(
     idx_w = {w: np.flatnonzero(ws == w) for w in WIDTHS}
 
     env = {}
+    eps_by_w = {}
     for w in WIDTHS:
         ii = idx_w[w]
         yw = y[ii]
         sw = sd[w]
+        m_w = len(ii)
         obs = float(_topk_mean(yw, k_top))
-        # Empirical-Bayes James-Stein shrinkage toward width mean for bias simulation
+        # Variance-preserving empirical-Bayes James-Stein shrinkage:
+        # Var(y_shrunk) = (sqrt(lam))^2 * Var(y_w) = max(0, Var(y_w) - s_w^2) = tau^2
         var_y = float(np.var(yw, ddof=1))
-        lam = max(0.0, 1.0 - (sw * sw) / max(var_y, 1e-12))
-        y_shrunk = float(np.mean(yw)) + lam * (yw - float(np.mean(yw)))
-        # Draw bootstrap around y_shrunk to estimate selection bias E[top_k(y_shrunk + eps) - top_k(y_shrunk)]
-        eps = rng.normal(0.0, sw, size=(B, len(ii)))
+        lam = max(0.0, 1.0 - ((m_w - 3.0) / max(m_w - 1.0, 1.0)) * (sw * sw) / max(var_y, 1e-12))
+        y_shrunk = float(np.mean(yw)) + math.sqrt(lam) * (yw - float(np.mean(yw)))
+        # Shared noise draw bank eps per width (reused for variant draws to preserve Cov(y_j, top_k(y_w)))
+        eps = rng.normal(0.0, sw, size=(B, m_w))
+        eps_by_w[w] = eps
         draws_bias = _topk_mean(y_shrunk[None, :] + eps, k_top)
         bias = float(np.mean(draws_bias) - float(_topk_mean(y_shrunk, k_top)))
         corr = obs - bias
-        # Sampling distribution of corrected estimator centered at corr
-        draws_corr = corr + (draws_bias - float(np.mean(draws_bias)))
+        # Pivotal bootstrap distribution for corr: corr - (draws_bias - mean(draws_bias))
+        draws_corr = corr - (draws_bias - float(np.mean(draws_bias)))
         env[w] = dict(raw=obs, corr=corr, bias=bias, lam=lam, draws=draws_corr)
 
-    # Variant deltas
+    # Variant deltas (reusing exact coupled noise column from eps_by_w[w])
     deltas = {}
     for vname, (bs, lr, b2) in VARIANTS.items():
         v_draws = {}
         v_obs = {}
         for w in WIDTHS:
+            ii = idx_w[w]
             m = np.flatnonzero(
                 (T.width.values == w)
                 & (T.bs.values == bs)
@@ -139,8 +144,9 @@ def js_envelope_analysis(
             )
             assert len(m) == 1, f"Expected 1 row for {vname} w={w}, got {len(m)}"
             j = int(m[0])
+            local_j = int(np.flatnonzero(ii == j)[0])
             v_obs[w] = float(y[j])
-            v_draws[w] = y[j] + rng.normal(0.0, sd[w], size=B)
+            v_draws[w] = y[j] - eps_by_w[w][:, local_j]
 
         for stratum_name, small_set in [("all_w96_w128", SMALL), ("low_noise_w128_w224", SMALL_128)]:
             gap_small_obs = float(np.mean([v_obs[w] - env[w]["corr"] for w in small_set]))
