@@ -1,0 +1,55 @@
+{
+  "timestamp_utc": "2026-12-25T20:52:48Z",
+  "elapsed_sec": 0.14,
+  "n_train_points": 72,
+  "n_test_14b_points": 24,
+  "n_train_scales": 3,
+  "identifiability_note": "Training ladder has only 3 distinct model scales (1.7B, 4B, 8B); a 5-parameter 2-term N law is under-identified without pooling across environments/steps.",
+  "anarres_frozen_rho_H_14b": {
+    "curve_rmse": 2.29,
+    "pairwise_rank_accuracy_percent": 77.8,
+    "best_cell_wins": "2/3",
+    "mean_allocation_regret": 0.29,
+    "cell_budget_coverage": "11/12"
+  },
+  "rl1_one_term_joint": {
+    "train_rmse_pp": 1.4787141674088735,
+    "alpha": 1.0479185737974928,
+    "gamma": 0.21114378574448928,
+    "heldout_14b": {
+      "curve_rmse_pp": 9.523088341500399,
+      "step128_rmse_pp": 9.119605686843887,
+      "pairwise_rank_accuracy_pct": 80.55555555555556,
+      "pairwise_correct": 29,
+      "pairwise_total": 36,
+      "mean_allocation_regret_pp": 0.43333333333333185
+    }
+  },
+  "rl2_two_term_joint": {
+    "train_rmse_pp": 1.4787141673936817,
+    "alpha": 1.0479148925670154,
+    "gamma": 0.21113761142060192,
+    "delta": 0.19325773769316187,
+    "B_fast": 0.0,
+    "heldout_14b": {
+      "curve_rmse_pp": 9.523068376056743,
+      "step128_rmse_pp": 9.119583969639747,
+      "pairwise_rank_accuracy_pct": 80.55555555555556,
+      "pairwise_correct": 29,
+      "pairwise_total": 36,
+      "mean_allocation_regret_pp": 0.43333333333333185
+    }
+  },
+  "const_gain_from_pi0_baseline": {
+    "pi0_14b": 0.577,
+    "heldout_14b": {
+      "curve_rmse_pp": 2.1537999365462577,
+      "step128_rmse_pp": 2.1414883194223155,
+      "pairwise_rank_accuracy_pct": 75.0,
+      "pairwise_correct": 27,
+      "pairwise_total": 36,
+      "mean_allocation_regret_pp": 0.9999999999999991
+    }
+  },
+  "anarres_issue122_stage2_rfc_gate_met": false
+}

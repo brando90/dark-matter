@@ -1,0 +1,186 @@
+{
+  "timestamp_utc": "2026-12-25T21:01:42Z",
+  "elapsed_sec": 225.62,
+  "modes": {
+    "additive": {
+      "additive_pooled": {
+        "rej": 22,
+        "n": 600,
+        "rate": 0.03666666666666667
+      },
+      "multiplicative_pooled": {
+        "rej": 87,
+        "n": 600,
+        "rate": 0.145
+      },
+      "worst_cell_rate": 0.215,
+      "strong_planted": {
+        "det": 40,
+        "n": 40,
+        "rate": 1.0
+      },
+      "weak_planted": {
+        "det": 33,
+        "n": 40,
+        "rate": 0.825
+      },
+      "per_cell": {
+        "additive": {
+          "range_2_3.4": {
+            "rej": 6,
+            "n": 200,
+            "rate": 0.03
+          },
+          "range_2_5.5": {
+            "rej": 9,
+            "n": 200,
+            "rate": 0.045
+          },
+          "range_2_10": {
+            "rej": 7,
+            "n": 200,
+            "rate": 0.035
+          }
+        },
+        "multiplicative": {
+          "range_2_3.4": {
+            "rej": 20,
+            "n": 200,
+            "rate": 0.1
+          },
+          "range_2_5.5": {
+            "rej": 24,
+            "n": 200,
+            "rate": 0.12
+          },
+          "range_2_10": {
+            "rej": 43,
+            "n": 200,
+            "rate": 0.215
+          }
+        }
+      },
+      "gate_G26_A_passed": false
+    },
+    "log_param": {
+      "additive_pooled": {
+        "rej": 7,
+        "n": 600,
+        "rate": 0.011666666666666667
+      },
+      "multiplicative_pooled": {
+        "rej": 35,
+        "n": 600,
+        "rate": 0.058333333333333334
+      },
+      "worst_cell_rate": 0.075,
+      "strong_planted": {
+        "det": 40,
+        "n": 40,
+        "rate": 1.0
+      },
+      "weak_planted": {
+        "det": 24,
+        "n": 40,
+        "rate": 0.6
+      },
+      "per_cell": {
+        "additive": {
+          "range_2_3.4": {
+            "rej": 4,
+            "n": 200,
+            "rate": 0.02
+          },
+          "range_2_5.5": {
+            "rej": 2,
+            "n": 200,
+            "rate": 0.01
+          },
+          "range_2_10": {
+            "rej": 1,
+            "n": 200,
+            "rate": 0.005
+          }
+        },
+        "multiplicative": {
+          "range_2_3.4": {
+            "rej": 8,
+            "n": 200,
+            "rate": 0.04
+          },
+          "range_2_5.5": {
+            "rej": 12,
+            "n": 200,
+            "rate": 0.06
+          },
+          "range_2_10": {
+            "rej": 15,
+            "n": 200,
+            "rate": 0.075
+          }
+        }
+      },
+      "gate_G26_A_passed": false
+    },
+    "wild_normal": {
+      "additive_pooled": {
+        "rej": 21,
+        "n": 600,
+        "rate": 0.035
+      },
+      "multiplicative_pooled": {
+        "rej": 49,
+        "n": 600,
+        "rate": 0.08166666666666667
+      },
+      "worst_cell_rate": 0.12,
+      "strong_planted": {
+        "det": 40,
+        "n": 40,
+        "rate": 1.0
+      },
+      "weak_planted": {
+        "det": 32,
+        "n": 40,
+        "rate": 0.8
+      },
+      "per_cell": {
+        "additive": {
+          "range_2_3.4": {
+            "rej": 7,
+            "n": 200,
+            "rate": 0.035
+          },
+          "range_2_5.5": {
+            "rej": 5,
+            "n": 200,
+            "rate": 0.025
+          },
+          "range_2_10": {
+            "rej": 9,
+            "n": 200,
+            "rate": 0.045
+          }
+        },
+        "multiplicative": {
+          "range_2_3.4": {
+            "rej": 9,
+            "n": 200,
+            "rate": 0.045
+          },
+          "range_2_5.5": {
+            "rej": 16,
+            "n": 200,
+            "rate": 0.08
+          },
+          "range_2_10": {
+            "rej": 24,
+            "n": 200,
+            "rate": 0.12
+          }
+        }
+      },
+      "gate_G26_A_passed": false
+    }
+  }
+}
