@@ -1,0 +1,29 @@
+{
+  "timestamp_utc": "2026-12-25T20:48:04Z",
+  "elapsed_sec": 2.9,
+  "G25_1": {
+    "coverage_out_of_40": {
+      "fixed_b64_lr3e3_b95__all_w96_w128": 38,
+      "fixed_b64_lr3e3_b95__low_noise_w128_w224": 37,
+      "fixed_b128_lr3e3_b99__all_w96_w128": 37,
+      "fixed_b128_lr3e3_b99__low_noise_w128_w224": 39
+    },
+    "median_bias_w96": -0.0017009300222587953,
+    "median_bias_w128": -0.0018067382307731528,
+    "passed": true
+  },
+  "G25_2": {
+    "detections_out_of_40": {
+      "fixed_b64_lr3e3_b95__all_w96_w128": 40,
+      "fixed_b128_lr3e3_b99__all_w96_w128": 40
+    },
+    "passed": true
+  },
+  "G25_3": {
+    "tiny_ge30pct_out_of_20": 20,
+    "large_ge30pct_out_of_20": 20,
+    "never_worse_than_base": true,
+    "passed": true
+  },
+  "all_passed": true
+}
