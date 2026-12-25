@@ -1,0 +1,38 @@
+{
+  "timestamp_utc": "2026-12-25T20:48:42Z",
+  "elapsed_sec": 158.58,
+  "G24_1": {
+    "true_c": 0.04,
+    "median_abs_err": 0.00035198405544482544,
+    "median_c_hat": 0.03983759012667616,
+    "ci95_coverage": 20,
+    "n_reps": 20,
+    "passed": true
+  },
+  "G24_2": {
+    "seed_0.006": {
+      "sd": 0.006,
+      "null_rejections": 1,
+      "planted_detections": 20,
+      "n_reps": 20,
+      "null_pass": true,
+      "planted_pass": true
+    },
+    "real_resid_0.0377": {
+      "sd": 0.0377,
+      "null_rejections": 0,
+      "planted_detections": 14,
+      "n_reps": 20,
+      "null_pass": true,
+      "planted_pass": null
+    }
+  },
+  "G24_2_passed": true,
+  "G24_3": {
+    "m1_wins_on_m1": 10,
+    "mav_wins_on_mav": 10,
+    "n_reps": 10,
+    "passed": true
+  },
+  "all_passed": true
+}
