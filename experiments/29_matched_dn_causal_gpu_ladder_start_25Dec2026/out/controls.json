@@ -1,0 +1,20 @@
+{
+  "G29_1": {
+    "widths": [
+      128,
+      160,
+      224,
+      288,
+      320,
+      384
+    ],
+    "n_reps": 20,
+    "B": 400,
+    "sd": 0.005,
+    "null_rejections": 2,
+    "null_fpr": 0.1,
+    "planted_c1_detections": 0,
+    "planted_c1_power": 0.0,
+    "passed": false
+  }
+}

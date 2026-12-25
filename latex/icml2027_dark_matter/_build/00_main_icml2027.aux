@@ -1,0 +1,86 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{kaplan2020scaling,hoffmann2022training,besiroglu2024chinchilla}
+\citation{porian2024resolving,pearce2024reconciling,caballero2023broken}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\newlabel{sec:intro}{{1}{1}{Introduction}{section.1}{}}
+\citation{efron1973stein}
+\citation{hoffmann2022training,besiroglu2024chinchilla}
+\citation{hoffmann2022training,hitchhikers2024}
+\citation{brown2020language}
+\citation{biderman2023pythia}
+\citation{porian2024resolving}
+\citation{besiroglu2024chinchilla}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Problem Setup and Controls-First Methodology}{2}{section.2}\protected@file@percent }
+\newlabel{sec:setup}{{2}{2}{Problem Setup and Controls-First Methodology}{section.2}{}}
+\newlabel{eq:joint1}{{1}{2}{Problem Setup and Controls-First Methodology}{equation.2.1}{}}
+\newlabel{eq:joint2}{{2}{2}{Problem Setup and Controls-First Methodology}{equation.2.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces \textbf  {Cross-corpus audit summary (Experiments 01--18).} Two-term power laws fail to reliably improve held-out extrapolation; short runs ($D/N < 1$) dominate Chinchilla anomalies; Porian detections are count-convention dependent.}}{2}{table.1}\protected@file@percent }
+\newlabel{tab:crosscorpus}{{1}{2}{\textbf {Cross-corpus audit summary (Experiments 01--18).} Two-term power laws fail to reliably improve held-out extrapolation; short runs ($D/N < 1$) dominate Chinchilla anomalies; Porian detections are count-convention dependent}{table.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Cross-Corpus Audit and Short-Run Contamination}{2}{section.3}\protected@file@percent }
+\newlabel{sec:crosscorpus}{{3}{2}{Cross-Corpus Audit and Short-Run Contamination}{section.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}Controlled 102-Run Embedding Factorial and Deconfounding}{3}{section.4}\protected@file@percent }
+\newlabel{sec:e5}{{4}{3}{Controlled 102-Run Embedding Factorial and Deconfounding}{section.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces \textbf  {Mechanistic resolution of E5 (Experiment 24, 102 L40S runs).} (a) Byte-matched vocabulary gap $\Delta _V(w) = L(\text  {tied-8k}) - L(\text  {untied-50k})$ shrinks strictly monotonically across all 10 widths ($\rho = -1.000$ on \texttt  {const@20}), alongside E5's $5.45\times $ $D_{\mathrm  {ref}}/N_{\mathrm  {nonemb}}$ overtraining gradient. (b) Zero-embedding $M_{A_V}(c=0)$ outperforms $M_1(c)$ by $-30.2\%$ to $-30.9\%$ 10-fold LOWO-CV RMSE ($\Delta \mathrm  {BIC} = +28.4$ to $+33.5$).}}{3}{figure.1}\protected@file@percent }
+\newlabel{fig:e5}{{1}{3}{\textbf {Mechanistic resolution of E5 (Experiment 24, 102 L40S runs).} (a) Byte-matched vocabulary gap $\Delta _V(w) = L(\text {tied-8k}) - L(\text {untied-50k})$ shrinks strictly monotonically across all 10 widths ($\rho = -1.000$ on \texttt {const@20}), alongside E5's $5.45\times $ $D_{\mathrm {ref}}/N_{\mathrm {nonemb}}$ overtraining gradient. (b) Zero-embedding $M_{A_V}(c=0)$ outperforms $M_1(c)$ by $-30.2\%$ to $-30.9\%$ 10-fold LOWO-CV RMSE ($\Delta \mathrm {BIC} = +28.4$ to $+33.5$)}{figure.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces \textbf  {Experiment 24 single-arm 10-width ladders (\texttt  {cool@20}) and cross-vocabulary model comparison.} Top: counting embeddings ($c=1$) creates a spurious second term that vanishes at $c=0$; we report both forward (P1$\to $P2) and reverse (P2$\to $P1) RMSE. Bottom: $M_{A_V}(c=0)$ beats $M_1(c)$ on BIC and 10-fold LOWO-CV.}}{3}{table.2}\protected@file@percent }
+\newlabel{tab:e5}{{2}{3}{\textbf {Experiment 24 single-arm 10-width ladders (\texttt {cool@20}) and cross-vocabulary model comparison.} Top: counting embeddings ($c=1$) creates a spurious second term that vanishes at $c=0$; we report both forward (P1$\to $P2) and reverse (P2$\to $P1) RMSE. Bottom: $M_{A_V}(c=0)$ beats $M_1(c)$ on BIC and 10-fold LOWO-CV}{table.2}{}}
+\citation{efron1973stein}
+\citation{yang2022tensor,porian2024resolving}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Hyperparameter Mis-Tuning and Convex Quadratic Recovery}{4}{section.5}\protected@file@percent }
+\newlabel{sec:porian}{{5}{4}{Hyperparameter Mis-Tuning and Convex Quadratic Recovery}{section.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces \textbf  {Calibrated fixed-recipe excess and out-of-sample recovery on 566 Porian \texttt  {rw} runs (Experiment 25).} (a) Per-width excess above the James-Stein calibrated \texttt  {top-6} envelope shows a U-shaped curve for \texttt  {bs=64} and steep tiny-width excess for \texttt  {bs=128}. (b) Subtracting the out-of-sample $M_{\mathrm  {quad}}$ penalty (trained on $w \ge 224$) removes $97.1\%$ and $66.1\%$ of held-out tiny-end excess on $N_{\mathrm  {e5,p2}}$.}}{4}{figure.2}\protected@file@percent }
+\newlabel{fig:porian}{{2}{4}{\textbf {Calibrated fixed-recipe excess and out-of-sample recovery on 566 Porian \texttt {rw} runs (Experiment 25).} (a) Per-width excess above the James-Stein calibrated \texttt {top-6} envelope shows a U-shaped curve for \texttt {bs=64} and steep tiny-width excess for \texttt {bs=128}. (b) Subtracting the out-of-sample $M_{\mathrm {quad}}$ penalty (trained on $w \ge 224$) removes $97.1\%$ and $66.1\%$ of held-out tiny-end excess on $N_{\mathrm {e5,p2}}$}{figure.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces \textbf  {Experiment 25B held-out RMSE on 566 Porian \texttt  {rw} runs.} $M_{\mathrm  {quad}}$ eliminates Exp 23's $4.830$ blow-up, cuts RMSE across all splits on $N_{\mathrm  {e5,p2}}$, and removes $66.1\%$--$97.1\%$ of held-out fixed-recipe tiny excess.}}{4}{table.3}\protected@file@percent }
+\newlabel{tab:porian}{{3}{4}{\textbf {Experiment 25B held-out RMSE on 566 Porian \texttt {rw} runs.} $M_{\mathrm {quad}}$ eliminates Exp 23's $4.830$ blow-up, cuts RMSE across all splits on $N_{\mathrm {e5,p2}}$, and removes $66.1\%$--$97.1\%$ of held-out fixed-recipe tiny excess}{table.3}{}}
+\newlabel{eq:quad}{{3}{4}{Hyperparameter Mis-Tuning and Convex Quadratic Recovery}{equation.5.3}{}}
+\citation{davidson2008wild}
+\citation{cameron2008bootstrap}
+\citation{kaplan2020scaling}
+\citation{hoffmann2022training}
+\citation{besiroglu2024chinchilla}
+\citation{pearce2024reconciling}
+\citation{porian2024resolving}
+\citation{hitchhikers2024}
+\citation{muennighoff2023scaling}
+\citation{caballero2023broken}
+\citation{yang2022tensor}
+\citation{efron1973stein}
+\citation{davidson2008wild,cameron2008bootstrap}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces \textbf  {Scale-robust LRT calibration and Hypothesis 6 RL scaling boundary (Experiment 26).} (a) Null rejection rates across 600 additive and 600 multiplicative null ladders. (b) On 32 Qwen3 Base math RL trajectories ($1.7\text  {B}$--$8\text  {B} \to $ held-out $14\text  {B}$), pure $(N,\text  {step})$ power laws incur $9.52$ pp RMSE (two-term $B_{\mathrm  {fast}} = 0$) versus $2.29$ pp for starting-policy probes $(\rho , H)$.}}{5}{figure.3}\protected@file@percent }
+\newlabel{fig:lrt_rl}{{3}{5}{\textbf {Scale-robust LRT calibration and Hypothesis 6 RL scaling boundary (Experiment 26).} (a) Null rejection rates across 600 additive and 600 multiplicative null ladders. (b) On 32 Qwen3 Base math RL trajectories ($1.7\text {B}$--$8\text {B} \to $ held-out $14\text {B}$), pure $(N,\text {step})$ power laws incur $9.52$ pp RMSE (two-term $B_{\mathrm {fast}} = 0$) versus $2.29$ pp for starting-policy probes $(\rho , H)$}{figure.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Scale-Robust Inference and RL Scaling Boundary}{5}{section.6}\protected@file@percent }
+\newlabel{sec:lrt_rl}{{6}{5}{Scale-Robust Inference and RL Scaling Boundary}{section.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces \textbf  {Experiment 26B whole-width wild-cluster nested LRT ($E \ge 1.0$ physical floor).} At $c=0$ ($N_{\mathrm  {nonemb}}$), no second term is detected on Porian \texttt  {owt2}, Porian \texttt  {rw}, or clean Chinchilla ($n=234$); positive $c$ monotonically manufactures $T_{\mathrm  {obs}}$.}}{5}{table.4}\protected@file@percent }
+\newlabel{tab:wildcluster}{{4}{5}{\textbf {Experiment 26B whole-width wild-cluster nested LRT ($E \ge 1.0$ physical floor).} At $c=0$ ($N_{\mathrm {nonemb}}$), no second term is detected on Porian \texttt {owt2}, Porian \texttt {rw}, or clean Chinchilla ($n=234$); positive $c$ monotonically manufactures $T_{\mathrm {obs}}$}{table.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Related Work}{5}{section.7}\protected@file@percent }
+\newlabel{sec:related}{{7}{5}{Related Work}{section.7}{}}
+\bibstyle{plainnat}
+\bibdata{refs}
+\bibcite{besiroglu2024chinchilla}{{1}{2024}{{Besiroglu et~al.}}{{Besiroglu, Erdil, Barnett, and You}}}
+\bibcite{biderman2023pythia}{{2}{2023}{{Biderman et~al.}}{{Biderman, Schoelkopf, Anthony, Bradley, O'Brien, Hallahan, Khan, Purohit, Prashanth, Raff, Skowron, Sutawika, and Wal}}}
+\bibcite{brown2020language}{{3}{2020}{{Brown et~al.}}{{Brown, Mann, Ryder, Subbiah, Kaplan, Dhariwal, Neelakantan, Shyam, Sastry, Askell, et~al.}}}
+\bibcite{caballero2023broken}{{4}{2023}{{Caballero et~al.}}{{Caballero, Gupta, Rish, and Krueger}}}
+\bibcite{cameron2008bootstrap}{{5}{2008}{{Cameron et~al.}}{{Cameron, Gelbach, and Miller}}}
+\bibcite{hitchhikers2024}{{6}{2024}{{Choshen et~al.}}{{Choshen, Zhang, and Andreas}}}
+\bibcite{davidson2008wild}{{7}{2008}{{Davidson and Flachaire}}{{}}}
+\bibcite{efron1973stein}{{8}{1973}{{Efron and Morris}}{{}}}
+\bibcite{hoffmann2022training}{{9}{2022}{{Hoffmann et~al.}}{{Hoffmann, Borgeaud, Mensch, Buchatskaya, Cai, Rutherford, Casas, Hendricks, Welbl, Clark, Hennigan, Noland, Millican, Driessche, Damoc, Guy, Osindero, Simonyan, Elsen, Rae, Vinyals, and Sifre}}}
+\bibcite{kaplan2020scaling}{{10}{2020}{{Kaplan et~al.}}{{Kaplan, McCandlish, Henighan, Brown, Chess, Child, Gray, Radford, Wu, and Amodei}}}
+\bibcite{muennighoff2023scaling}{{11}{2023}{{Muennighoff et~al.}}{{Muennighoff, Rush, Barak, Scao, Piktus, Tazi, Pyysalo, Wolf, and Raffel}}}
+\bibcite{pearce2024reconciling}{{12}{2024}{{Pearce and Song}}{{}}}
+\@writefile{toc}{\contentsline {section}{\numberline {8}Discussion, Limitations, and Practical Takeaways}{6}{section.8}\protected@file@percent }
+\newlabel{sec:discussion}{{8}{6}{Discussion, Limitations, and Practical Takeaways}{section.8}{}}
+\bibcite{porian2024resolving}{{13}{2024}{{Porian et~al.}}{{Porian, Wortsman, Jitsev, Schmidt, and Carmon}}}
+\bibcite{yang2022tensor}{{14}{2022}{{Yang et~al.}}{{Yang, Hu, Babuschkin, Sidor, Liu, Farhi, Ryder, Pachocki, Chen, and Gao}}}
+\@writefile{toc}{\contentsline {section}{\numberline {A}Complete Experiment Index and Preregistration Ledger}{8}{appendix.A}\protected@file@percent }
+\newlabel{app:ledger}{{A}{8}{Complete Experiment Index and Preregistration Ledger}{appendix.A}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {B}Experiment 24 Details: Body-Curvature-Free $c_w$ and $D/N_{\mathrm  {nonemb}}$ Profile}{8}{appendix.B}\protected@file@percent }
+\newlabel{app:exp24}{{B}{8}{Experiment 24 Details: Body-Curvature-Free $c_w$ and $D/N_{\mathrm {nonemb}}$ Profile}{appendix.B}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {C}Experiment 25 Details: James-Stein Shrinkage and Learned Hyperparameter Scaling}{8}{appendix.C}\protected@file@percent }
+\newlabel{app:exp25}{{C}{8}{Experiment 25 Details: James-Stein Shrinkage and Learned Hyperparameter Scaling}{appendix.C}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces \textbf  {Master ledger of Experiments 01--26.} Every inferential experiment from Experiment 12 onward preregistered hypotheses and synthetic control gates prior to real-data fitting.}}{9}{table.5}\protected@file@percent }
+\newlabel{tab:ledger}{{5}{9}{\textbf {Master ledger of Experiments 01--26.} Every inferential experiment from Experiment 12 onward preregistered hypotheses and synthetic control gates prior to real-data fitting}{table.5}{}}
+\gdef \@abspage@last{9}

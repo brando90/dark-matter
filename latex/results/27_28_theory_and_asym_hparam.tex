@@ -1,0 +1,20 @@
+%% title: Experiments 27--28: Unified c=0 Asymmetric Hyperparameter Law and Machine-Verified Dark-Matter Theorems
+%% result-date: 12-25-2026
+%% result-time: 17:15
+%% experiment: 27_asymmetric_hparam_law_and_c0_unified_recovery_start_25Dec2026, 28_analytical_dark_matter_theorems_and_empirical_verification_start_25Dec2026
+%% headline: Globally convex asymmetric mistuning law unified at c=0 cuts tiny RMSE 33.5 pct and removes 86-92 pct sweep / 37-50 pct disjoint tuned excess; Theorems 1-3 machine-verified in SymPy (3/3) and Lean 4 (6/6, zero sorry) with 4/4 empirical criteria passing.
+
+\section{Experiments 27--28: Unified $c=0$ Asymmetric Hyperparameter Law and Machine-Verified Dark-Matter Theorems}
+
+\subsection{Experiment 27: Globally Convex $C^1$ Asymmetric Mistuning Law ($M_{\mathrm{asym}}$) at $c=0$}
+We extend Experiment~25's symmetric PSD quadratic penalty with two identifiable asymmetric wall parameters $(\Delta_{\mathrm{lr}}, \Delta_{\mathrm{bs}}) \in \mathbb{R}^2$, yielding a globally convex $C^1$ piecewise-quadratic law $M_{\mathrm{asym}}$ ($k=13$) that strictly nests $M_{\mathrm{quad}}$ at $\Delta_{\mathrm{lr}} = \Delta_{\mathrm{bs}} = 0$. All 3 unit tests (midpoint convexity across 50,000 random pairs, exact nesting, and $0/566$ run-index overlap with Porian's disjoint \texttt{tuned/short/const} baseline) and both synthetic controls (\texttt{G27-1}: $\hat{\Delta}_{\mathrm{lr}} = +0.1805$ vs.\ $0.18$, $\hat{\Delta}_{\mathrm{bs}} = +0.0770$ vs.\ $0.08$; \texttt{G27-2}: $|\hat{\Delta}| \le 0.003$, zero overfitting) pass prior to real fits.
+
+On the 566-run Porian \texttt{rw} sweep under our unified primary count $N_{\mathrm{nonemb}}$ ($c=0$, Huber), $M_{\mathrm{asym}}$ cuts held-out tiny RMSE by $33.5\%$ ($0.2096 \to 0.1394$), large RMSE by $11.5\%$ ($0.1386 \to 0.1227$), and 7-fold LOWO-CV RMSE by $18.5\%$ ($0.1786 \to 0.1456$). Under L2 on $N_{\mathrm{e5,p2}}$, $M_{\mathrm{asym}}$ cuts held-out large RMSE by $31.0\%$ ($0.1399 \to 0.0965$). Subtracting $Q_{\mathrm{asym}}$ at $c=0$ (Huber) removes $91.7\%$ (\texttt{bs=64}) and $86.1\%$ (\texttt{bs=128}) of James-Stein calibrated sweep excess, and removes $37.2\%$ ($+0.4336 \to +0.2722$ nats) and $49.8\%$ ($+0.7271 \to +0.3648$ nats) of raw excess against Porian's completely disjoint \texttt{tuned/short/const} baseline.
+
+\subsection{Experiment 28: Formal Theorems 1--3 (SymPy + Lean 4) and Empirical Verification}
+We prove three exact mechanisms explaining all observed small-$N$ dark-matter artifacts:
+(1) \emph{Theorem 1}: re-expressing $L(N_0) = E + A N_0^{-\alpha}$ in $N_c = N_0 + c\kappa_V N_0^{1-\eta}$ ($c>0$) manufactures a strictly positive fast term $\alpha A c \kappa_V N_c^{-(\alpha+\eta)} + \frac{1}{2}\alpha(\alpha+2\eta-1) A (c\kappa_V)^2 N_c^{-(\alpha+2\eta)} + O(N_c^{-(\alpha+3\eta)})$;
+(2) \emph{Theorem 2}: under $L_V(N_0) = E + A_V N_0^{-\alpha}$ ($A_{V_1} > A_{V_2}$), $\Delta_V(w)$ decays as $N_0^{-\alpha}$, forcing $\hat{c}_{\mathrm{eff}}(w) \propto N_0^{+\eta}$ so no constant $c$ exists whenever $\eta > 0$;
+(3) \emph{Theorem 3}: fixing $D(w) = r(N_0 + \kappa_{\mathrm{ref}} N_0^{1-\eta})$ strictly depresses small-$N_0$ losses by $\Delta_{\mathrm{ot}}(w) = G r^{-\gamma} N_0^{-\gamma}[(1+\kappa_{\mathrm{ref}} N_0^{-\eta})^{-\gamma} - 1] < 0$.
+
+SymPy verifies all continuous real-exponent expansions and derivatives ($3/3$), and standalone Lean 4 (\texttt{Theorems.lean}, exit code 0, zero \texttt{sorry}) formally checks all six cleared-denominator algebraic and order-theoretic structural theorems. Empirically, all $4/4$ preregistered criteria pass: $\hat{\eta} = 0.6330$ (E5, $R^2=0.9993$) and $0.6454$ (Porian, $R^2=0.9992$) vs.\ $2/3$; Porian $T_{\mathrm{obs}}(c)$ vs.\ analytical excess $\rho = 1.000$; E5 $\Delta_V(w)$ log-log $R^2 = 0.9576$ (\texttt{cool@20}) / $0.9682$ (\texttt{const@20}) with empirical $\hat{c}_{\mathrm{eff}}(w)$ growing $4.28\times$ ($0.0827 \to 0.3542$, $\rho=+0.9636$); and Theorem 3 predicts $-0.3773$ nats raw shift (observed 1D residual $-0.0644 \to$ 2D $+0.0090$).

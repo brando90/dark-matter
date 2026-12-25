@@ -1,0 +1,10 @@
+{
+  "G29_3": {
+    "n_reps": 20,
+    "sd": 0.005,
+    "h1_c0_beats_c1": 20,
+    "h2_mav_beats_m1": 20,
+    "h3_paired_shift_monotonic": 20,
+    "passed": true
+  }
+}
