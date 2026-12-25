@@ -25,7 +25,7 @@ from lib27 import (  # noqa: E402
     TINY_TRAIN,
     WIDTHS,
     eval_q_asym,
-    evaluate_noncircular_recovery,
+    evaluate_noncircular_recovery_oos,
     fit_m_asym,
     fit_m_base,
     fit_m_quad,
@@ -90,15 +90,24 @@ def eval_splits(
         M_asym=rmse(te_large["y"], predict_m_asym(fa_l, te_large)[0]),
     )
 
-    # 7-fold LOWO-CV
+    # 7-fold LOWO-CV (also collect strictly out-of-sample penalties pen_oos for leak-free recovery!)
     sq = {"M_base": [], "M_quad": [], "M_asym_diag": [], "M_asym": []}
+    pen_oos_quad = np.zeros(len(df), dtype=float)
+    pen_oos_asym = np.zeros(len(df), dtype=float)
     for w in WIDTHS:
-        tr = df[df["width"] != w].reset_index(drop=True)
-        te = df[df["width"] == w].reset_index(drop=True)
+        mask_te = df["width"].values == w
+        tr = df[~mask_te].reset_index(drop=True)
+        te = df[mask_te].reset_index(drop=True)
         sq["M_base"].append((te["y"].values - predict_m_base(fit_m_base(tr, count_col), te)) ** 2)
-        sq["M_quad"].append((te["y"].values - predict_m_quad(fit_m_quad(tr, count_col, diagonal=False, loss=loss), te)[0]) ** 2)
+        fq_cv = fit_m_quad(tr, count_col, diagonal=False, loss=loss)
+        pq_tot, _, pq_pen = predict_m_quad(fq_cv, te)
+        sq["M_quad"].append((te["y"].values - pq_tot) ** 2)
+        pen_oos_quad[mask_te] = pq_pen
         sq["M_asym_diag"].append((te["y"].values - predict_m_asym(fit_m_asym(tr, count_col, diagonal=True, loss=loss), te)[0]) ** 2)
-        sq["M_asym"].append((te["y"].values - predict_m_asym(fit_m_asym(tr, count_col, diagonal=False, loss=loss), te)[0]) ** 2)
+        fa_cv = fit_m_asym(tr, count_col, diagonal=False, loss=loss)
+        pa_tot, _, pa_pen = predict_m_asym(fa_cv, te)
+        sq["M_asym"].append((te["y"].values - pa_tot) ** 2)
+        pen_oos_asym[mask_te] = pa_pen
 
     lowo_rmse = {k: math.sqrt(float(np.mean(np.concatenate(v)))) for k, v in sq.items()}
 
@@ -125,6 +134,8 @@ def eval_splits(
             large=pct(large_rmse["M_quad"], large_rmse["M_asym"]),
             lowo=pct(lowo_rmse["M_quad"], lowo_rmse["M_asym"]),
         ),
+        _pen_oos_quad=pen_oos_quad,
+        _pen_oos_asym=pen_oos_asym,
     )
 
 
@@ -182,7 +193,7 @@ def run_controls(T: pd.DataFrame) -> dict[str, Any]:
 
 def main() -> None:
     T, sd, _ = load_sweep_and_meta()
-    tuned_by_w, sw_ids, ts_ids = load_disjoint_tuned_baseline()
+    tuned_by_w, sw_ids, ts_ids = load_disjoint_tuned_baseline(T)
     assert len(sw_ids & ts_ids) == 0
 
     print("=== Running Exp 27 Synthetic Controls (BEFORE real fits) ===")
@@ -197,17 +208,18 @@ def main() -> None:
         for loss in ("linear", "huber"):
             key = f"{count_col}__{loss}"
             ev = eval_splits(T, count_col, loss)
-            # Non-circular recovery against disjoint tuned/short/const baseline
-            noncirc_quad = evaluate_noncircular_recovery(T, tuned_by_w, ev["full_fits"]["M_quad"], predict_m_quad)
-            noncirc_asym = evaluate_noncircular_recovery(T, tuned_by_w, ev["full_fits"]["M_asym"], predict_m_asym)
-            ev["noncircular_tuned_recovery"] = dict(M_quad=noncirc_quad, M_asym=noncirc_asym)
+            pen_oos_q = ev.pop("_pen_oos_quad")
+            pen_oos_a = ev.pop("_pen_oos_asym")
+            # Strictly out-of-sample (LOWO-CV) non-circular recovery against disjoint tuned/short/const baseline
+            noncirc_quad = evaluate_noncircular_recovery_oos(T, tuned_by_w, pen_oos_q)
+            noncirc_asym = evaluate_noncircular_recovery_oos(T, tuned_by_w, pen_oos_a)
+            ev["noncircular_tuned_recovery_oos"] = dict(M_quad=noncirc_quad, M_asym=noncirc_asym)
 
-            # Also JS-calibrated sweep envelope recovery for direct comparison with Exp 25
+            # Strictly out-of-sample (LOWO-CV) JS-calibrated sweep envelope recovery
             rng = np.random.default_rng(20261227)
-            _, _, pen_a = predict_m_asym(ev["full_fits"]["M_asym"], T)
             js_raw = js_envelope_analysis(T, T["y"].values, sd, rng, B=1000)
-            js_adj = js_envelope_analysis(T, T["y"].values - pen_a, sd, np.random.default_rng(20261227), B=1000)
-            ev["js_envelope_recovery_M_asym"] = {
+            js_adj = js_envelope_analysis(T, T["y"].values - pen_oos_a, sd, np.random.default_rng(20261227), B=1000)
+            ev["js_envelope_recovery_M_asym_oos"] = {
                 v: dict(
                     delta_raw=js_raw["deltas"][f"{v}__all_w96_w128"]["delta_small"],
                     delta_adj=js_adj["deltas"][f"{v}__all_w96_w128"]["delta_small"],

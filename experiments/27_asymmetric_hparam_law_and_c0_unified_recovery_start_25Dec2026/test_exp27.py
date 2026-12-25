@@ -44,7 +44,8 @@ def test_nesting_with_m_quad() -> None:
 
 
 def test_noncircular_disjoint_baseline() -> None:
-    tuned_by_w, sw_ids, ts_ids = load_disjoint_tuned_baseline()
+    T, _, _ = load_sweep_and_meta()
+    tuned_by_w, sw_ids, ts_ids = load_disjoint_tuned_baseline(T)
     assert len(sw_ids) == 566
     assert len(sw_ids & ts_ids) == 0, f"Overlap between sweep and tuned runs: {sw_ids & ts_ids}"
     for w in WIDTHS:

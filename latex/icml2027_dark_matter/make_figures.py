@@ -132,38 +132,38 @@ def make_fig2_porian_unified_c0():
 
     ax = axes[1]
     r27 = s27["real"]["N_nonemb__huber"]
-    js_rec = r27["js_envelope_recovery_M_asym"]
-    nc_rec = r27["noncircular_tuned_recovery"]["M_asym"]
-    labels = ["bs=64\n(JS env.)", "bs=128\n(JS env.)", "bs=64\n(disjoint tuned)", "bs=128\n(disjoint tuned)"]
+    js_rec = r27["js_envelope_recovery_M_asym_oos"]
+    nc_rec = r27["noncircular_tuned_recovery_oos"]["M_asym"]
+    labels = ["bs=64\n(disjoint tuned)", "bs=128\n(disjoint tuned)", "bs=64\n(JS env.)", "bs=128\n(JS env.)"]
     raw = [
-        js_rec["fixed_b64_lr3e3_b95"]["delta_raw"],
-        js_rec["fixed_b128_lr3e3_b99"]["delta_raw"],
         nc_rec["fixed_b64_lr3e3_b95"]["delta_small_raw"],
         nc_rec["fixed_b128_lr3e3_b99"]["delta_small_raw"],
+        js_rec["fixed_b64_lr3e3_b95"]["delta_raw"],
+        js_rec["fixed_b128_lr3e3_b99"]["delta_raw"],
     ]
     adj = [
-        abs(js_rec["fixed_b64_lr3e3_b95"]["delta_adj"]),
-        abs(js_rec["fixed_b128_lr3e3_b99"]["delta_adj"]),
         abs(nc_rec["fixed_b64_lr3e3_b95"]["delta_small_adj"]),
         abs(nc_rec["fixed_b128_lr3e3_b99"]["delta_small_adj"]),
+        abs(js_rec["fixed_b64_lr3e3_b95"]["delta_adj"]),
+        abs(js_rec["fixed_b128_lr3e3_b99"]["delta_adj"]),
     ]
     pcts = [
-        100 * js_rec["fixed_b64_lr3e3_b95"]["frac_removed"],
-        100 * js_rec["fixed_b128_lr3e3_b99"]["frac_removed"],
         100 * nc_rec["fixed_b64_lr3e3_b95"]["frac_removed"],
         100 * nc_rec["fixed_b128_lr3e3_b99"]["frac_removed"],
+        100 * js_rec["fixed_b64_lr3e3_b95"]["frac_removed"],
+        100 * js_rec["fixed_b128_lr3e3_b99"]["frac_removed"],
     ]
     x = np.arange(len(labels))
     bw = 0.34
     b1 = ax.bar(x - bw / 2, raw, bw, color="#d62728", alpha=0.85, label=r"Raw $|\Delta_{\mathrm{small}}|$")
-    b2 = ax.bar(x + bw / 2, adj, bw, color="#2ca02c", alpha=0.90, label=r"After $M_{\mathrm{asym}}$ ($c=0$, Huber)")
+    b2 = ax.bar(x + bw / 2, adj, bw, color="#2ca02c", alpha=0.90, label=r"After OOS $M_{\mathrm{asym}}$ ($c=0$, Huber)")
     for i, bar in enumerate(b2):
         h = bar.get_height()
         ax.text(bar.get_x() + bar.get_width() / 2, h + 0.015, f"-{pcts[i]:.0f}%", ha="center", va="bottom", fontsize=6.6, color="#1a6e1a", fontweight="bold")
     ax.set_xticks(x)
     ax.set_xticklabels(labels, fontsize=6.8)
     ax.set_ylabel(r"$|\Delta_{\mathrm{small}}|$ tiny-vs-large excess (nats)")
-    ax.set_title(r"(b) Unified $c=0$ recovery ($M_{\mathrm{asym}}$, Exp 27)")
+    ax.set_title(r"(b) Strictly OOS $c=0$ recovery ($M_{\mathrm{asym}}$, LOWO)")
     ax.set_ylim(0, max(raw) * 1.22)
     ax.legend(loc="upper left", frameon=True, framealpha=0.9)
     ax.grid(True, axis="y", alpha=0.25, ls=":")
@@ -233,15 +233,15 @@ def make_fig4_theory_verification():
 
     fig, axes = plt.subplots(1, 2, figsize=(6.8, 2.45), dpi=300)
 
-    # Panel A: Theorem 2 empirical c_eff(w) vs width
+    # Panel A: Theorem 2 exact nonlinear brentq c_eff(w) vs width
     ax = axes[0]
     c_cool = s28["E28_3"]["by_kind"]["cool@20"]
     c_const = s28["E28_3"]["by_kind"]["const@20"]
     ws = c_cool["widths"]
-    ax.plot(ws, c_cool["c_eff_by_w"], "o-", color="#1f77b4", lw=1.6, ms=4.2,
-            label=r"cool@20 ($\rho=+0.964, 4.28\times$)")
-    ax.plot(ws, c_const["c_eff_by_w"], "s--", color="#ff7f0e", lw=1.4, ms=3.8,
-            label=r"const@20 ($\rho=+0.939, 4.11\times$)")
+    ax.plot(ws, c_cool["c_eff_exact_nonlinear"], "o-", color="#1f77b4", lw=1.6, ms=4.2,
+            label=r"cool@20 exact ($\rho=+0.988, 4.90\times$)")
+    ax.plot(ws, c_const["c_eff_exact_nonlinear"], "s--", color="#ff7f0e", lw=1.4, ms=3.8,
+            label=r"const@20 exact ($\rho=+0.976, 4.11\times$)")
     ax.axhline(0.0385, color="#555555", lw=1.0, ls=":", label=r"Pooled $M_1(c=0.0385)$")
     ax.set_xscale("log")
     ax.set_xticks([128, 160, 224, 320, 480, 704])

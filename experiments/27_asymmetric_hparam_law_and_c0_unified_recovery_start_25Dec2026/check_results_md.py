@@ -17,10 +17,10 @@ checks = [
     ("N_nonemb huber large 0.1227", abs(d["real"]["N_nonemb__huber"]["large_rmse"]["M_asym"] - 0.1227) < 5e-4 and "0.1227" in md),
     ("N_nonemb huber lowo 0.1456", abs(d["real"]["N_nonemb__huber"]["lowo_rmse"]["M_asym"] - 0.1456) < 5e-4 and "0.1456" in md),
     ("N_e5_p2 linear large 0.0965", abs(d["real"]["N_e5_p2__linear"]["large_rmse"]["M_asym"] - 0.0965) < 5e-4 and "0.0965" in md),
-    ("noncirc b64 37.2%", abs(100 * d["real"]["N_nonemb__huber"]["noncircular_tuned_recovery"]["M_asym"]["fixed_b64_lr3e3_b95"]["frac_removed"] - 37.2) < 0.2 and "37.2%" in md),
-    ("noncirc b128 49.8%", abs(100 * d["real"]["N_nonemb__huber"]["noncircular_tuned_recovery"]["M_asym"]["fixed_b128_lr3e3_b99"]["frac_removed"] - 49.8) < 0.2 and "49.8%" in md),
-    ("JS b64 91.7%", abs(100 * d["real"]["N_nonemb__huber"]["js_envelope_recovery_M_asym"]["fixed_b64_lr3e3_b95"]["frac_removed"] - 91.7) < 0.2 and "91.7%" in md),
-    ("JS b128 86.1%", abs(100 * d["real"]["N_nonemb__huber"]["js_envelope_recovery_M_asym"]["fixed_b128_lr3e3_b99"]["frac_removed"] - 86.1) < 0.2 and "86.1%" in md),
+    ("noncirc OOS b64 44.8%", abs(100 * d["real"]["N_nonemb__huber"]["noncircular_tuned_recovery_oos"]["M_asym"]["fixed_b64_lr3e3_b95"]["frac_removed"] - 44.8) < 0.2 and "44.8%" in md),
+    ("noncirc OOS b128 55.4%", abs(100 * d["real"]["N_nonemb__huber"]["noncircular_tuned_recovery_oos"]["M_asym"]["fixed_b128_lr3e3_b99"]["frac_removed"] - 55.4) < 0.2 and "55.4%" in md),
+    ("JS OOS b64 69.4%", abs(100 * d["real"]["N_nonemb__huber"]["js_envelope_recovery_M_asym_oos"]["fixed_b64_lr3e3_b95"]["frac_removed"] - 69.4) < 0.2 and "69.4%" in md),
+    ("JS OOS b128 97.3%", abs(100 * d["real"]["N_nonemb__huber"]["js_envelope_recovery_M_asym_oos"]["fixed_b128_lr3e3_b99"]["frac_removed"] - 97.3) < 0.2 and "97.3%" in md),
 ]
 
 failed = [name for name, ok in checks if not ok]

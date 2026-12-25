@@ -9,13 +9,15 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 TEX = (HERE / "00_main_icml2027.tex").read_text()
 
-# 1. Anonymization check
+# 1. Anonymization check (both main tex and Theorems.lean)
 FORBIDDEN = [
     "brando", "miranda", "stanford", "stair", "sanmi", "koyejo", "rylan",
     "schaeffer", "brando90", "skampere", "sherlock", "/Users/", "madanva", "ub9sc", "anarres",
 ]
-hits = [tok for tok in FORBIDDEN if re.search(re.escape(tok), TEX, re.IGNORECASE)]
-assert not hits, f"ANONYMIZATION LEAK DETECTED: {hits}"
+LEAN_TXT = (ROOT / "experiments/28_analytical_dark_matter_theorems_and_empirical_verification_start_25Dec2026/Theorems.lean").read_text()
+for name, txt in [("00_main_icml2027.tex", TEX), ("Theorems.lean", LEAN_TXT)]:
+    hits = [tok for tok in FORBIDDEN if re.search(re.escape(tok), txt, re.IGNORECASE)]
+    assert not hits, f"ANONYMIZATION LEAK DETECTED in {name}: {hits}"
 assert "<<" not in TEX and ">>" not in TEX, "Unfilled placeholder found in 00_main_icml2027.tex!"
 
 # 2. Cross-check committed numbers from Exps 24, 25, 26, 27, 28
@@ -50,23 +52,27 @@ required_tokens = [
     f"{s26c['rl1_one_term_joint']['heldout_14b']['curve_rmse_pp']:.2f}",
     f"{s26c['anarres_frozen_rho_H_14b']['curve_rmse']:.2f}",
     f"{s26c['const_gain_from_pi0_baseline']['heldout_14b']['curve_rmse_pp']:.2f}",
-    # Exp 27
+    # Exp 27 (strictly OOS LOWO-CV!)
     f"{s27['real']['N_nonemb__huber']['tiny_rmse']['M_asym']:.4f}",
     f"{s27['real']['N_nonemb__huber']['large_rmse']['M_asym']:.4f}",
     f"{s27['real']['N_nonemb__huber']['lowo_rmse']['M_asym']:.4f}",
     f"{s27['real']['N_e5_p2__linear']['large_rmse']['M_asym']:.4f}",
-    f"{100*s27['real']['N_nonemb__huber']['noncircular_tuned_recovery']['M_asym']['fixed_b64_lr3e3_b95']['frac_removed']:.1f}",
-    f"{100*s27['real']['N_nonemb__huber']['noncircular_tuned_recovery']['M_asym']['fixed_b128_lr3e3_b99']['frac_removed']:.1f}",
-    f"{100*s27['real']['N_nonemb__huber']['js_envelope_recovery_M_asym']['fixed_b64_lr3e3_b95']['frac_removed']:.1f}",
-    f"{100*s27['real']['N_nonemb__huber']['js_envelope_recovery_M_asym']['fixed_b128_lr3e3_b99']['frac_removed']:.1f}",
-    # Exp 28
+    f"{100*s27['real']['N_nonemb__huber']['noncircular_tuned_recovery_oos']['M_asym']['fixed_b64_lr3e3_b95']['frac_removed']:.1f}",
+    f"{100*s27['real']['N_nonemb__huber']['noncircular_tuned_recovery_oos']['M_asym']['fixed_b128_lr3e3_b99']['frac_removed']:.1f}",
+    f"{100*s27['real']['N_nonemb__huber']['js_envelope_recovery_M_asym_oos']['fixed_b64_lr3e3_b95']['frac_removed']:.1f}",
+    f"{100*s27['real']['N_nonemb__huber']['js_envelope_recovery_M_asym_oos']['fixed_b128_lr3e3_b99']['frac_removed']:.1f}",
+    # Exp 28 (exact nonlinear + M_AV dBIC + recon_rmse)
     f"{s28['E28_1']['e5_eta']:.4f}",
     f"{s28['E28_1']['porian_eta']:.4f}",
-    f"{s28['E28_3']['by_kind']['cool@20']['Delta_V_r2']:.4f}",
-    f"{s28['E28_3']['by_kind']['cool@20']['c_eff_spearman_rho']:.4f}",
+    f"{s28['E28_3']['by_kind']['const@20']['Delta_V_r2']:.4f}",
+    f"{s28['E28_3']['by_kind']['cool@20']['c_eff_exact_spearman_rho']:.4f}",
+    f"{s28['E28_3']['by_kind']['cool@20']['c_eff_exact_growth_ratio']:.2f}",
+    f"{s28['E28_3']['by_kind']['cool@20']['M_AV_c0_vs_cfree']['dBIC_c0_wins']:.2f}",
+    f"{s28['E28_3']['by_kind']['const@20']['M_AV_c0_vs_cfree']['dBIC_c0_wins']:.2f}",
     f"{s28['E28_4']['mean_shift_small_vs_rlarge']:.4f}",
+    f"{s28['E28_4']['recon_rmse_verified']:.4f}",
 ]
 
 missing = [tok for tok in required_tokens if tok not in TEX]
 assert not missing, f"Missing verified numbers in 00_main_icml2027.tex: {missing}"
-print(f"VERIFY_PAPER_NUMBERS PASSED: {len(required_tokens)}/{len(required_tokens)} tokens matched, 0 anonymity leaks")
+print(f"VERIFY_PAPER_NUMBERS PASSED: {len(required_tokens)}/{len(required_tokens)} tokens matched, 0 anonymity leaks (tex + Lean)")

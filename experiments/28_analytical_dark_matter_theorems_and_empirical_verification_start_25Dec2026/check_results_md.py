@@ -15,12 +15,13 @@ checks = [
     ("E28_4 pass", d["E28_4"]["passed"] is True),
     ("e5_eta 0.6330", abs(d["E28_1"]["e5_eta"] - 0.6330) < 5e-4 and "0.6330" in md),
     ("porian_eta 0.6454", abs(d["E28_1"]["porian_eta"] - 0.6454) < 5e-4 and "0.6454" in md),
-    ("porian owt2 rho=1.0", d["E28_2"]["porian"]["porian_owt2_ts"]["spearman_rho"] > 0.999 and "1.000" in md),
-    ("Delta_V R2 0.9576", abs(d["E28_3"]["by_kind"]["cool@20"]["Delta_V_r2"] - 0.9576) < 5e-4 and "0.9576" in md),
-    ("c_eff rho 0.9636", abs(d["E28_3"]["by_kind"]["cool@20"]["c_eff_spearman_rho"] - 0.9636) < 5e-4 and "0.9636" in md),
+    ("Delta_V const R2 0.9684", abs(d["E28_3"]["by_kind"]["const@20"]["Delta_V_r2"] - 0.9684) < 5e-4 and "0.9684" in md),
+    ("exact c_eff cool rho 0.9879", abs(d["E28_3"]["by_kind"]["cool@20"]["c_eff_exact_spearman_rho"] - 0.9879) < 5e-4 and "0.9879" in md),
+    ("exact c_eff cool growth 4.90x", abs(d["E28_3"]["by_kind"]["cool@20"]["c_eff_exact_growth_ratio"] - 4.90) < 0.05 and "4.90x" in md),
+    ("M_AV dBIC cool +3.01", abs(d["E28_3"]["by_kind"]["cool@20"]["M_AV_c0_vs_cfree"]["dBIC_c0_wins"] - 3.01) < 0.05 and "+3.01" in md),
+    ("M_AV dBIC const +3.47", abs(d["E28_3"]["by_kind"]["const@20"]["M_AV_c0_vs_cfree"]["dBIC_c0_wins"] - 3.47) < 0.05 and "+3.47" in md),
+    ("E28_4 recon_rmse 0.0169", abs(d["E28_4"]["recon_rmse_verified"] - 0.0169) < 5e-4 and "0.0169" in md),
     ("shift -0.3773", abs(d["E28_4"]["mean_shift_small_vs_rlarge"] - (-0.3773)) < 5e-4 and "-0.3773" in md),
-    ("obs 1d -0.0644", abs(d["E28_4"]["observed_E5_1d_c0_reverse_mean_resid"] - (-0.0644)) < 5e-4 and "-0.0644" in md),
-    ("obs 2d +0.0090", abs(d["E28_4"]["observed_E5_2d_joint_reverse_mean_resid"] - 0.0090) < 5e-4 and "+0.0090" in md),
 ]
 
 failed = [name for name, ok in checks if not ok]

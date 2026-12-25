@@ -182,31 +182,32 @@ def predict_m_asym(fit: dict[str, Any], df: pd.DataFrame) -> tuple[np.ndarray, n
     return base + pen, base, pen
 
 
-def load_disjoint_tuned_baseline() -> tuple[dict[float, float], set[int], set[int]]:
+def load_disjoint_tuned_baseline(T: pd.DataFrame) -> tuple[dict[float, float], set[int], set[int]]:
     """Load Porian's completely disjoint tuned/short/const rw runs (final val/loss per width).
 
-    Returns (tuned_loss_by_width, sweep_run_ids, tuned_run_ids) so callers can assert zero overlap.
+    Verifies uniqueness per width and zero run-index overlap against the actual `T["run"]` IDs.
     """
     raw = load_xz_pickle(PORIAN)
-    sw = raw[(raw.hparams == "sweep") & (raw.dataset == "rw")]
     ts = raw[(raw.hparams == "tuned") & (raw.warmup == "short") & (raw.decay == "const") & (raw.dataset == "rw")]
-    sw_ids = set(int(i) for i in sw.index)
+    sw_ids = set(int(i) for i in T["run"].values)
     ts_ids = set(int(i) for i in ts.index)
     tuned_by_w: dict[float, float] = {}
     for _, r in ts.iterrows():
+        w = float(r.width)
+        assert w not in tuned_by_w, f"Duplicate tuned/short/const row for width {w}"
         v = r["val/loss"].dropna()
-        tuned_by_w[float(r.width)] = float(v.values[-1])
+        tuned_by_w[w] = float(v.values[-1])
     return tuned_by_w, sw_ids, ts_ids
 
 
-def evaluate_noncircular_recovery(
+def evaluate_noncircular_recovery_oos(
     T: pd.DataFrame,
     tuned_by_w: dict[float, float],
-    fit: dict[str, Any],
-    predict_fn,
+    pen_oos: np.ndarray,
 ) -> dict[str, Any]:
-    """Compare fixed-recipe excess (raw vs mistuning-adjusted) against disjoint tuned baseline."""
-    _, _, pen_all = predict_fn(fit, T)
+    """Compare fixed-recipe excess (raw vs strictly out-of-sample LOWO mistuning-adjusted)
+    against Porian's completely disjoint tuned/short/const baseline.
+    """
     out = {}
     for vname, (bs, lr, b2) in VARIANTS.items():
         gaps_raw = {}
@@ -220,10 +221,10 @@ def evaluate_noncircular_recovery(
             )
             assert len(m) == 1
             j = int(m[0])
-            y_obs = float(T.loc[j, "y"])
+            y_obs = float(T["y"].iloc[j])
             y_tuned = float(tuned_by_w[w])
             gaps_raw[w] = y_obs - y_tuned
-            gaps_adj[w] = (y_obs - float(pen_all[j])) - y_tuned
+            gaps_adj[w] = (y_obs - float(pen_oos[j])) - y_tuned
         d_raw = float(np.mean([gaps_raw[w] for w in SMALL]) - np.mean([gaps_raw[w] for w in LARGE]))
         d_adj = float(np.mean([gaps_adj[w] for w in SMALL]) - np.mean([gaps_adj[w] for w in LARGE]))
         frac_removed = float(1.0 - abs(d_adj) / max(abs(d_raw), 1e-12))
