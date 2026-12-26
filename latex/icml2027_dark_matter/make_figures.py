@@ -252,21 +252,26 @@ def make_fig4_theory_verification():
     ax.legend(loc="upper left", frameon=True, framealpha=0.9)
     ax.grid(True, alpha=0.25, ls=":")
 
-    # Panel B: Theorem 3 closed-form overtraining shift Delta_ot(w)
+    # Panel B: Theorem 3 closed-form prediction vs Exp 29 40-run observed causal GPU shift L_E5 - L_Exp29
     ax = axes[1]
-    e4 = s28["E28_4"]
-    ws4 = e4["widths"]
-    ax.plot(ws4, e4["delta_ot_vs_rlarge"], "o-", color="#d62728", lw=1.6, ms=4.2,
-            label=r"$\Delta_{\mathrm{ot}}(w)$ vs large-$w$ $r=28.4$")
-    ax.plot(ws4, e4["delta_ot_vs_r20"], "s--", color="#9467bd", lw=1.4, ms=3.8,
-            label=r"$\Delta_{\mathrm{ot}}(w)$ vs matched $r=20$")
-    ax.axhline(0.0, color="black", lw=0.8, ls="--", alpha=0.6)
+    s29 = json.loads((ROOT / "experiments/29_matched_dn_causal_gpu_ladder_start_25Dec2026/out/summary.json").read_text())
+    h3 = s29["real"]["by_kind"]["cool"]["H29_3"]
+    ws5 = [128, 160, 224, 288, 320]
+    obs_u50 = [h3["untied_neox"]["obs_L_E5_minus_Exp29"][str(w)] for w in ws5]
+    obs_t50 = [h3["tied_neox"]["obs_L_E5_minus_Exp29"][str(w)] for w in ws5]
+    pred_t3 = [h3["untied_neox"]["pred_thm3_shift"][str(w)] for w in ws5]
+    ax.plot(ws5, pred_t3, "k--", lw=1.6, label=r"Theorem 3 zero-shot ($\Delta_{\mathrm{ot}}$)")
+    ax.plot(ws5, obs_u50, "o-", color="#d62728", lw=1.6, ms=4.5,
+            label=r"Exp 29 \texttt{untied-50k} ($\rho=+1.00$)")
+    ax.plot(ws5, obs_t50, "s:", color="#9467bd", lw=1.4, ms=4.0,
+            label=r"Exp 29 \texttt{tied-50k} ($\rho=+1.00$)")
+    ax.axhline(0.0, color="black", lw=0.7, ls=":", alpha=0.5)
     ax.set_xscale("log")
-    ax.set_xticks([128, 160, 224, 320, 480, 704])
-    ax.set_xticklabels(["128", "160", "224", "320", "480", "704"])
+    ax.set_xticks(ws5)
+    ax.set_xticklabels([str(w) for w in ws5])
     ax.set_xlabel("Model width $w$")
-    ax.set_ylabel(r"Predicted shift $\Delta_{\mathrm{ot}}(w)$ (nats)")
-    ax.set_title(r"(b) Theorem 3: Overtraining depresses small-$w$ loss")
+    ax.set_ylabel(r"$L_{\mathrm{E5}}(w) - L_{\mathrm{Exp29}}(w)$ (nats)")
+    ax.set_title(r"(b) Causal GPU test of Thm 3 (40 runs, $D/N_0=20$)")
     ax.legend(loc="lower right", frameon=True, framealpha=0.9)
     ax.grid(True, alpha=0.25, ls=":")
 

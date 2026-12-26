@@ -228,17 +228,19 @@ def analyze_real(df: pd.DataFrame) -> dict[str, Any]:
             f1 = profile_m1_1d(tr)
             fa = fit_m_av_1d(tr)
             for r in te:
-                p1 = f1["E"][str(r["V"])] + f1["A"] * (((r["nonemb"] + f1["c"] * r["emb"]) / 1e6) ** (-f1["alpha"]))
-                pa = fa["E"][str(r["V"])] + fa["A"][str(r["V"])] * ((r["nonemb"] / 1e6) ** (-fa["alpha"]))
+                vk = r["V"] if r["V"] in f1["E"] else str(r["V"])
+                p1 = f1["E"][vk] + f1["A"] * (((r["nonemb"] + f1["c"] * r["emb"]) / 1e6) ** (-f1["alpha"]))
+                pa = fa["E"][vk] + fa["A"][vk] * ((r["nonemb"] / 1e6) ** (-fa["alpha"]))
                 sq_m1.append((r["y"] - p1) ** 2)
                 sq_mav.append((r["y"] - pa) ** 2)
 
+        m1_c0_bic = float(m1_c0["n"] * math.log(m1_c0["rss"] / m1_c0["n"]) + m1_c0["k"] * math.log(m1_c0["n"]))
         h2 = dict(
             delta_V_by_w={int(w): float(dv[i]) for i, w in enumerate(WIDTHS_5)},
             delta_V_spearman_rho=float(rho_dv),
             delta_V_spearman_p=float(p_dv),
             M1_c=dict(c=m1_c["c"], rmse=m1_c["rmse"], bic=m1_c["bic"]),
-            M1_c0=dict(rmse=m1_c0["rmse"], bic=m1_c0["bic"]),
+            M1_c0=dict(rmse=m1_c0["rmse"], bic=m1_c0_bic),
             M_AV_c0=dict(rmse=m_av["rmse"], bic=m_av["bic"], alpha=m_av["alpha"], A=m_av["A"]),
             dBIC_M_AV_over_M1=float(m1_c["bic"] - m_av["bic"]),
             lowo_M1_rmse=math.sqrt(float(np.mean(sq_m1))),

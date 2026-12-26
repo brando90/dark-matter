@@ -1,0 +1,92 @@
+{
+ "meta": {
+  "args": {
+   "root": "/dfs/scratch0/brando9/exp29_matched_dn/dm4data",
+   "out": "/dfs/scratch0/brando9/exp29_matched_dn/runs/w128_bpe8k_tied_s1",
+   "index": "None",
+   "runs_csv": "/dfs/scratch0/brando9/exp29_matched_dn/code/runs.csv",
+   "width": "128",
+   "depth": "4",
+   "vocab_name": "bpe8k",
+   "tie": "tied",
+   "seed": "1",
+   "lr": "0.0115",
+   "bs": "28",
+   "beta2": "0.99",
+   "warmup_tokens": "1048576",
+   "n_nonemb_ref": "1048576",
+   "tpp": "2.7947598253",
+   "eval_tpp": "[2.7947598253]",
+   "cool_tpp": "[2.7947598253]",
+   "indep_wd": "0.0001",
+   "micro_bs": "4",
+   "compile": "False",
+   "no_cooldown": "False",
+   "init_from": "None",
+   "start_step": "0",
+   "end_step": "None",
+   "shuffle_windows": "False",
+   "shuffle_chunk_steps": "1024",
+   "eval_limit_windows": "None",
+   "probe_steps": "0",
+   "probe_skip": "20",
+   "ckpt_minutes": "30",
+   "log_every": "200",
+   "keep_ckpt": "False"
+  },
+  "V": 8192,
+  "tied": true,
+  "N_nonemb": 1048576,
+  "N_emb": 1048576,
+  "N_ref": 7503872,
+  "bpt_ref": 4.349829969819275,
+  "D_bytes": 91222546.20776634,
+  "total_steps": 435,
+  "warmup_steps": 18,
+  "tokens_per_step": 57344,
+  "eval_steps": {
+   "435": 2.7947598253
+  },
+  "branches": {
+   "2.7947598253": [
+    348,
+    435
+   ]
+  },
+  "device": "NVIDIA RTX A4000",
+  "torch": "2.8.0+cu128",
+  "pool_docs": 1399352,
+  "pool_bytes": 3597573575.0
+ },
+ "evals": [
+  {
+   "nll_sum": 36785945.40991211,
+   "targets": 6920589,
+   "y": 6.257699938864108,
+   "nats_per_byte": 1.4715310526039773,
+   "loss_own": 5.3154356384857,
+   "kind": "const",
+   "tpp": 2.7947598253,
+   "step": 435,
+   "tokens": 24944640,
+   "bytes": 91408054.38752064
+  },
+  {
+   "nll_sum": 36500548.11279297,
+   "targets": 6920589,
+   "y": 6.209150672865002,
+   "nats_per_byte": 1.46011443736247,
+   "loss_own": 5.274196764580727,
+   "kind": "cool@2.7947598253",
+   "tpp": 2.7947598253,
+   "step": 435,
+   "tokens": 24944640,
+   "bytes": 91408054.38752064
+  }
+ ],
+ "gpu_seconds": 121.15202188491821,
+ "done": [
+  "const",
+  "cool@2.7947598253"
+ ]
+}

@@ -1,0 +1,15 @@
+%% title: Experiment 29: 40-Run Matched D/N-nonemb = 20 Multi-Seed Causal GPU Validation Ladder
+%% result-date: 12-25-2026
+%% result-time: 20:00
+%% experiment: 29_matched_dn_causal_gpu_ladder_start_25Dec2026
+%% headline: 40/40 matched D/N-nonemb=20 GPU runs causally confirm Theorem 1 (c=0 beats c=1 by 7.0x pooled RMSE on neox, M1(c=0) wins BIC) and Theorem 3 (20/20 cells negative, rho=+1.000 on 4/4 arms, 0.11-0.19 nat zero-shot MAE).
+
+\section{Experiment 29: 40-Run Matched-$D/N_{\mathrm{nonemb}} = 20$ Multi-Seed Causal GPU Validation}
+
+To causally eliminate E5's $5.45\times$ $D_{\mathrm{ref}}/N_{\mathrm{nonemb}}$ gradient, we trained 40 new decoder-only Transformers across the exact 5-width E5 Phase-1 grid ($w \in \{128, 160, 224, 288, 320\}$ $\times$ $\{\text{tied}, \text{untied}\}$ $\times$ $\{\text{bpe8k}, \text{neox}\}$ $\times$ $2$ seeds) on 9 NVIDIA RTX A4000 GPUs with identically matched $D_{\mathrm{ref}}/N_{\mathrm{nonemb}} \in [20.001, 20.041]$ and $5\%$ warmup. Control gate \texttt{G29-3} passed $20/20$ on all three synthetic checks prior to real analysis.
+
+\textbf{Causal confirmation of Theorem 1:} Doubling embedding parameters via untying at fixed $N_{\mathrm{nonemb}}$ and $D = 20 N_{\mathrm{nonemb}}$ changes loss by only $-0.0119$ nats (\texttt{neox}) and $+0.0028$ nats (\texttt{bpe8k}), hurting in $3/5$ widths on both tokenizers. Counting embeddings ($c=1$) inflates pooled \texttt{tied+untied} RMSE $7.0\times$ on \texttt{neox} ($0.0514 \to 0.3587$ nats) and $2.5\times$ on \texttt{bpe8k} ($0.0728 \to 0.1845$ nats), and $M_1(c=0)$ beats $M_1(c\text{ free})$ on BIC ($-98.04$ vs.\ $-97.07$ \texttt{cool}; $-96.32$ vs.\ $-95.53$ \texttt{const}).
+
+\textbf{Causal confirmation of Theorem 3:} Paired $L_{\mathrm{E5}}(w) - L_{\mathrm{Exp29}}(w) < 0$ on all $20/20$ cells, shrinking strictly monotonically from $w=128$ ($-1.277$ nats \texttt{untied-neox} \texttt{cool}) to $w=320$ ($-0.219$ nats) with Spearman $\rho = +1.000$ on all $4/4$ arms and zero-shot Theorem~3 MAE $0.108$--$0.186$ nats.
+
+\textbf{Honest short-budget caveat:} Matching $D = 20 N_{\mathrm{nonemb}}$ reduces $w=128$ to $366$ steps, raising empirical seed SD $10\times$ to $0.0634$ nats (\texttt{cool}) / $0.0593$ nats (\texttt{const}), which makes 5-width $M_{A_V}$ vs.\ $M_1(c=0)$ and 3-to-2 reverse extrapolation noise-dominated.

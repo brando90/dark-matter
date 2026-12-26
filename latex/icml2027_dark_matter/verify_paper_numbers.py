@@ -29,6 +29,7 @@ s26b = json.loads((ROOT / "experiments/26_scale_robust_lrt_phase2_cross_corpus_a
 s26c = json.loads((ROOT / "experiments/26_scale_robust_lrt_phase2_cross_corpus_and_rl_h6_start_25Dec2026/results/part_c_rl_h6.json").read_text())
 s27 = json.loads((ROOT / "experiments/27_asymmetric_hparam_law_and_c0_unified_recovery_start_25Dec2026/out/summary.json").read_text())
 s28 = json.loads((ROOT / "experiments/28_analytical_dark_matter_theorems_and_empirical_verification_start_25Dec2026/out/empirical_verification.json").read_text())
+s29 = json.loads((ROOT / "experiments/29_matched_dn_causal_gpu_ladder_start_25Dec2026/out/summary.json").read_text())
 
 required_tokens = [
     # Exp 24
@@ -71,6 +72,14 @@ required_tokens = [
     f"{s28['E28_3']['by_kind']['const@20']['M_AV_c0_vs_cfree']['dBIC_c0_wins']:.2f}",
     f"{s28['E28_4']['mean_shift_small_vs_rlarge']:.4f}",
     f"{s28['E28_4']['recon_rmse_verified']:.4f}",
+    # Exp 29 (40-run matched-D/N_nonemb=20 causal GPU validation)
+    f"{s29['real']['by_kind']['cool']['H29_1']['neox']['pooled_c0_rmse']:.4f}",
+    f"{s29['real']['by_kind']['cool']['H29_1']['neox']['pooled_c1_rmse']:.4f}",
+    f"{s29['real']['by_kind']['cool']['H29_1']['bpe8k']['pooled_c0_rmse']:.4f}",
+    f"{s29['real']['by_kind']['cool']['H29_1']['bpe8k']['pooled_c1_rmse']:.4f}",
+    f"{s29['real']['by_kind']['cool']['H29_3']['untied_neox']['obs_L_E5_minus_Exp29']['128']:.3f}",
+    f"{s29['real']['by_kind']['cool']['H29_3']['untied_neox']['obs_L_E5_minus_Exp29']['320']:.3f}",
+    f"{s29['real']['seed_stats']['cool']['sd_seed']:.4f}",
 ]
 
 missing = [tok for tok in required_tokens if tok not in TEX]

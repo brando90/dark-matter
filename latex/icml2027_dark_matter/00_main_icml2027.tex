@@ -33,11 +33,11 @@ Paper under double-blind review}
 \begin{abstract}
 Standard neural scaling laws model validation loss as an additive power law $L(N,D) = E + A N^{-\alpha} + G D^{-\gamma}$.
 Small models frequently deviate from large-scale fits, motivating higher-order ``dark matter'' terms $B N^{-\beta}$ ($\beta > \alpha$).
-Across six public corpora and a controlled 102-run width$\times$vocabulary$\times$tying Transformer factorial ($1.05\text{M}$--$113.5\text{M}$ non-embedding parameters), we combine three analytical mechanisms (checked symbolically in SymPy for real exponents $\alpha,\gamma,\eta > 0$, with elementary integer-exponent monotonicity lemmas in Lean 4) with controls-first hypothesis tests, and find \textbf{no statistically robust evidence requiring an irreducible second power-law term in $N$}.
+Across six public corpora and 142 controlled GPU Transformer runs (a 102-run width$\times$vocabulary$\times$tying factorial spanning $1.05\text{M}$--$113.5\text{M}$ non-embedding parameters plus a 40-run matched-$D/N_{\mathrm{nonemb}}=20$ causal intervention), we combine three analytical mechanisms (checked symbolically in SymPy for real exponents $\alpha,\gamma,\eta > 0$, with elementary integer-exponent monotonicity lemmas in Lean 4) with controls-first hypothesis tests, and find \textbf{no statistically robust evidence requiring an irreducible second power-law term in $N$}.
 Instead, apparent small-scale anomalies decompose into four measurable artifacts:
-(1) \emph{embedding accounting}: counting embeddings ($N_c = N_{\mathrm{nonemb}} + c N_{\mathrm{emb}}, c>0$) manufactures a positive fast term $\alpha A c \kappa_V N_c^{-(\alpha+\eta)}$; $c=1$ triggers bootstrap LRT rejections on single-arm 10-width ladders ($p=0.0459, 0.0100$) and inflates Porian wild-cluster $T_{\mathrm{obs}}$ to $29.92$--$31.11$ ($p=0.005$), whereas $c=0$ fails to reject on all tested corpora ($p=1.0$ on our factorial; $p=0.230$--$0.400$ on Porian; $p=0.945$ on cleaned Chinchilla);
-(2) \emph{cross-vocabulary efficiency}: a zero-embedding model with vocabulary-specific amplitude $M_{A_V}(c=0)$ beats $M_1(c)$ by $\Delta\mathrm{BIC}=+28.4$ to $+33.5$ and $-30.2\%$ to $-30.9\%$ leave-one-width-out RMSE, and beats $M_{A_V}(c\text{ free})$ by $\Delta\mathrm{BIC}=+3.01$ to $+3.47$;
-(3) \emph{data-budget confounds}: removing 11 reconstructed Chinchilla points with $D/N < 1$ shifts $\gamma$ from $0.4557$ to $0.3392$ (size-holdout RMSE $0.2501 \to 0.0273$), while budgeting $D = r N_{\mathrm{ref}}$ induces a $5.45\times$ $D_{\mathrm{ref}}/N_{\mathrm{nonemb}}$ gradient that depresses small-width losses; and
+(1) \emph{embedding accounting}: counting embeddings ($N_c = N_{\mathrm{nonemb}} + c N_{\mathrm{emb}}, c>0$) manufactures a positive fast term $\alpha A c \kappa_V N_c^{-(\alpha+\eta)}$; $c=1$ triggers bootstrap LRT rejections on single-arm 10-width ladders ($p=0.0459, 0.0100$), inflates Porian wild-cluster $T_{\mathrm{obs}}$ to $29.92$--$31.11$ ($p=0.005$), and inflates matched-$D/N_{\mathrm{nonemb}}$ \texttt{tied+untied} RMSE $7.0\times$ ($0.0514 \to 0.3587$), whereas $c=0$ fails to reject on all tested corpora ($p=1.0$ on our factorial; $p=0.230$--$0.400$ on Porian; $p=0.945$ on cleaned Chinchilla);
+(2) \emph{cross-vocabulary efficiency}: $M_{A_V}(c=0)$ beats $M_1(c)$ by $\Delta\mathrm{BIC}=+28.4$ to $+33.5$ and $-30.2\%$ to $-30.9\%$ leave-one-width-out RMSE, and beats $M_{A_V}(c\text{ free})$ by $\Delta\mathrm{BIC}=+3.01$ to $+3.47$;
+(3) \emph{data-budget confounds}: removing 11 reconstructed Chinchilla points with $D/N < 1$ shifts $\gamma$ from $0.4557$ to $0.3392$ (size-holdout RMSE $0.2501 \to 0.0273$), while our 40-run causal intervention eliminating E5's $5.45\times$ $D_{\mathrm{ref}}/N_{\mathrm{nonemb}}$ gradient reproduces Theorem~3's negative shift on $20/20$ cells ($\rho = +1.000$ on $4/4$ arms, zero-shot MAE $0.108$--$0.186$ nats on a $1.28$ nat shift); and
 (4) \emph{asymmetric hyperparameter mis-tuning}: on 566 Porian \texttt{rw} runs, a globally convex $C^1$ asymmetric law $M_{\mathrm{asym}}$ unified at $c=0$ (Huber) cuts held-out tiny-width RMSE by $33.5\%$ and removes $44.8\%$--$55.4\%$ of strictly out-of-sample excess against a disjoint tuned baseline ($69.4\%$--$97.3\%$ against a James-Stein calibrated sweep envelope).
 \end{abstract}
 
@@ -114,7 +114,7 @@ whose magnitude $|\Delta_{\mathrm{ot}}(w)|$ grows strictly as $N_0 \to 0$.
 \begin{figure}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/fig4_theory_verification.pdf}
-  \caption{\textbf{Quantitative checks of Theorems~\ref{thm:2} and~\ref{thm:3}.} (a) Exact nonlinear \texttt{brentq} solution $\hat{c}_{\mathrm{eff}}(w)$ required for $M_1(c)$ to match E5's $\Delta_V(w)$ grows $4.90\times$ (\texttt{cool@20}, $\rho=+0.988$) and $4.11\times$ (\texttt{const@20}, $\rho=+0.976$), ruling out a constant $c$. (b) Theorem~\ref{thm:3}'s closed-form overtraining shift $\Delta_{\mathrm{ot}}(w)$ depresses small-width losses under E5's $D = 20 N_{\mathrm{ref}}$ budget.}
+  \caption{\textbf{Quantitative checks of Theorems~\ref{thm:2} and~\ref{thm:3}.} (a) Exact nonlinear \texttt{brentq} solution $\hat{c}_{\mathrm{eff}}(w)$ required for $M_1(c)$ to match E5's $\Delta_V(w)$ grows $4.90\times$ (\texttt{cool@20}, $\rho=+0.988$) and $4.11\times$ (\texttt{const@20}, $\rho=+0.976$), ruling out a constant $c$. (b) Direct 40-run matched-$D/N_{\mathrm{nonemb}}=20$ GPU causal test: observed $L_{\mathrm{E5}}(w) - L_{\mathrm{Exp29}}(w)$ matches Theorem~\ref{thm:3}'s zero-shot prediction ($\rho=+1.000$ on $4/4$ arms, MAE $0.108$--$0.186$ nats).}
   \label{fig:theory}
 \end{figure}
 
@@ -168,32 +168,38 @@ Original pooled $M_1(c)$ fitting gave $c = 0.0387\ [0.0198, 0.0607]$ (\texttt{co
 Deconfounding passes all three synthetic controls (\texttt{G24-1}: $20/20$ CI coverage; \texttt{G24-2}: $1/20$ null, $20/20$ planted at seed SD $0.006$ and $0/20$ null, $14/20$ at real SD $0.0377$; \texttt{G24-3}: $10/10$ and $10/10$ LOWO discrimination) and yields three findings (Figure~\ref{fig:e5}, Table~\ref{tab:e5}):
 (i) \emph{Single-arm LRT}: on both 10-width single arms, $c=1$ triggers two-term rejections ($p=0.0459$ and $0.0100$), whereas $c=0$ returns $B=0$ ($T=0.00, p=1.000$, failing to reject the single-term law);
 (ii) \emph{Cross-vocabulary deconfounding}: $\Delta_V(w)$ decays monotonically from $+0.2347$ to $+0.0506$ (\texttt{const@20}, $\rho = -1.000$, exact permutation $p = 5.51\times 10^{-7}$, $R^2=0.9684$; within-tie Phase-1 comparisons also decay monotonically on both \texttt{tied} and \texttt{untied}). $M_{A_V}(c=0)$ ($k=7$) beats $M_1(c)$ ($k=6$) by $\Delta\mathrm{BIC}=+28.41$ (\texttt{cool@20}), $+33.46$ (\texttt{const@20}), and $+18.49$ ($n=120$ joint) and cuts 10-fold LOWO-CV RMSE by $30.2\%$--$30.9\%$. Crucially, freeing $c$ inside $M_{A_V}(c)$ ($k=8$) collapses $\hat{c}$ to $0.0050$ and loses BIC to $M_{A_V}(c=0)$ by $\Delta\mathrm{BIC} = +3.01$ (\texttt{cool@20}) and $+3.47$ (\texttt{const@20});
-(iii) \emph{Overtraining gradient and caveats}: E5's $D_{\mathrm{ref}}/N_{\mathrm{nonemb}}$ drops $5.45\times$ ($143.15 \to 26.25$); joint $(N_{\mathrm{nonemb}}, D_{\mathrm{ref}})$ cuts \texttt{untied-50k} reverse RMSE from $0.0756$ to $0.0169$ nats (mean $-0.0644 \to +0.0090$) and pulls pooled 120-point $c$ to $0.0165\ [0.000, 0.055]$. We note honestly that under E5's confounded $D = 20 N_{\mathrm{ref}}$ design, 1D $c=0$ has $0.1119$ forward RMSE, joint extrapolation has higher forward variance ($0.1472$ / $0.2833$) and does not eliminate \texttt{tied-8k} reverse bias ($-0.0732$), and the pooled 120-point $M_1$ LRT rejects ($p=0.0033$, $\delta=4.0$ pinned due to $M_1$'s cross-vocabulary misspecification). Directly eliminating E5's $D/N_{\mathrm{nonemb}}$ gradient is therefore tested causally via a matched-$D/N_{\mathrm{nonemb}}=20$ GPU factorial (Section~\ref{sec:discussion}).
+(iii) \emph{Overtraining gradient and caveats}: E5's $D_{\mathrm{ref}}/N_{\mathrm{nonemb}}$ drops $5.45\times$ ($143.15 \to 26.25$); joint $(N_{\mathrm{nonemb}}, D_{\mathrm{ref}})$ cuts \texttt{untied-50k} reverse RMSE from $0.0756$ to $0.0169$ nats (mean $-0.0644 \to +0.0090$) and pulls pooled 120-point $c$ to $0.0165\ [0.000, 0.055]$. We note honestly that under E5's confounded $D = 20 N_{\mathrm{ref}}$ design, 1D $c=0$ has $0.1119$ forward RMSE, joint extrapolation has higher forward variance ($0.1472$ / $0.2833$) and does not eliminate \texttt{tied-8k} reverse bias ($-0.0732$), and the pooled 120-point $M_1$ LRT rejects ($p=0.0033$, $\delta=4.0$ pinned due to $M_1$'s cross-vocabulary misspecification).
+
+\textbf{40-run matched-$D/N_{\mathrm{nonemb}} = 20$ causal GPU validation (Experiment 29).}
+To test Theorems~\ref{thm:1} and~\ref{thm:3} causally without E5's $D/N_{\mathrm{nonemb}}$ gradient, we trained 40 additional Transformers across E5 Phase 1's exact 5 widths ($w \in \{128, 160, 224, 288, 320\}$ $\times$ $\{\text{tied}, \text{untied}\}$ $\times$ $\{\text{bpe8k}, \text{neox}\}$ $\times$ $2$ seeds) with identically matched $D_{\mathrm{ref}}/N_{\mathrm{nonemb}} \in [20.001, 20.041]$ and $5\%$ warmup (synthetic gate \texttt{G29-3}: $20/20$ on all 3 checks).
+First, doubling embeddings via untying changes loss by only $-0.0119$ nats (\texttt{neox}) and $+0.0028$ nats (\texttt{bpe8k}, hurting in $3/5$ widths each), while counting embeddings ($c=1$) inflates pooled \texttt{tied+untied} RMSE **$7.0\times$ on \texttt{neox}** ($0.0514 \to 0.3587$) and **$2.5\times$ on \texttt{bpe8k}** ($0.0728 \to 0.1845$), and $M_1(c=0)$ beats $M_1(c\text{ free})$ on BIC ($-98.04$ vs.\ $-97.07$ \texttt{cool}).
+Second, directly comparing paired $L_{\mathrm{E5}}(w) - L_{\mathrm{Exp29}}(w)$ yields negative shifts on all $20/20$ cells, shrinking strictly monotonically from $w=128$ ($-1.277$ nats \texttt{untied-neox} \texttt{cool}) to $w=320$ ($-0.219$ nats) with Spearman $\rho = +1.000$ on all $4/4$ arms and zero-shot Theorem~\ref{thm:3} MAE $0.108$--$0.186$ nats (Figure~\ref{fig:theory}b).
+We also uncover an honest regime trade-off: matching $D = 20 N_{\mathrm{nonemb}}$ shrinks $w=128$ to $366$ steps, raising empirical seed SD $10\times$ to $0.0634$ nats (\texttt{cool}; $0.0593$ \texttt{const}), which makes 5-width $M_{A_V}$ vs.\ $M_1(c=0)$ and 3-to-2 reverse fits noise-dominated without $\ge 5$ seeds.
 
 \begin{table}[t]
 \centering
 \caption{\textbf{Single-arm 10-width ladders (\texttt{cool@20}) and cross-vocabulary models on E5.} Counting embeddings ($c=1$) creates spurious LRT rejections; $M_{A_V}(c=0)$ ($k=7$) beats both $M_1(c)$ ($k=6$) and $M_{A_V}(c\text{ free})$ ($k=8$, $\Delta\mathrm{BIC}=+3.01/+3.47$).}
 \label{tab:e5}
 \scriptsize
-\setlength{\tabcolsep}{2.2pt}
+\setlength{\tabcolsep}{1.5pt}
 \begin{tabular}{@{}l l r r r r@{}}
 \toprule
-Arm ($10$ widths) & Model & Fwd. & Rev. & Mean & LRT $T$ ($p$) \\
+Arm ($10$w) & Model & Fwd. & Rev. & Mean & LRT ($p$) \\
 \midrule
-\texttt{untied-50k} & $N_{\mathrm{nonemb}}$ & $0.1119$ & $0.0756$ & $-0.0644$ & $0.00$ ($1.000$) \\
-\texttt{untied-50k} & $N_{\mathrm{total}}$ & $0.0351$ & $0.0639$ & $+0.0435$ & $5.78$ ($\mathbf{0.0459}$) \\
-\texttt{untied-50k} & Joint $(N_0,D)$ & $0.1472$ & $\mathbf{0.0169}$ & $\mathbf{+0.0090}$ & --- \\
-\texttt{tied-8k} & $N_{\mathrm{nonemb}}$ & $0.1194$ & $0.1023$ & $-0.0857$ & $0.00$ ($1.000$) \\
-\texttt{tied-8k} & $N_{\mathrm{total}}$ & $0.1403$ & $0.0235$ & $-0.0178$ & $7.08$ ($\mathbf{0.0100}$) \\
-\texttt{tied-8k} & Joint $(N_0,D)$ & $0.2833$ & $0.0918$ & $-0.0732$ & --- \\
+\texttt{u-50k} & $N_{\mathrm{nonemb}}$ & $0.1119$ & $0.0756$ & $-0.0644$ & $0.00$ ($1.00$) \\
+\texttt{u-50k} & $N_{\mathrm{total}}$ & $0.0351$ & $0.0639$ & $+0.0435$ & $5.78$ ($\mathbf{.0459}$) \\
+\texttt{u-50k} & Joint & $0.1472$ & $\mathbf{0.0169}$ & $\mathbf{+0.0090}$ & --- \\
+\texttt{t-8k} & $N_{\mathrm{nonemb}}$ & $0.1194$ & $0.1023$ & $-0.0857$ & $0.00$ ($1.00$) \\
+\texttt{t-8k} & $N_{\mathrm{total}}$ & $0.1403$ & $0.0235$ & $-0.0178$ & $7.08$ ($\mathbf{.0100}$) \\
+\texttt{t-8k} & Joint & $0.2833$ & $0.0918$ & $-0.0732$ & --- \\
 \midrule
-Cross-Vocab & Model ($k$) & RSS & BIC & \multicolumn{2}{r}{LOWO} \\
+Dataset & Model ($k$) & RSS & BIC & \multicolumn{2}{r}{LOWO} \\
 \midrule
-\texttt{cool@20} ($40$) & $M_1(0.0385)$ ($6$) & $0.0234$ & $-275.70$ & \multicolumn{2}{r}{$0.0301$} \\
-\texttt{cool@20} ($40$) & $M_{A_V}(0)$ ($7$) & $\mathbf{0.0105}$ & $\mathbf{-304.11}$ & \multicolumn{2}{r}{$\mathbf{0.0210}$} \\
-\texttt{const@20} ($40$) & $M_1(0.0387)$ ($6$) & $0.0250$ & $-272.97$ & \multicolumn{2}{r}{$0.0301$} \\
-\texttt{const@20} ($40$) & $M_{A_V}(0)$ ($7$) & $\mathbf{0.0099}$ & $\mathbf{-306.43}$ & \multicolumn{2}{r}{$\mathbf{0.0208}$} \\
-\texttt{cool} ($120$) & $M_1(0.0165)$ ($8$) & $0.1877$ & $-736.95$ & \multicolumn{2}{r}{$0.0524$} \\
+\texttt{cool} ($40$) & $M_1(.0385)$ ($6$) & $0.0234$ & $-275.70$ & \multicolumn{2}{r}{$0.0301$} \\
+\texttt{cool} ($40$) & $M_{A_V}(0)$ ($7$) & $\mathbf{0.0105}$ & $\mathbf{-304.11}$ & \multicolumn{2}{r}{$\mathbf{0.0210}$} \\
+\texttt{const} ($40$) & $M_1(.0387)$ ($6$) & $0.0250$ & $-272.97$ & \multicolumn{2}{r}{$0.0301$} \\
+\texttt{const} ($40$) & $M_{A_V}(0)$ ($7$) & $\mathbf{0.0099}$ & $\mathbf{-306.43}$ & \multicolumn{2}{r}{$\mathbf{0.0208}$} \\
+\texttt{cool} ($120$) & $M_1(.0165)$ ($8$) & $0.1877$ & $-736.95$ & \multicolumn{2}{r}{$0.0524$} \\
 \texttt{cool} ($120$) & $M_{A_V}(0)$ ($9$) & $\mathbf{0.1546}$ & $\mathbf{-755.44}$ & \multicolumn{2}{r}{$\mathbf{0.0487}$} \\
 \bottomrule
 \end{tabular}
@@ -239,14 +245,14 @@ $Q_{\mathrm{asym}}$ is globally convex and $C^1$ everywhere in $(u, v) \in \math
 \caption{\textbf{Held-out RMSE on 566 Porian \texttt{rw} runs.} Tiny holds out $w \in \{96, 128\}$; large holds out $w \in \{640, 832\}$; Linear denotes L2 loss. Unified at $c=0$ (Huber), $M_{\mathrm{asym}}$ cuts tiny RMSE by $33.5\%$, large by $11.5\%$, and 7-fold LOWO-CV by $18.5\%$; under L2, $M_{\mathrm{asym}}$ clears $+31.0\%$ on $N_{\mathrm{e5,p2}}$ large.}
 \label{tab:porian}
 \scriptsize
-\setlength{\tabcolsep}{2.2pt}
+\setlength{\tabcolsep}{1.6pt}
 \begin{tabular}{@{}l l r r r@{}}
 \toprule
 Count & Loss & Tiny ($M_{\mathrm{asym}}$) & Large ($M_{\mathrm{asym}}$) & LOWO \\
 \midrule
-\textbf{$N_{\mathrm{nonemb}}$} & \textbf{Huber} & $\mathbf{0.1394}$ ($+33.5\%$) & $\mathbf{0.1227}$ ($+11.5\%$) & $\mathbf{0.1456}$ ($+18.5\%$) \\
-$N_{\mathrm{nonemb}}$ & L2 & $0.2310$ ($-10.2\%$) & $0.1300$ ($+6.2\%$) & $0.1505$ ($+15.8\%$) \\
-$N_{\mathrm{e5,p2}}$ & L2 & $0.1545$ ($+20.2\%$) & $\mathbf{0.0965}$ ($+31.0\%$) & $0.1358$ ($+24.6\%$) \\
+\textbf{$N_0$} & \textbf{Huber} & $\mathbf{0.1394}$ ($+33.5\%$) & $\mathbf{0.1227}$ ($+11.5\%$) & $\mathbf{0.1456}$ ($+18.5\%$) \\
+$N_0$ & L2 & $0.2310$ ($-10.2\%$) & $0.1300$ ($+6.2\%$) & $0.1505$ ($+15.8\%$) \\
+$N_{\mathrm{e5}}$ & L2 & $0.1545$ ($+20.2\%$) & $\mathbf{0.0965}$ ($+31.0\%$) & $0.1358$ ($+24.6\%$) \\
 $N_{\mathrm{tied}}$ & L2 & $0.1539$ ($+25.0\%$) & $0.1127$ ($+25.3\%$) & $0.1407$ ($+24.6\%$) \\
 \bottomrule
 \end{tabular}
@@ -278,14 +284,14 @@ We note transparently that Porian \texttt{rw} already rejects at $c=0.0166$ ($p=
 \caption{\textbf{Whole-width wild-cluster nested LRT ($E \ge 1.0$).} Neither Porian corpus nor cleaned Chinchilla ($n=234$) rejects the single-term law at $c=0$; positive $c$ monotonically inflates $T_{\mathrm{obs}}$.}
 \label{tab:wildcluster}
 \scriptsize
-\setlength{\tabcolsep}{2.2pt}
+\setlength{\tabcolsep}{1.8pt}
 \begin{tabular}{@{}l r r r r@{}}
 \toprule
-Corpus ($E \ge 1.0$) & $c=0$ & $c=0.017$ & $c=0.039$ & $c=1.0$ \\
+Corpus & $c=0$ & $c=.017$ & $c=.039$ & $c=1.0$ \\
 \midrule
-\texttt{owt2} $T$ ($p$) & $0.30$ ($0.230$) & $6.24$ ($0.075$) & $14.96$ ($0.020$) & $29.92$ ($0.005$) \\
-\texttt{rw} $T$ ($p$) & $0.12$ ($0.400$) & $6.96$ ($0.035$) & $16.34$ ($0.015$) & $31.11$ ($0.005$) \\
-Chinchilla ($234$) & \multicolumn{4}{c}{$T = 8.66\times 10^{-7}$, $p = 0.945$ ($\mathrm{RMSE}=0.0141$)} \\
+\texttt{owt2} & $0.30$ ($0.230$) & $6.24$ ($0.075$) & $14.96$ ($0.020$) & $29.92$ ($0.005$) \\
+\texttt{rw} & $0.12$ ($0.400$) & $6.96$ ($0.035$) & $16.34$ ($0.015$) & $31.11$ ($0.005$) \\
+Chinch. & \multicolumn{4}{c}{$n=234$: $T = 8.66\times 10^{-7}$, $p = 0.945$ ($\mathrm{RMSE}=0.0141$)} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -307,7 +313,7 @@ Our findings yield three practitioner guidelines:
 
 \textbf{Limitations.}
 First, failure to reject a single-term law does not rule out very small higher-order terms below our minimum detectable effect (e.g., $70\%$ power at real E5 residual SD $0.0377$).
-Second, our controlled E5 factorial spans $1.05\text{M}$--$113.5\text{M}$ $N_{\mathrm{nonemb}}$ on one architecture family and has a $5.45\times$ $D/N_{\mathrm{nonemb}}$ gradient; a matched-$D/N_{\mathrm{nonemb}}=20$ multi-seed GPU validation factorial (Experiment 29) directly isolates Theorems~\ref{thm:1}--\ref{thm:3} without that gradient, while billion-scale controlled tests remain future work.
+Second, our controlled GPU ladders span $1.05\text{M}$--$113.5\text{M}$ $N_{\mathrm{nonemb}}$ on one architecture family, and our 40-run matched-$D/N_{\mathrm{nonemb}}=20$ intervention highlights that very small widths ($w=128$, $366$ steps) incur $10\times$ higher seed noise ($0.0634$ nats); extending matched-$D/N_{\mathrm{nonemb}}$ ladders with $\ge 5$ seeds and into the $0.5\text{B}$--$7\text{B}$ regime remains important future work.
 Third, as a post-training boundary check (Appendix~\ref{app:rl}), pure $(N, \text{step})$ power laws fail to match starting-policy probes on 32 Qwen3 Base math RL trajectories ($9.52$ vs.\ $2.29$ pp RMSE on held-out $14\text{B}$).
 
 \section*{Impact Statement}
@@ -345,6 +351,7 @@ Exps & Scope & Key Verified Outcome \\
 26 & LRT, wild-cluster, RL H6 & Wild-cluster $c=0$ null; RL $9.52$ vs.\ $2.29$ pp \\
 27 & Asymmetric $M_{\mathrm{asym}}$ at $c=0$ & 2/2 controls PASS; $-33.5\%$ tiny (Huber); $44.8$--$55.4\%$ OOS \texttt{tuned} cut \\
 28 & Analytical Theorems 1--3 & SymPy 3/3 + Lean 4 5/5 (elem.\ \texttt{Nat}); $M_{A_V}(c=0)$ beats $c$ free ($\Delta\mathrm{BIC}+3.0/+3.5$) \\
+29 & 40-run $D/N_0=20$ GPU test & $c=0$ beats $c=1$ $7.0\times$ RMSE; $20/20$ paired shifts $\rho=+1.000$ (MAE $0.11$--$0.19$) \\
 \bottomrule
 \end{tabular}
 \end{table*}
