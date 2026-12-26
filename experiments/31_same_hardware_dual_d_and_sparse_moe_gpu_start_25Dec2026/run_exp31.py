@@ -44,6 +44,36 @@ def fit_1d_powerlaw(N: np.ndarray, y: np.ndarray) -> dict[str, float]:
     return dict(E=E, A=A, alpha=alpha, rmse=rmse)
 
 
+def fit_1d_powerlaw_fixed_E(N: np.ndarray, y: np.ndarray, E_fixed: float = 1.8) -> dict[str, float]:
+    """2-parameter (A, alpha) power law with fixed E=1.8 so 3-width MoE has >= 1 DOF on width means."""
+    Nm = np.asarray(N, dtype=float) / 1e6
+    yv = np.asarray(y, dtype=float)
+
+    def resid(p):
+        A, alpha = p
+        return (E_fixed + A * (Nm ** (-alpha))) - yv
+
+    best = None
+    for x0 in ([3.5, 0.20], [4.5, 0.12], [2.5, 0.30]):
+        r = least_squares(resid, x0=x0, bounds=([0.0, 0.01], [50.0, 2.0]), max_nfev=4000)
+        if best is None or r.cost < best.cost:
+            best = r
+    A, alpha = [float(x) for x in best.x]
+    yhat = E_fixed + A * (Nm ** (-alpha))
+    rmse = math.sqrt(float(np.mean((yv - yhat) ** 2)))
+    return dict(E=E_fixed, A=A, alpha=alpha, rmse=rmse)
+
+
+def cross_tie_oos_rmse(N_tied: np.ndarray, y_tied: np.ndarray, N_untied: np.ndarray, y_untied: np.ndarray, E_fixed: float = 1.8) -> float:
+    """Strictly out-of-sample cross-tie RMSE: fit 2-param (A, alpha) on tied -> predict untied, and vice versa."""
+    f_t = fit_1d_powerlaw_fixed_E(N_tied, y_tied, E_fixed=E_fixed)
+    pred_u = E_fixed + f_t["A"] * ((np.asarray(N_untied, dtype=float) / 1e6) ** (-f_t["alpha"]))
+    f_u = fit_1d_powerlaw_fixed_E(N_untied, y_untied, E_fixed=E_fixed)
+    pred_t = E_fixed + f_u["A"] * ((np.asarray(N_tied, dtype=float) / 1e6) ** (-f_u["alpha"]))
+    errs = np.concatenate([y_untied - pred_u, y_tied - pred_t])
+    return math.sqrt(float(np.mean(errs ** 2)))
+
+
 def load_runs() -> pd.DataFrame:
     rows = []
     for p in sorted(RAW.glob("*/result.json")):
@@ -80,6 +110,7 @@ def main() -> None:
     df = load_runs()
     assert len(df) == 12, f"Expected 12 runs, got {len(df)}"
     devices = sorted(df["device"].unique().tolist())
+    assert len(devices) == 1, f"Expected single GPU device, got {devices}"
 
     # --- Part 31A: Same-hardware randomized dual-D intervention ---
     d_a = df[df["part"] == "31A"].copy()
@@ -138,6 +169,21 @@ def main() -> None:
     f_c0_tot = fit_1d_powerlaw(d_b["nonemb_total"].values, d_b["y"].values)
     f_c1_tot = fit_1d_powerlaw(d_b["nonemb_total"].values + d_b["emb"].values, d_b["y"].values)
 
+    # Non-0-DOF checks (addressing 3-width 0-DOF interpolation bias under 3-param c=0):
+    # (1) 2-param fixed-E=1.8 pooled RMSE (>=1 DOF on width means, 4 residual DOF)
+    f2_c0_act = fit_1d_powerlaw_fixed_E(d_b["nonemb_active"].values, d_b["y"].values, E_fixed=1.8)
+    f2_c1_act = fit_1d_powerlaw_fixed_E(d_b["nonemb_active"].values + d_b["emb"].values, d_b["y"].values, E_fixed=1.8)
+    f2_c0_tot = fit_1d_powerlaw_fixed_E(d_b["nonemb_total"].values, d_b["y"].values, E_fixed=1.8)
+    f2_c1_tot = fit_1d_powerlaw_fixed_E(d_b["nonemb_total"].values + d_b["emb"].values, d_b["y"].values, E_fixed=1.8)
+
+    # (2) Strictly out-of-sample cross-tie RMSE: fit tied -> predict untied, and vice versa
+    dt = d_b[d_b["tie"] == "tied"].sort_values("width")
+    du = d_b[d_b["tie"] == "untied"].sort_values("width")
+    oos_c0_act = cross_tie_oos_rmse(dt["nonemb_active"].values, dt["y"].values, du["nonemb_active"].values, du["y"].values)
+    oos_c1_act = cross_tie_oos_rmse(dt["nonemb_active"].values + dt["emb"].values, dt["y"].values, du["nonemb_active"].values + du["emb"].values, du["y"].values)
+    oos_c0_tot = cross_tie_oos_rmse(dt["nonemb_total"].values, dt["y"].values, du["nonemb_total"].values, du["y"].values)
+    oos_c1_tot = cross_tie_oos_rmse(dt["nonemb_total"].values + dt["emb"].values, dt["y"].values, du["nonemb_total"].values + du["emb"].values, du["y"].values)
+
     part_b = dict(
         n_runs=int(len(d_b)),
         devices=sorted(d_b["device"].unique().tolist()),
@@ -149,10 +195,24 @@ def main() -> None:
         c0_total_rmse=f_c0_tot["rmse"],
         c1_total_rmse=f_c1_tot["rmse"],
         ratio_c1_over_c0_total=f_c1_tot["rmse"] / max(f_c0_tot["rmse"], 1e-12),
+        fixed_E_c0_active_rmse=f2_c0_act["rmse"],
+        fixed_E_c1_active_rmse=f2_c1_act["rmse"],
+        fixed_E_ratio_active=f2_c1_act["rmse"] / max(f2_c0_act["rmse"], 1e-12),
+        fixed_E_c0_total_rmse=f2_c0_tot["rmse"],
+        fixed_E_c1_total_rmse=f2_c1_tot["rmse"],
+        fixed_E_ratio_total=f2_c1_tot["rmse"] / max(f2_c0_tot["rmse"], 1e-12),
+        oos_crosstie_c0_active_rmse=oos_c0_act,
+        oos_crosstie_c1_active_rmse=oos_c1_act,
+        oos_crosstie_ratio_active=oos_c1_act / max(oos_c0_act, 1e-12),
+        oos_crosstie_c0_total_rmse=oos_c0_tot,
+        oos_crosstie_c1_total_rmse=oos_c1_tot,
+        oos_crosstie_ratio_total=oos_c1_tot / max(oos_c0_tot, 1e-12),
         h31_b_pass=bool(
             abs(mean_tie_diff) < 0.10
-            and f_c0_act["rmse"] < f_c1_act["rmse"]
-            and f_c0_tot["rmse"] < f_c1_tot["rmse"]
+            and f2_c0_act["rmse"] < f2_c1_act["rmse"]
+            and f2_c0_tot["rmse"] < f2_c1_tot["rmse"]
+            and oos_c0_act < oos_c1_act
+            and oos_c0_tot < oos_c1_tot
         ),
     )
 

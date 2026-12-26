@@ -7,20 +7,24 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-TEX = (HERE / "00_main_icml2027.tex").read_text()
+TEX_RAW = (HERE / "00_main_icml2027.tex").read_text()
+# Strip LaTeX comments so required numeric tokens cannot match inside % comments
+TEX = "\n".join(re.sub(r"(?<!\\)%.*$", "", line) for line in TEX_RAW.splitlines())
 
-# 1. Anonymization check (both main tex and Theorems.lean)
+# 1. Anonymization check (main tex, refs.bib, and Theorems.lean)
 FORBIDDEN = [
     "brando", "miranda", "stanford", "stair", "sanmi", "koyejo", "rylan",
-    "schaeffer", "brando90", "skampere", "sherlock", "/Users/", "madanva", "ub9sc", "anarres",
+    "schaeffer", "brando90", "skampere", "sherlock", "mercury", "/Users/", "/home/",
+    "madanva", "ub9sc", "anarres",
 ]
+BIB_TXT = (HERE / "refs.bib").read_text()
 LEAN_TXT = (ROOT / "experiments/28_analytical_dark_matter_theorems_and_empirical_verification_start_25Dec2026/Theorems.lean").read_text()
-for name, txt in [("00_main_icml2027.tex", TEX), ("Theorems.lean", LEAN_TXT)]:
+for name, txt in [("00_main_icml2027.tex", TEX_RAW), ("refs.bib", BIB_TXT), ("Theorems.lean", LEAN_TXT)]:
     hits = [tok for tok in FORBIDDEN if re.search(re.escape(tok), txt, re.IGNORECASE)]
     assert not hits, f"ANONYMIZATION LEAK DETECTED in {name}: {hits}"
 assert "<<" not in TEX and ">>" not in TEX, "Unfilled placeholder found in 00_main_icml2027.tex!"
 
-# 2. Cross-check committed numbers from Exps 24, 25, 26, 27, 28
+# 2. Cross-check committed numbers from Exps 24-31
 s24 = json.loads((ROOT / "experiments/24_e5_full_ladder_d_over_n_and_vocab_deconfounding_start_25Dec2026/results/summary.json").read_text())
 c24 = json.loads((ROOT / "experiments/24_e5_full_ladder_d_over_n_and_vocab_deconfounding_start_25Dec2026/results/controls.json").read_text())
 s25 = json.loads((ROOT / "experiments/25_porian_quadratic_hparam_law_and_calibrated_sweep_start_25Dec2026/results/summary.json").read_text())

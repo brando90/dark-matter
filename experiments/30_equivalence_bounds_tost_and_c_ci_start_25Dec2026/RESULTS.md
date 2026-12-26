@@ -7,10 +7,10 @@
 ## 1. Control Gate `G30-1` (Verified Before Real Data)
 
 Using the identifiable fast-band constraint ($\alpha \ge \max(0.05, 0.7 \hat{\alpha}_1)$ and $\delta \in [0.40, 2.0]$, covering Theorem 1's $\eta = 2/3 \approx 0.67$ while preventing $A = 0$ label-switching of the slow term into $B$) across 40 null ($B=0$) and 40 planted ($+0.08$ nat at $N_{\min}$) synthetic 10-width ladders ($\mathrm{SD}=0.015$):
-- **Null 95% UCL coverage:** `40/40` (`100%`, pass threshold $\ge 34/40$).
+- **Null 95% UCL coverage:** `40/40` (`100%`; note transparently that `nnls` enforces $B \ge 0$, so $\mathrm{UCL}_{95} \ge 0$ holds identically under the null—the non-tautological calibration checks are planted coverage and planted equivalence rejection below).
 - **Planted $+0.08$ nat 95% UCL coverage:** `40/40` (`100%`, pass threshold $\ge 34/40$).
 - **Planted rejection of $0.05$ nat equivalence margin:** `40/40` (`100%`, pass threshold $\ge 32/40$).
-- **Gate `G30-1`:** **PASS**.
+- **Gate `G30-1`:** **PASS** (and in Part 30B, maximum 95% CI upper bound across all 6 fits is `0.060 << 0.15`, confirming zero `c`-grid truncation).
 
 ## 2. Part 30A: 95% Upper Confidence Limits (TOST Equivalence Bounds) on $\Delta L_{\text{fast}}(N_{\min})$ at $c=0$ ($B=400$)
 

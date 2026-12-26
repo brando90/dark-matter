@@ -27,6 +27,12 @@ tokens = [
     f"{pb['c0_total_rmse']:.4f}",
     f"{pb['c1_total_rmse']:.4f}",
     f"{pb['ratio_c1_over_c0_total']:.2f}x",
+    f"{pb['fixed_E_c0_active_rmse']:.4f}",
+    f"{pb['fixed_E_c1_active_rmse']:.4f}",
+    f"{pb['oos_crosstie_c0_active_rmse']:.4f}",
+    f"{pb['oos_crosstie_c1_active_rmse']:.4f}",
+    f"{pb['oos_crosstie_ratio_active']:.2f}x",
+    f"{pb['oos_crosstie_ratio_total']:.2f}x",
 ]
 missing = [t for t in tokens if t not in txt]
 assert not missing, f"Missing tokens in Exp 31 RESULTS.md: {missing}"

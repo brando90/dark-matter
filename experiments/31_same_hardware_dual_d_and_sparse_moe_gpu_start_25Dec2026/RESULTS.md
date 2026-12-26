@@ -29,8 +29,9 @@ Replacing every dense SwiGLU FFN with a 4-expert top-2 Sparse MoE layer (load-ba
 | `160` | `1.74M` | `2.97M` | `8.07M` $\to$ `16.14M` | `5.6615` | `5.6484` | **`-0.0131`** |
 | `224` | `4.31M` | `7.40M` | `11.30M` $\to$ `22.59M` | `4.7651` | `4.7871` | **`+0.0220`** |
 
-- **Mean untying effect:** **`+0.0036` nats** (doubling embeddings hurts slightly on `2/3` widths despite adding `+6.5M` to `+11.3M` embedding parameters).
+- **Mean untying effect:** **`+0.0036` nats** (within single-seed noise despite adding `+6.5M` to `+11.3M` embedding parameters).
 - **Pooled `tied+untied` 1D power-law RMSE (`c=0` vs. `c=1`):**
-  - **Active non-embedding count ($N_{\text{nonemb,active}}$):** `c=0` RMSE **`0.0591`** vs. `c=1` RMSE **`0.3751`** (**`6.34x`** inflation under `c=1`).
-  - **Total non-embedding count ($N_{\text{nonemb,total}}$):** `c=0` RMSE **`0.0509`** vs. `c=1` RMSE **`0.3400`** (**`6.68x`** inflation under `c=1`).
-- **Preregistered Hypothesis `H31-B`:** **PASS**. Non-embedding parameter accounting ($c=0$) and embedding-tying invariance generalize directly from dense Transformers to Sparse MoE Transformers.
+  - **3-parameter free-$E$ (note: 0 DOF on 3 width means under `c=0`):** `c=0` RMSE **`0.0591`** vs. `c=1` **`0.3751`** (`6.34x`) under $N_{\text{nonemb,active}}$; **`0.0509`** vs. **`0.3400`** (`6.68x`) under $N_{\text{nonemb,total}}$.
+  - **2-parameter fixed-$E=1.8$ (non-0-DOF, 4 residual DOF):** `c=0` RMSE **`0.0669`** vs. `c=1` **`0.3762`** (**`5.62x`**) under $N_{\text{nonemb,active}}$; **`0.0586`** vs. **`0.3418`** (**`5.83x`**) under $N_{\text{nonemb,total}}$.
+  - **Strictly out-of-sample cross-tie RMSE (fit `tied` $\to$ predict `untied`, and vice versa; zero interpolation bias):** `c=0` RMSE **`0.0675`** vs. `c=1` **`1.1544`** (**`17.11x`**) under $N_{\text{nonemb,active}}$; **`0.0592`** vs. **`0.9590`** (**`16.20x`**) under $N_{\text{nonemb,total}}$.
+- **Preregistered Hypothesis `H31-B`:** **PASS** (verified on single GPU `NVIDIA RTX A4000`, `assert len(devices) == 1`). Non-embedding parameter accounting ($c=0$) generalizes directly from dense SwiGLU FFNs to 4-expert top-2 Sparse MoE FFNs without 0-DOF interpolation bias.

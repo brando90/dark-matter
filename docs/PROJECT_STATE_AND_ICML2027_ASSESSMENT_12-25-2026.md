@@ -1,42 +1,44 @@
-# Project State & Brutally Honest ICML 2027 / Award-Paper Assessment (Round 2 — Final)
+# Project State & Brutally Honest ICML 2027 / Award-Paper Assessment (Round 3 — Final)
 
-- **Date:** 2026-12-25 (updated after Round 2: Experiments 27, 28, 29 [40 new GPU runs on SNAP `mercury2`], and Dual-Family QA via `agy` CLI + opposite-family `claude` CLI)
+- **Date:** 2026-12-26 (updated after Round 3: Experiment 30 [equivalence 95% UCLs & exact `c` CIs], Experiment 31 [12 new GPU runs on `mercury2` GPU 9: same-GPU randomized dual-$D$ + 4-expert top-2 Sparse MoE FFN swap], official `icml2026.sty` upgrade, and Round-3 Dual-Family QA via `agy` CLI + opposite-family `claude` CLI)
 - **Repository:** `brando90/dark-matter` (`main`)
-- **Manuscript:** `latex/icml2027_dark_matter/00_main_icml2027.pdf` (exact ICML `6.75in × 9.0in` text block, `lineno` line numbers, `<= 8` pages main body, `0` Overfull/warnings/errors, `42/42` `verify_paper_numbers.py`, `0` anonymity leaks)
-- **Mega Tech Report:** `latex/mega_tech_report.pdf` (covering Experiments 01–29)
-- **QA Records:** `experiments/qa_agy_12-25-2026/` (Round 1) and `experiments/qa_round2_12-25-2026/` (Round 2: `agy_code_math_qa.md`, `claude_icml_ac_qa.md`, `claude_final_rescore.md`)
+- **Manuscript:** `latex/icml2027_dark_matter/00_main_icml2027.pdf` (official `icml2026.sty` + `icml2026.bst`, `9` pages total, main body ends strictly on page `7 <= 8` ICML limit, `0` Overfull boxes, `0` LaTeX errors, `54/54` `verify_paper_numbers.py`, `0` anonymity leaks)
+- **Mega Tech Report:** `latex/mega_tech_report.pdf` (covering Experiments 01–31)
+- **QA Records:** `experiments/qa_agy_12-25-2026/` (Round 1), `experiments/qa_round2_12-25-2026/` (Round 2), and `experiments/qa_round3_12-25-2026/` (Round 3: `claude_icml_r3_rescore.md`, `agy_exp30_31_qa.md`)
 
 ---
 
-## 1. What Round 2 Accomplished (Verified & Committed to `main`)
+## 1. What Round 3 Accomplished (Verified & Committed to `main`)
 
-1. **Experiment 27 (`experiments/27_asymmetric_hparam_law_and_c0_unified_recovery_start_25Dec2026/`):**
-   - Globally convex $C^1$ asymmetric piecewise-quadratic mistuning law `M_asym` ($k=13$, nesting `M_quad`), unified at our recommended **`c = 0` (`N_nonemb`)** count.
-   - `3/3` unit tests PASS (convexity across 50,000 random pairs, exact nesting, `0/566` run overlap with Porian's disjoint `tuned/short/const` baseline) and `2/2` synthetic controls PASS (`G27-1`, `G27-2`).
-   - On Porian `rw` (`n=566`) at `c=0` (Huber): cuts held-out tiny RMSE **+33.5%** (`0.2096 -> 0.1394`), large RMSE **+11.5%** (`0.1386 -> 0.1227`), 7-fold LOWO-CV **+18.5%** (`0.1786 -> 0.1456`); strictly out-of-sample (LOWO-CV, leak-free after `agy` QA catch!) removes **44.8%** (`bs=64`) and **55.4%** (`bs=128`) of raw tiny-vs-large excess against Porian's completely disjoint `tuned` baseline (**69.4% / 97.3%** against the JS-calibrated sweep envelope). Under `N_e5_p2` L2, cuts large RMSE **+31.0%** (`0.1399 -> 0.0965`).
-2. **Experiment 28 (`experiments/28_analytical_dark_matter_theorems_and_empirical_verification_start_25Dec2026/`):**
-   - Formalized Theorems 1–3 with exact continuous real-exponent ($\alpha,\gamma,\eta > 0$) symbolic verification in **SymPy** (`3/3`, catching exact `+2*eta - 1` coefficient and proving exact global limits $\lim_{x \to 0^+,\infty} g(x) = 0$) and five elementary cleared-denominator integer-exponent monotonicity lemmas in **Lean 4** (`Theorems.lean`, exit 0, `0 sorry`, strictly scoped without overclaiming).
-   - Added controlling comparison requested by `claude` AC: **`M_AV(c=0)` beats `M_AV(c free)` (`c_best=0.005`) on BIC by `+3.01` (`cool@20`) and `+3.47` (`const@20`)**, and exact nonlinear `brentq` $\hat{c}_{\text{eff}}(w)$ grows **`4.90×` (`rho=0.9879`) / `4.11×` (`rho=0.9758`)**.
-3. **Experiment 29 (`experiments/29_matched_dn_causal_gpu_ladder_start_25Dec2026/`):**
-   - Trained **40/40 new GPU models (`0` failures)** on 9 NVIDIA RTX A4000 GPUs (SNAP `mercury2`) across E5 Phase 1's exact 5 widths (`w128..w320`, `1.05M–12.5M`) × `tied/untied` × `bpe8k/neox` × `2 seeds` with identically matched `D_ref / N_nonemb ∈ [20.001, 20.041]`.
-   - **Theorem 1:** Doubling embeddings via untying changes loss by `-0.0119` (`neox`) / `+0.0028` (`bpe8k`) (hurting in `3/5` widths each), while `c=1` inflates pooled `tied+untied` RMSE **`7.0×` on `neox`** (`0.0514 -> 0.3587`) and **`2.5×` on `bpe8k`** (`0.0728 -> 0.1845`).
-   - **Theorem 3:** Paired `L_E5(w) - L_Exp29(w) < 0` on all `20/20` cells (`cool` & `const`), shrinking strictly monotonically from `-1.277 nats` (`w=128`) to `-0.219 nats` (`w=320`) with MAE `0.108–0.186 nats` against E5's joint $(G, \gamma)$ formula.
-   - **Honest short-budget finding:** Matching `D = 20 N_nonemb` reduces `w=128` to `366` steps, increasing seed-to-seed SD `10×` (`0.0634` vs `0.006 nats`), making 5-width `M_AV` vs `M1(c=0)` inconclusive (`BIC -95.59 vs -98.04`, while `M1(c=0)` is slightly preferred over `M1(c=0.0108)` by `+0.97` BIC).
-4. **Dual-Family QA (`agy` CLI + opposite-family `claude` CLI):**
-   - Caught and fixed **every** verified critical/major bug (in-sample Exp 27 penalty leakage -> strictly OOS LOWO-CV; reversed integer Bernoulli lemma -> removed; exact nonlinear Theorem 2 hump-shaped limit -> proved & solved via `brentq`; `M_AV(c free)` controlling test -> added; literal `**bold**` asterisks in LaTeX -> fixed; exact ICML `6.75in × 9.0in` text block -> applied).
+1. **Experiment 30 (`experiments/30_equivalence_bounds_tost_and_c_ci_start_25Dec2026/`):**
+   - Control gate `G30-1` passed `40/40` null coverage, `40/40` planted `+0.08` nat coverage, and `40/40` planted rejection of a `0.05` nat margin at `SD=0.015` under the identifiable fast-exponent band ($\alpha \ge \max(0.05, 0.7\hat{\alpha}_1), \delta \in [0.40, 2.0]$, preventing $A=0$ slow-slope label-switching).
+   - **One-sided 95% UCLs ($\mathrm{UCL}_{95}$, $B=400$) at $c=0$:** `0.0328` nats on Porian `rw` TS, `0.0459` nats on Porian `owt2` TS (`0.0746` unconstrained), and `0.0343` nats on each 10-width E5 arm (with wider bounds disclosed on cleaned Chinchilla `0.2061` nats and noisy 5-width Exp 29 `0.3873 / 0.4325` nats).
+   - **Bootstrap 95% CIs on $c$ ($B=200$, $0.005$ grid):** Allowing per-vocab $A_V$ collapses the 95% CI on $c$ from $M_1(c)$ `[0.025, 0.060]` (excludes 0) to $M_{A_V}(c)$ `[0.000, 0.020]` on E5 `cool@20` (`33.5%` exact zero) and `const@20` (`30.0%` exact zero), and `[0.000, 0.025]` / `[0.000, 0.035]` on Exp 29.
+2. **Experiment 31 (`experiments/31_same_hardware_dual_d_and_sparse_moe_gpu_start_25Dec2026/`):**
+   - `12/12` single-seed pseudorandomized runs completed with `rc=0` on a single NVIDIA RTX A4000 (`mercury2` GPU 9; total controlled GPU runs now `154`).
+   - **Part 31A (Same-GPU dual-$D$, 6 runs):** Eliminates the L40S-vs-A4000 hardware confound; $L(60 N_0) - L(20 N_0) < 0$ on `3/3` pairs (`-0.7671, -0.8400, -0.9346` nats), with Theorem 3 out-of-sample MAE `0.2381` vs `0.8472` nats against a zero-shift baseline (`3.56×` reduction; honestly discloses 16%–43% under-prediction and reversed `w128 -> w160` trend on `bpe8k` due to short-step optimization gains co-varying with `3×` more steps).
+   - **Part 31B (4-expert top-2 Sparse MoE FFN swap, 6 runs, `1.05M–4.31M` active):** Doubling embeddings via untying (`+6.5M` to `+11.3M`) changes loss by `+0.0036` nats mean (within single-seed noise), while `c=1` inflates pooled `tied+untied` RMSE **`6.34×`–`6.68×`** (free-$E$), **`5.62×`–`5.83×`** under non-0-DOF fixed-$E=1.8$ (`0.0669 -> 0.3762` active; `0.0586 -> 0.3418` total), and **`17.11×` / `16.20×`** under strictly out-of-sample cross-tie prediction (`0.0675 -> 1.1544` active; `0.0592 -> 0.9590` total; added after `agy` QA caught 0-DOF bias on 3 widths).
+3. **Official `icml2026.sty` + Round-3 QA Overclaim Scrubbing:**
+   - Upgraded manuscript to official `icml2026.sty` + `icml2026.bst` (double-blind submission mode, automatic ICML line numbers & margins, `hyperref` loaded after `icml2026`, `<= 8` pages main body, `0` Overfull/errors/leaks).
+   - Applied every verified prose/framing fix from opposite-family `claude` Round-3 AC review: clarified Porian `rw` sweep (§5) vs `rw` TS (§6) subsets, reframed §6 as conditional one-sided $\mathrm{UCL}_{95}$ bounds (not "TOST"), explicitly disclosed E5's overtraining cancellation caveat and Exp 29's wide `0.39–0.43` nat bounds, fixed Fig. 1b caption ("paired token-budget comparison", `4/4` arms per schedule), stated `D` units (`10^9` tokens), fixed `29 -> 31` analyses in Intro, reframed `M_AV(c=0)` vs `M_AV(c free)` BIC honestly as parsimony ($\ln 40 = 3.69$), and scoped Exp 31B honestly as a 6-run Sparse MoE FFN swap (`1.05M–4.31M` active, comparing `c=0` vs `c=1`).
 
 ---
 
 ## 2. Brutally Honest ICML 2027 & Award-Paper Verdict
 
-| Evaluator | Score / Verdict | Honest Assessment |
+| Evaluator / Round | Score / Decision | Honest Assessment |
 |---|---|---|
-| **Opposite-Family `claude` CLI (Round 2 Initial, Pre-Fix & Pre-Exp 29)** | **4/10 (Borderline leaning Reject)** | Flagged Lean 4 overclaiming, nonlinear Theorem 2 rate, missing `M_AV(c free)` test, in-sample recovery, and promised-only Exp 29. |
-| **Opposite-Family `claude` CLI (Round 2 Final, Post-Exp 29)** | **5/10 (Borderline: Weak Reject to Low-End Poster)** | Credited real 40-run GPU intervention, honest disclosures, and fixed SymPy/Lean scoping; still penalized historical E5 control (L40S vs A4000), small scale (`1M–113M`, 1 architecture), absence-of-evidence power limits, and overlap with Porian/Pearce. (Literal `**bold**` and scope typos it caught were fixed immediately afterward.) |
-| **Our Synthesis (Honest Calibrated Estimate Post-Final-Polish)** | **~5.5–6.5 / 10 (Borderline Accept / Solid Poster; ~55–65% ICML 2027 acceptance odds once official `icml2027.sty` is swapped in)** | **Not an Oral or Best Paper Award contender** as currently scaled, and we should not pretend otherwise. |
+| **Opposite-Family `claude` CLI — Round 1** | **4/10 (Reject)** | Flagged Lean 4 overclaiming, nonlinear Thm 2 rate, missing `M_AV(c free)` test, in-sample recovery, no new GPU runs. |
+| **Opposite-Family `claude` CLI — Round 2** | **5/10 (Borderline: weak reject to low poster)** | Credited 40-run Exp 29, honest disclosures, SymPy/Lean scoping; penalized hardware confound, absence-of-evidence power, 1 architecture. |
+| **Opposite-Family `claude` CLI — Round 3 (Pre-final-polish)** | **5.5/10 (Borderline: strict reviewer 5, sympathetic 6; ~25–35% pre-polish -> ~40% post-polish)** | Credited same-GPU Exp 31A, Exp 30 `UCL_95` & `c` CIs, Sparse MoE check, and official `icml2026.sty`; flagged Abstract overclaiming & conditional-bound framing (which we then fixed immediately). |
+| **Honest Synthesized Verdict (Post-Round-3 Polish)** | **~5.5–6.0 / 10 (Borderline / Credible Poster, ~40–50% ICML 2027 acceptance odds; <2% Oral; ~0% Award)** | **Solid, extraordinarily rigorous, reproducible empirical-methodology paper, NOT an Oral or Best Paper Award contender** without larger-scale compute. |
 
-### Why It Is a Credible ICML 2027 Poster — and Exactly What Still Blocks Spotlight / Oral / Award
+### Exact Gap Between Current State (~40–50% Poster) and Strong Accept / Award
 
-1. **Scale (`1M–113M`, 1 architecture family):** To win an ICML Oral or Award in scaling laws, reviewers expect controlled evidence spanning at least **`0.5B–7B`** (or `>= 3` orders of magnitude in $N_{\text{nonemb}}$) across at least **two distinct architecture families** (e.g., dense Transformer + MoE or Mamba/hybrid) — which requires multi-node H100/H200 allocation beyond our single-node A4000/L40S budget.
-2. **Same-hardware randomized $D$-regime intervention & $\ge 5$ seeds at tiny widths:** Exp 29 used historical E5 (L40S) as the $D = 20 N_{\text{ref}}$ arm and showed that `D = 20 N_nonemb` at `w=128` (`366` steps) has `0.0634 nat` seed SD, requiring `>= 5` seeds (or `D = 40 N_nonemb`) to separate `M_AV` from `M1(c=0)` cleanly on a single matched-hardware cohort.
-3. **Novelty framing & density:** Porian et al. (2024) and Pearce & Song (2024) already identified embedding counting and schedules; to push from a `5.5–6.5` Poster into `7.5+` Spotlight territory, the human authors should tighten the narrative around **one crisp central story** (e.g., cutting the 29-experiment ledger feel into 3 surgical findings + equivalence bounds / TOST upper limits on $B$ in nats at the smallest scale) and swap in the official `icml2027.sty` once released.
+- **For Strong Accept (`7.5+`):**
+  1. A matched-$D/N_{\text{nonemb}}$ ladder with `>= 5` seeds, `>= 8` widths, and `>= 2,000` steps at the smallest width so the deconfounded $\mathrm{UCL}_{95}$ is `< 0.05` nats and $M_{A_V}$ vs $M_1(c=0)$ is resolved cleanly without E5's $D/N$ gradient.
+  2. A dual-$D$ design separating gradient steps from token count, tested against a preregistered quantitative rival (not zero-shift).
+  3. Unanchored test-inversion equivalence with a preregistered margin.
+- **For Award Contention (additionally):**
+  1. Controlled scaling into the **`0.5B–7B`** regime (multi-node H100/H200 allocation).
+  2. A genuinely distinct architecture family (e.g., Mamba/SSM or hybrid, not just an FFN swap) + a prospective large-scale prediction that a rival theory gets wrong.

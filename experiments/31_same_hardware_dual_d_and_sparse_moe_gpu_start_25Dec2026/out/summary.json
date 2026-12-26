@@ -98,6 +98,18 @@
     "c0_total_rmse": 0.05088036297460782,
     "c1_total_rmse": 0.339952496542147,
     "ratio_c1_over_c0_total": 6.681408635229322,
+    "fixed_E_c0_active_rmse": 0.06694927792318217,
+    "fixed_E_c1_active_rmse": 0.37617301702481726,
+    "fixed_E_ratio_active": 5.618776313860165,
+    "fixed_E_c0_total_rmse": 0.05858234979753564,
+    "fixed_E_c1_total_rmse": 0.3417945769777541,
+    "fixed_E_ratio_total": 5.834429280474718,
+    "oos_crosstie_c0_active_rmse": 0.06746932205493074,
+    "oos_crosstie_c1_active_rmse": 1.1543904251049408,
+    "oos_crosstie_ratio_active": 17.109856597715385,
+    "oos_crosstie_c0_total_rmse": 0.059198786693753065,
+    "oos_crosstie_c1_total_rmse": 0.9590268921842872,
+    "oos_crosstie_ratio_total": 16.200110606075786,
     "h31_b_pass": true
   }
 }
