@@ -9,9 +9,11 @@
 5 & 11-27-2026 & 19 & On owt2 a fast N term is detected (p = 0.034965) but not robustly (p = 0.121756 under correlated noise); rw has no verdict because its power gate failed at 15 of 20 against 16 needed. \\
 6 & 12-01-2026 & 23 & Exp 20 failed G3 on rw TS; Exp 21 left owt2 TS non-detected at E=0 boundary; Exp 22 found per-width $c_w$ drift (+0.011 to -0.076) and $c_{\text{tie}} \le 0$ at 50k; Exp 23 showed +0.23 to +0.52 nat fixed-recipe excess but failed G1 and monotone $M_{\text{hparam}}$. \\
 7 & 12-08-2026 & 11 & Across 102 NVIDIA L40S runs (widths 128--704), pooled M1 gives c = 0.0387 [0.0198, 0.0607] (const) and 0.0385 [0.0200, 0.0600] (cool@20), P2 fails (Wald z 0.86, dBIC -5.80), and P3 reverse residual is -0.082 nats (verdict undetermined). \\
-8 & 12-25-2026 & 25 & All 3 controls pass (variance-preserving James-Stein top-6 w96 bias -0.0106 nats, coverage 38/40 and 37/40); convex PSD quadratic law eliminates Exp 23's 4.830 blow-up, cuts held-out RMSE 16.3\%--21.2\%, and removes 97.1\% / 66.1\% of fixed-recipe tiny excess on $N_{\text{e5,p2}}$. \\
-9 & 12-25-2026 & 24 & All 3 controls pass; counting embeddings ($c=1$) creates a spurious 2nd term on both single-arm 10-width ladders ($p=0.0459, 0.0100$) that vanishes under $N_{\text{nonemb}}$ ($T=0, p=1.0$), while $M_{A_V}(c=0)$ beats $M_1(c)$ by dBIC +28.4/+33.5 and -30.2\%/-30.9\% LOWO-CV RMSE. \\
-10 & 12-25-2026 & 26 & Wild-cluster LRT passes AR(1) rho=0.8 gate (2/20 null, 20/20 planted) and detects no 2nd term at c=0 on Porian owt2/rw (p=0.23/0.40) or clean Chinchilla (p=1.0); log-param LRT caps worst-cell size at 0.075; RL power laws get 9.52 vs 2.29 pp RMSE on 14B. \\
+8 & 12-25-2026 & 27 & Globally convex asymmetric mistuning law unified at c=0 cuts tiny RMSE 33.5 pct and removes 86-92 pct sweep / 37-50 pct disjoint tuned excess; Theorems 1-3 machine-verified in SymPy (3/3) and Lean 4 (6/6, zero sorry) with 4/4 empirical criteria passing. \\
+9 & 12-25-2026 & 29 & 40/40 matched D/N-nonemb=20 GPU runs causally confirm Theorem 1 (c=0 beats c=1 by 7.0x pooled RMSE on neox, M1(c=0) wins BIC) and Theorem 3 (20/20 cells negative, rho=+1.000 on 4/4 arms, 0.11-0.19 nat zero-shot MAE). \\
+10 & 12-25-2026 & 25 & All 3 controls pass (variance-preserving James-Stein top-6 w96 bias -0.0106 nats, coverage 38/40 and 37/40); convex PSD quadratic law eliminates Exp 23's 4.830 blow-up, cuts held-out RMSE 16.3\%--21.2\%, and removes 97.1\% / 66.1\% of fixed-recipe tiny excess on $N_{\text{e5,p2}}$. \\
+11 & 12-25-2026 & 24 & All 3 controls pass; counting embeddings ($c=1$) creates a spurious 2nd term on both single-arm 10-width ladders ($p=0.0459, 0.0100$) that vanishes under $N_{\text{nonemb}}$ ($T=0, p=1.0$), while $M_{A_V}(c=0)$ beats $M_1(c)$ by dBIC +28.4/+33.5 and -30.2\%/-30.9\% LOWO-CV RMSE. \\
+12 & 12-25-2026 & 26 & Wild-cluster LRT passes AR(1) rho=0.8 gate (2/20 null, 20/20 planted) and detects no 2nd term at c=0 on Porian owt2/rw (p=0.23/0.40) or clean Chinchilla (p=1.0); log-param LRT caps worst-cell size at 0.075; RL power laws get 9.52 vs 2.29 pp RMSE on 14B. \\
 \bottomrule
 \end{longtable}
 
@@ -51,16 +53,26 @@
 \input{results/11_e5_embedding_ladder_phase1_phase2}
 
 \clearpage
+\section{Experiments 27--28: Unified c=0 Asymmetric Hyperparameter Law and Machine-Verified Dark-Matter Theorems}
+\ResultMeta{8}{27}{12-25-2026 17:15}{27_asymmetric_hparam_law_and_c0_unified_recovery_start_25Dec2026, 28_analytical_dark_matter_theorems_and_empirical_verification_start_25Dec2026}
+\input{results/27_28_theory_and_asym_hparam}
+
+\clearpage
+\section{Experiment 29: 40-Run Matched D/N-nonemb = 20 Multi-Seed Causal GPU Validation Ladder}
+\ResultMeta{9}{29}{12-25-2026 20:00}{29_matched_dn_causal_gpu_ladder_start_25Dec2026}
+\input{results/29_matched_dn_causal_gpu}
+
+\clearpage
 \section{Experiment 25 (12-25-2026): Calibrated Porian sweep envelope and convex quadratic hyperparameter law}
-\ResultMeta{8}{25}{12-25-2026 20:48}{25_porian_quadratic_hparam_law_and_calibrated_sweep_start_25Dec2026}
+\ResultMeta{10}{25}{12-25-2026 20:48}{25_porian_quadratic_hparam_law_and_calibrated_sweep_start_25Dec2026}
 \input{results/25_porian_quadratic_hparam}
 
 \clearpage
 \section{Experiment 24 (12-25-2026): Full E5 ladder D/N\_nonemb and cross-vocabulary deconfounding}
-\ResultMeta{9}{24}{12-25-2026 20:50}{24_e5_full_ladder_d_over_n_and_vocab_deconfounding_start_25Dec2026}
+\ResultMeta{11}{24}{12-25-2026 20:50}{24_e5_full_ladder_d_over_n_and_vocab_deconfounding_start_25Dec2026}
 \input{results/24_e5_deconfounding}
 
 \clearpage
 \section{Experiment 26 (12-25-2026): Scale-robust LRT calibration, Phase-2 wild-cluster cross-corpus sensitivity, and RL Hypothesis 6}
-\ResultMeta{10}{26}{12-25-2026 21:02}{26_scale_robust_lrt_phase2_cross_corpus_and_rl_h6_start_25Dec2026}
+\ResultMeta{12}{26}{12-25-2026 21:02}{26_scale_robust_lrt_phase2_cross_corpus_and_rl_h6_start_25Dec2026}
 \input{results/26_scale_robust_lrt_wildcluster_rl_h6}
