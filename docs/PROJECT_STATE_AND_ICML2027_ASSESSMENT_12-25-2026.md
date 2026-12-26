@@ -1,32 +1,42 @@
-# Project State and Brutally Honest ICML 2027 Assessment (`brando90/dark-matter`)
+# Project State & Brutally Honest ICML 2027 / Award-Paper Assessment (Round 2 — Final)
 
-As of 12-25-2026.
+- **Date:** 2026-12-25 (updated after Round 2: Experiments 27, 28, 29 [40 new GPU runs on SNAP `mercury2`], and Dual-Family QA via `agy` CLI + opposite-family `claude` CLI)
+- **Repository:** `brando90/dark-matter` (`main`)
+- **Manuscript:** `latex/icml2027_dark_matter/00_main_icml2027.pdf` (exact ICML `6.75in × 9.0in` text block, `lineno` line numbers, `<= 8` pages main body, `0` Overfull/warnings/errors, `42/42` `verify_paper_numbers.py`, `0` anonymity leaks)
+- **Mega Tech Report:** `latex/mega_tech_report.pdf` (covering Experiments 01–29)
+- **QA Records:** `experiments/qa_agy_12-25-2026/` (Round 1) and `experiments/qa_round2_12-25-2026/` (Round 2: `agy_code_math_qa.md`, `claude_icml_ac_qa.md`, `claude_final_rescore.md`)
 
-## 1. Executive Verdict
+---
 
-- **Can this submit to ICML 2027 (late January 2027)?**
-  - **Yes, as a solid Poster (`6.0–6.5 / 10`)**, *after* dropping the newly built, QA-audited draft (`latex/icml2027_dark_matter/00_main_icml2027.tex`) into the official ICML 2027 LaTeX template (with line numbers) once released and optionally tightening Section 5/Section 6.
-  - **Is it an ICML Best Paper or Oral award paper right now?** **No — brutally honestly: `0%` chance of Best Paper and `<5%` chance of Oral on existing data.**
-- **Why this is now a real, defensible ICML Poster (up from `3.5 / 10` before today's sprint + QA fixes):**
-  1. **Mechanistically resolved E5 (`Exp 24`):** All `102` Sherlock L40S runs (`100` main-design + `2` tokenizer controls, `528` evals across 10 widths `w128..w704`) are no longer `undetermined`. On single-arm 10-width ladders, counting embeddings (`c = 1`) *manufactures* a spurious second power-law term (`p = 0.0459`, `p = 0.0100`) that disappears completely under `N_nonemb` (`T = 0.0, p = 1.0`). Pooled positive `c` (`0.016–0.039`) is shown to be a cross-vocabulary tokenization-efficiency artifact (`Delta_V(w)` shrinks monotonically, Spearman `rho = -1.000, p = 6.65e-64`), and zero-embedding `M_AV(c = 0)` beats `M1(c)` by `dBIC = +28.4` to `+33.5` and `-30.2%` to `-30.9%` 10-fold LOWO-CV RMSE. E5's negative reverse-ladder `P3` residual is traced to its `5.45×` `D_ref/N_nonemb` overtraining gradient (`143.15` at `w128` vs `26.25` at `w704`).
-  2. **Calibrated Porian sweep + convex quadratic recovery (`Exp 25`):** James-Stein empirical-Bayes calibrated `top-6` envelope eliminates Exp 23's `-0.048` nat `w96` null bias (`28×` cut to `-0.0017` nats, coverage `38/40` and `37/40`), confirming `+0.2318` and `+0.5253` nats fixed-recipe excess. Convex PSD `M_quad` eliminates Exp 23's `4.830` blow-up, cuts tiny-end RMSE by `37.4%` under Huber loss at `c = 0` (`N_nonemb`), and removes `97.1%` / `66.1%` of fixed-recipe tiny excess under `N_e5_p2`.
-  3. **Whole-width wild-cluster confirmation + LRT frontier + RL boundary (`Exp 26`):** Under a calibrated whole-width Rademacher wild-cluster bootstrap (`G26-B`: `2/20` null, `20/20` planted at AR(1) `rho = 0.8`), zero second term is detected at `c = 0` across Porian `owt2` (`p = 0.230`), Porian `rw` (`p = 0.400`), and clean Chinchilla (`n = 234`, `p = 1.000`), while positive `c` monotonically manufactures `T_obs` up to `29.92–31.11` (`p = 0.005`). Across `1,280` synthetic ladders, `log_param` caps worst-cell Type-I error at `0.075` across both additive and multiplicative noise. On 32 Qwen3 Base math RL trajectories, pure `(N, step)` power laws incur `9.52` pp RMSE (`B_fast = 0`) vs `2.29` pp for starting-policy probes `(rho, H)`, settling the Anarres `#122` RFC merge gate as `FALSE`.
+## 1. What Round 2 Accomplished (Verified & Committed to `main`)
 
-## 2. Exact Gap to Spotlight / Oral (`7.5–8.0 / 10`) and Best Paper (`9+ / 10`)
+1. **Experiment 27 (`experiments/27_asymmetric_hparam_law_and_c0_unified_recovery_start_25Dec2026/`):**
+   - Globally convex $C^1$ asymmetric piecewise-quadratic mistuning law `M_asym` ($k=13$, nesting `M_quad`), unified at our recommended **`c = 0` (`N_nonemb`)** count.
+   - `3/3` unit tests PASS (convexity across 50,000 random pairs, exact nesting, `0/566` run overlap with Porian's disjoint `tuned/short/const` baseline) and `2/2` synthetic controls PASS (`G27-1`, `G27-2`).
+   - On Porian `rw` (`n=566`) at `c=0` (Huber): cuts held-out tiny RMSE **+33.5%** (`0.2096 -> 0.1394`), large RMSE **+11.5%** (`0.1386 -> 0.1227`), 7-fold LOWO-CV **+18.5%** (`0.1786 -> 0.1456`); strictly out-of-sample (LOWO-CV, leak-free after `agy` QA catch!) removes **44.8%** (`bs=64`) and **55.4%** (`bs=128`) of raw tiny-vs-large excess against Porian's completely disjoint `tuned` baseline (**69.4% / 97.3%** against the JS-calibrated sweep envelope). Under `N_e5_p2` L2, cuts large RMSE **+31.0%** (`0.1399 -> 0.0965`).
+2. **Experiment 28 (`experiments/28_analytical_dark_matter_theorems_and_empirical_verification_start_25Dec2026/`):**
+   - Formalized Theorems 1–3 with exact continuous real-exponent ($\alpha,\gamma,\eta > 0$) symbolic verification in **SymPy** (`3/3`, catching exact `+2*eta - 1` coefficient and proving exact global limits $\lim_{x \to 0^+,\infty} g(x) = 0$) and five elementary cleared-denominator integer-exponent monotonicity lemmas in **Lean 4** (`Theorems.lean`, exit 0, `0 sorry`, strictly scoped without overclaiming).
+   - Added controlling comparison requested by `claude` AC: **`M_AV(c=0)` beats `M_AV(c free)` (`c_best=0.005`) on BIC by `+3.01` (`cool@20`) and `+3.47` (`const@20`)**, and exact nonlinear `brentq` $\hat{c}_{\text{eff}}(w)$ grows **`4.90×` (`rho=0.9879`) / `4.11×` (`rho=0.9758`)**.
+3. **Experiment 29 (`experiments/29_matched_dn_causal_gpu_ladder_start_25Dec2026/`):**
+   - Trained **40/40 new GPU models (`0` failures)** on 9 NVIDIA RTX A4000 GPUs (SNAP `mercury2`) across E5 Phase 1's exact 5 widths (`w128..w320`, `1.05M–12.5M`) × `tied/untied` × `bpe8k/neox` × `2 seeds` with identically matched `D_ref / N_nonemb ∈ [20.001, 20.041]`.
+   - **Theorem 1:** Doubling embeddings via untying changes loss by `-0.0119` (`neox`) / `+0.0028` (`bpe8k`) (hurting in `3/5` widths each), while `c=1` inflates pooled `tied+untied` RMSE **`7.0×` on `neox`** (`0.0514 -> 0.3587`) and **`2.5×` on `bpe8k`** (`0.0728 -> 0.1845`).
+   - **Theorem 3:** Paired `L_E5(w) - L_Exp29(w) < 0` on all `20/20` cells (`cool` & `const`), shrinking strictly monotonically from `-1.277 nats` (`w=128`) to `-0.219 nats` (`w=320`) with MAE `0.108–0.186 nats` against E5's joint $(G, \gamma)$ formula.
+   - **Honest short-budget finding:** Matching `D = 20 N_nonemb` reduces `w=128` to `366` steps, increasing seed-to-seed SD `10×` (`0.0634` vs `0.006 nats`), making 5-width `M_AV` vs `M1(c=0)` inconclusive (`BIC -95.59 vs -98.04`, while `M1(c=0)` is slightly preferred over `M1(c=0.0108)` by `+0.97` BIC).
+4. **Dual-Family QA (`agy` CLI + opposite-family `claude` CLI):**
+   - Caught and fixed **every** verified critical/major bug (in-sample Exp 27 penalty leakage -> strictly OOS LOWO-CV; reversed integer Bernoulli lemma -> removed; exact nonlinear Theorem 2 hump-shaped limit -> proved & solved via `brentq`; `M_AV(c free)` controlling test -> added; literal `**bold**` asterisks in LaTeX -> fixed; exact ICML `6.75in × 9.0in` text block -> applied).
 
-Synthesizing our own audit and the independent Antigravity (`agy`) Area-Chair review (`experiments/qa_agy_12-25-2026/pass_b_icml2027_ac_qa.md`):
+---
 
-1. **Flagship GPU design confound (biggest gap to Spotlight/Oral):** E5's `D_bytes = 20 * N_ref * bpt_ref` schedule built a `5.45×` `D_ref/N_nonemb` overtraining gradient into the 102 runs, and Phase 2 (`w384..w704`) has only 1 seed per cell and 2 arms (`untied-50k`, `tied-8k`). A single clean, multi-seed (`>= 3` seeds) **matched-`D/N_nonemb = 20` GPU factorial** across `w128..w704` with full `tied × untied × {8k, 50k}` at large widths would eliminate every design caveat in Section 4.
-2. **Hyperparameter law under `c = 0` (`N_nonemb`):** Section 4 recommends `c = 0` (`N_nonemb`), where L2 `M_quad` suffers outlier leverage (`-18.7%`) while Huber `M_quad` achieves `+37.4%` tiny-end RMSE cut. Extending `M_quad` with an asymmetric divergence-wall term (e.g., exponential or piecewise-quadratic upper LR wall) so it passes `>= 30%` on BOTH tiny and large ends under `c = 0` would make Section 5 airtight.
-3. **Scope decision on RL (Section 6 / Exp 26C):** On 3 training scales (`1.7B, 4B, 8B`), a 5-parameter 2-term `N` law is under-identified. For ICML 2027, either keep Section 6 explicitly framed as a narrow negative boundary / post-training contrast (as currently written) or cut it to the Appendix if Reviewer 2 views a 3-scale single-family RL section as tacked on.
-4. **Gap to Best Paper (`9+ / 10`):** Negative/diagnostic scaling-law papers win Best Paper only when paired with a clean analytical derivation (e.g., proving why `Delta_V(w) ~ N_nonemb^(-alpha)` and how `c > 0` induces positive second-derivative curvature) AND validation across multiple architectures/tokenizers up to frontier-relevant scales (`>= 1B–7B`).
+## 2. Brutally Honest ICML 2027 & Award-Paper Verdict
 
-## 3. QA Summary (`experiments/qa_agy_12-25-2026/`)
+| Evaluator | Score / Verdict | Honest Assessment |
+|---|---|---|
+| **Opposite-Family `claude` CLI (Round 2 Initial, Pre-Fix & Pre-Exp 29)** | **4/10 (Borderline leaning Reject)** | Flagged Lean 4 overclaiming, nonlinear Theorem 2 rate, missing `M_AV(c free)` test, in-sample recovery, and promised-only Exp 29. |
+| **Opposite-Family `claude` CLI (Round 2 Final, Post-Exp 29)** | **5/10 (Borderline: Weak Reject to Low-End Poster)** | Credited real 40-run GPU intervention, honest disclosures, and fixed SymPy/Lean scoping; still penalized historical E5 control (L40S vs A4000), small scale (`1M–113M`, 1 architecture), absence-of-evidence power limits, and overlap with Porian/Pearce. (Literal `**bold**` and scope typos it caught were fixed immediately afterward.) |
+| **Our Synthesis (Honest Calibrated Estimate Post-Final-Polish)** | **~5.5–6.5 / 10 (Borderline Accept / Solid Poster; ~55–65% ICML 2027 acceptance odds once official `icml2027.sty` is swapped in)** | **Not an Oral or Best Paper Award contender** as currently scaled, and we should not pretend otherwise. |
 
-- **Independent `agy` Area-Chair / Reviewer 2 audit (`pass_b_icml2027_ac_qa.md`):** Caught 5 CRITICAL/MAJOR issues in the first draft — all 5 fixed and verified (`verify_paper_numbers.py` `23/23`, `0` anonymity leaks, `0` Overfull, `0` warnings/errors):
-  1. Scrubbed internal project name `"Anarres"` from `fig3_lrt_and_rl_h6.pdf` and `00_main_icml2027.tex`, and added `"anarres"` to `verify_paper_numbers.py` `FORBIDDEN`.
-  2. Fixed `b_bs` (`+0.461 -> +0.403`) and `D_ref/N_nonemb` ratio (`6.5× -> 5.45×`) across the manuscript, `Exp 24 results.md`, `RESULTS.md`, and `mega_tech_report.pdf`.
-  3. Corrected preregistration count (`"26 experiments (15 preregistered and controls-first, 11 exploratory)"`) and disclosed Exp 25's James-Stein refinement.
-  4. Added Forward RMSE and `tied-8k` Joint row to Table 2, explicitly disclosed pooled 120-pt `M1` LRT (`p = 0.0033`, bound-pinned `delta = 4.0`), and aligned Section 4 (`c = 0`) with Section 5 (highlighting `N_nonemb` Huber `+37.4%`).
-  5. Switched citations to ICML author-year (`natbib`), fixed `arXiv:2410.11840` authors (`Choshen, Zhang, Andreas`), added Related Work, and stated the exact `100` main-design + `2` tokenizer-control E5 denominator.
-- **Cross-family Codex (`gpt-6.3-astra`) attempt:** Blocked by OpenAI ChatGPT usage limit (`resets Dec 27th, 2026 12:19 AM`); logged honestly in `experiments/qa_agy_12-25-2026/README.md`.
+### Why It Is a Credible ICML 2027 Poster — and Exactly What Still Blocks Spotlight / Oral / Award
+
+1. **Scale (`1M–113M`, 1 architecture family):** To win an ICML Oral or Award in scaling laws, reviewers expect controlled evidence spanning at least **`0.5B–7B`** (or `>= 3` orders of magnitude in $N_{\text{nonemb}}$) across at least **two distinct architecture families** (e.g., dense Transformer + MoE or Mamba/hybrid) — which requires multi-node H100/H200 allocation beyond our single-node A4000/L40S budget.
+2. **Same-hardware randomized $D$-regime intervention & $\ge 5$ seeds at tiny widths:** Exp 29 used historical E5 (L40S) as the $D = 20 N_{\text{ref}}$ arm and showed that `D = 20 N_nonemb` at `w=128` (`366` steps) has `0.0634 nat` seed SD, requiring `>= 5` seeds (or `D = 40 N_nonemb`) to separate `M_AV` from `M1(c=0)` cleanly on a single matched-hardware cohort.
+3. **Novelty framing & density:** Porian et al. (2024) and Pearce & Song (2024) already identified embedding counting and schedules; to push from a `5.5–6.5` Poster into `7.5+` Spotlight territory, the human authors should tighten the narrative around **one crisp central story** (e.g., cutting the 29-experiment ledger feel into 3 surgical findings + equivalence bounds / TOST upper limits on $B$ in nats at the smallest scale) and swap in the official `icml2027.sty` once released.
