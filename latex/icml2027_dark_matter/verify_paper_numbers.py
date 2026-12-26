@@ -30,6 +30,7 @@ s26c = json.loads((ROOT / "experiments/26_scale_robust_lrt_phase2_cross_corpus_a
 s27 = json.loads((ROOT / "experiments/27_asymmetric_hparam_law_and_c0_unified_recovery_start_25Dec2026/out/summary.json").read_text())
 s28 = json.loads((ROOT / "experiments/28_analytical_dark_matter_theorems_and_empirical_verification_start_25Dec2026/out/empirical_verification.json").read_text())
 s29 = json.loads((ROOT / "experiments/29_matched_dn_causal_gpu_ladder_start_25Dec2026/out/summary.json").read_text())
+s30 = json.loads((ROOT / "experiments/30_equivalence_bounds_tost_and_c_ci_start_25Dec2026/out/summary.json").read_text())
 
 required_tokens = [
     # Exp 24
@@ -80,6 +81,12 @@ required_tokens = [
     f"{s29['real']['by_kind']['cool']['H29_3']['untied_neox']['obs_L_E5_minus_Exp29']['128']:.3f}",
     f"{s29['real']['by_kind']['cool']['H29_3']['untied_neox']['obs_L_E5_minus_Exp29']['320']:.3f}",
     f"{s29['real']['seed_stats']['cool']['sd_seed']:.4f}",
+    # Exp 30 (TOST 95% UCLs & exact bootstrap 95% CIs on c)
+    f"{s30['part_a_equivalence_ucls']['porian_rw_c0']['ucl95']:.4f}",
+    f"{s30['part_a_equivalence_ucls']['porian_owt2_c0']['ucl95']:.4f}",
+    f"{s30['part_a_equivalence_ucls']['e5_untied50k_c0']['ucl95']:.4f}",
+    f"{s30['part_a_equivalence_ucls']['chinchilla_clean_234']['ucl95']:.4f}",
+    f"[{s30['part_b_c_cis']['e5_cool20']['M_AV_c']['ci95'][0]:.3f}, {s30['part_b_c_cis']['e5_cool20']['M_AV_c']['ci95'][1]:.3f}]",
 ]
 
 missing = [tok for tok in required_tokens if tok not in TEX]
