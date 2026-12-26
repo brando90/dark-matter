@@ -1,0 +1,45 @@
+{
+ "meta": {
+  "args": {
+   "root": "/dfs/scratch0/brando9/exp29_matched_dn/dm4data",
+   "out": "/dfs/scratch0/brando9/exp31_round3/runs/p31a_w160_bpe8k_untied_d60",
+   "arch": "dense",
+   "width": "160",
+   "depth": "5",
+   "vocab_name": "bpe8k",
+   "tie": "untied",
+   "d_mult": "60.0",
+   "lr": "0.0105",
+   "bs": "32",
+   "beta2": "0.99",
+   "seed": "0",
+   "micro_bs": "4"
+  },
+  "arch": "dense",
+  "V": 8192,
+  "tied": false,
+  "N_nonemb": 1740800,
+  "N_emb": 2621440,
+  "N_nonemb_dense": 1740800,
+  "d_mult": 60.0,
+  "bpt_ref": 4.349829969819275,
+  "D_bytes": 454331040.68768364,
+  "total_steps": 1892,
+  "warmup_steps": 79,
+  "device": "NVIDIA RTX A4000",
+  "wall_s": 561.9299185276031
+ },
+ "evals": [
+  {
+   "nll_sum": 28731565.483154297,
+   "targets": 6920589,
+   "y": 4.8875600059733335,
+   "nats_per_byte": 1.1493354412197276,
+   "loss_own": 4.151606963389142,
+   "kind": "const",
+   "step": 1892,
+   "tokens": 123994112,
+   "bytes": 454368544.915942
+  }
+ ]
+}

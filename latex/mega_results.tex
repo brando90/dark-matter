@@ -14,6 +14,7 @@
 10 & 12-25-2026 & 25 & All 3 controls pass (variance-preserving James-Stein top-6 w96 bias -0.0106 nats, coverage 38/40 and 37/40); convex PSD quadratic law eliminates Exp 23's 4.830 blow-up, cuts held-out RMSE 16.3\%--21.2\%, and removes 97.1\% / 66.1\% of fixed-recipe tiny excess on $N_{\text{e5,p2}}$. \\
 11 & 12-25-2026 & 24 & All 3 controls pass; counting embeddings ($c=1$) creates a spurious 2nd term on both single-arm 10-width ladders ($p=0.0459, 0.0100$) that vanishes under $N_{\text{nonemb}}$ ($T=0, p=1.0$), while $M_{A_V}(c=0)$ beats $M_1(c)$ by dBIC +28.4/+33.5 and -30.2\%/-30.9\% LOWO-CV RMSE. \\
 12 & 12-25-2026 & 26 & Wild-cluster LRT passes AR(1) rho=0.8 gate (2/20 null, 20/20 planted) and detects no 2nd term at c=0 on Porian owt2/rw (p=0.23/0.40) or clean Chinchilla (p=1.0); log-param LRT caps worst-cell size at 0.075; RL power laws get 9.52 vs 2.29 pp RMSE on 14B. \\
+13 & 12-26-2026 & 30 & Formal under-0.046 nat 95pct UCLs on Porian and E5, M-AV c CI includes exact zero, same-GPU dual-D confirms Thm 3 (3.56x lower MAE), and Sparse MoE confirms c=0 by 6.34x-6.68x RMSE \\
 \bottomrule
 \end{longtable}
 
@@ -76,3 +77,8 @@
 \section{Experiment 26 (12-25-2026): Scale-robust LRT calibration, Phase-2 wild-cluster cross-corpus sensitivity, and RL Hypothesis 6}
 \ResultMeta{12}{26}{12-25-2026 21:02}{26_scale_robust_lrt_phase2_cross_corpus_and_rl_h6_start_25Dec2026}
 \input{results/26_scale_robust_lrt_wildcluster_rl_h6}
+
+\clearpage
+\section{Experiments 30 and 31 -- TOST Equivalence Bounds, Same-GPU Dual-D Intervention, and Sparse MoE Generalization}
+\ResultMeta{13}{30}{12-26-2026 12:05}{30_31_equivalence_and_moe}
+\input{results/30_31_equivalence_and_moe}

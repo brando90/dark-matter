@@ -1,0 +1,46 @@
+{
+ "meta": {
+  "args": {
+   "root": "/dfs/scratch0/brando9/exp29_matched_dn/dm4data",
+   "out": "/dfs/scratch0/brando9/exp31_round3/runs/p31b_moe_w224_neox_tied_d20",
+   "arch": "moe",
+   "width": "224",
+   "depth": "6",
+   "vocab_name": "neox",
+   "tie": "tied",
+   "d_mult": "20.0",
+   "lr": "0.009",
+   "bs": "44",
+   "beta2": "0.99",
+   "seed": "0",
+   "micro_bs": "2"
+  },
+  "arch": "moe",
+  "V": 50432,
+  "tied": true,
+  "N_nonemb": 4306176,
+  "N_nonemb_total": 7402752,
+  "N_emb": 11296768,
+  "N_nonemb_dense": 4300800,
+  "d_mult": 20.0,
+  "bpt_ref": 4.349829969819275,
+  "D_bytes": 374154974.6839748,
+  "total_steps": 955,
+  "warmup_steps": 47,
+  "device": "NVIDIA RTX A4000",
+  "wall_s": 1910.4670841693878
+ },
+ "evals": [
+  {
+   "nll_sum": 28011492.197753906,
+   "targets": 5878508,
+   "y": 4.765067502278878,
+   "nats_per_byte": 1.120530684734341,
+   "loss_own": 4.765068312870189,
+   "kind": "const",
+   "step": 955,
+   "tokens": 86056960,
+   "bytes": 374329471.3439716
+  }
+ ]
+}

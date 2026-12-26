@@ -1,0 +1,13 @@
+job_id	arch	width	depth	vocab	tie	d_mult	lr	bs	beta2	seed	micro_bs
+p31a_w160_bpe8k_untied_d60	dense	160	5	bpe8k	untied	60	0.0105	32	0.99	0	4
+p31a_w128_neox_untied_d20	dense	128	4	neox	untied	20	0.0115	28	0.99	0	2
+p31a_w128_bpe8k_untied_d60	dense	128	4	bpe8k	untied	60	0.0115	28	0.99	0	4
+p31a_w128_bpe8k_untied_d20	dense	128	4	bpe8k	untied	20	0.0115	28	0.99	0	4
+p31a_w128_neox_untied_d60	dense	128	4	neox	untied	60	0.0115	28	0.99	0	2
+p31a_w160_bpe8k_untied_d20	dense	160	5	bpe8k	untied	20	0.0105	32	0.99	0	4
+p31b_moe_w128_neox_tied_d20	moe	128	4	neox	tied	20	0.0115	28	0.99	0	2
+p31b_moe_w128_neox_untied_d20	moe	128	4	neox	untied	20	0.0115	28	0.99	0	2
+p31b_moe_w160_neox_tied_d20	moe	160	5	neox	tied	20	0.0105	32	0.99	0	2
+p31b_moe_w224_neox_untied_d20	moe	224	6	neox	untied	20	0.009	44	0.99	0	2
+p31b_moe_w160_neox_untied_d20	moe	160	5	neox	untied	20	0.0105	32	0.99	0	2
+p31b_moe_w224_neox_tied_d20	moe	224	6	neox	tied	20	0.009	44	0.99	0	2

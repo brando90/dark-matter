@@ -31,6 +31,7 @@ s27 = json.loads((ROOT / "experiments/27_asymmetric_hparam_law_and_c0_unified_re
 s28 = json.loads((ROOT / "experiments/28_analytical_dark_matter_theorems_and_empirical_verification_start_25Dec2026/out/empirical_verification.json").read_text())
 s29 = json.loads((ROOT / "experiments/29_matched_dn_causal_gpu_ladder_start_25Dec2026/out/summary.json").read_text())
 s30 = json.loads((ROOT / "experiments/30_equivalence_bounds_tost_and_c_ci_start_25Dec2026/out/summary.json").read_text())
+s31 = json.loads((ROOT / "experiments/31_same_hardware_dual_d_and_sparse_moe_gpu_start_25Dec2026/out/summary.json").read_text())
 
 required_tokens = [
     # Exp 24
@@ -87,6 +88,14 @@ required_tokens = [
     f"{s30['part_a_equivalence_ucls']['e5_untied50k_c0']['ucl95']:.4f}",
     f"{s30['part_a_equivalence_ucls']['chinchilla_clean_234']['ucl95']:.4f}",
     f"[{s30['part_b_c_cis']['e5_cool20']['M_AV_c']['ci95'][0]:.3f}, {s30['part_b_c_cis']['e5_cool20']['M_AV_c']['ci95'][1]:.3f}]",
+    # Exp 31 (same-GPU dual-D & Sparse MoE)
+    f"{s31['part_31A']['mae_thm3']:.4f}",
+    f"{s31['part_31A']['mae_zero_rival']:.4f}",
+    f"{s31['part_31B']['mean_delta_untied_minus_tied']:+.4f}",
+    f"{s31['part_31B']['c0_active_rmse']:.4f}",
+    f"{s31['part_31B']['c1_active_rmse']:.4f}",
+    f"{s31['part_31B']['c0_total_rmse']:.4f}",
+    f"{s31['part_31B']['c1_total_rmse']:.4f}",
 ]
 
 missing = [tok for tok in required_tokens if tok not in TEX]

@@ -41,9 +41,9 @@ Data-Budget Gradients, and Hyperparameter Mis-Tuning from Higher-Order Power Law
 
 \begin{abstract}
 Small neural language models routinely deviate from large-scale additive power laws $L(N,D) = E + A N^{-\alpha} + G D^{-\gamma}$, motivating higher-order ``dark matter'' terms $B N^{-\beta}$ ($\beta > \alpha$).
-Across six public corpora and 142 controlled GPU Transformer runs ($1.05\text{M}$--$113.5\text{M}$ non-embedding parameters, including a 102-run vocabulary/tying factorial and a 40-run matched-$D/N_{\mathrm{nonemb}}=20$ intervention), we combine three analytical mechanisms (checked symbolically in SymPy for real exponents $\alpha,\gamma,\eta > 0$, with elementary integer-exponent monotonicity lemmas in Lean~4) with controls-first hypothesis tests, and find \textbf{no statistically robust evidence requiring an irreducible second power-law term in $N$}.
+Across six public corpora and 154 controlled GPU runs across two architecture families ($1.05\text{M}$--$113.5\text{M}$ non-embedding parameters: a 102-run dense vocabulary/tying factorial, a 40-run matched-$D/N_{\mathrm{nonemb}}=20$ intervention, a 6-run same-GPU randomized dual-$D$ control, and a 6-run 4-expert top-2 Sparse MoE ladder), we combine three analytical mechanisms (checked symbolically in SymPy for real exponents $\alpha,\gamma,\eta > 0$, with elementary integer-exponent monotonicity lemmas in Lean~4) with controls-first hypothesis tests, and find \textbf{no statistically robust evidence requiring an irreducible second power-law term in $N$}.
 Instead, apparent small-scale anomalies decompose into four measurable artifacts:
-(1) \emph{embedding accounting}: counting embeddings ($c>0$ in $N_c = N_{\mathrm{nonemb}} + c N_{\mathrm{emb}}$) manufactures a positive fast term $\alpha A c \kappa_V N_c^{-(\alpha+\eta)}$, triggers false LRT rejections ($p=0.0459, 0.0100$ on our factorial; $T=29.92$--$31.11, p=0.005$ on Porian), and inflates matched-$D/N_{\mathrm{nonemb}}$ \texttt{tied+untied} RMSE $7.0\times$ ($0.0514 \to 0.3587$), whereas $c=0$ fails to reject everywhere ($p=0.230$--$1.000$);
+(1) \emph{embedding accounting}: counting embeddings ($c>0$ in $N_c = N_{\mathrm{nonemb}} + c N_{\mathrm{emb}}$) manufactures a positive fast term $\alpha A c \kappa_V N_c^{-(\alpha+\eta)}$, triggers false LRT rejections ($p=0.0459, 0.0100$ on our factorial; $T=29.92$--$31.11, p=0.005$ on Porian), and inflates matched-$D/N_{\mathrm{nonemb}}$ \texttt{tied+untied} RMSE $7.0\times$ on dense Transformers ($0.0514 \to 0.3587$) and $6.34\times$--$6.68\times$ on Sparse MoE ($0.0591 \to 0.3751$ active; $0.0509 \to 0.3400$ total), whereas $c=0$ fails to reject everywhere ($p=0.230$--$1.000$);
 (2) \emph{cross-vocabulary efficiency}: $M_{A_V}(c=0)$ beats $M_1(c)$ by $\Delta\mathrm{BIC}=+28.4$ to $+33.5$ ($-30.2\%$ to $-30.9\%$ LOWO-CV RMSE), beats $M_{A_V}(c\text{ free})$ by $\Delta\mathrm{BIC}=+3.01$ to $+3.47$, and collapses the 95\% bootstrap CI on $c$ from $[0.025, 0.060]$ (excluding $0$) to $[0.000, 0.020]$ (including $c=0$);
 (3) \emph{data-budget confounds}: removing 11 reconstructed Chinchilla points with $D/N < 1$ shifts $\gamma$ from $0.4557$ to $0.3392$ (size-holdout RMSE $0.2501 \to 0.0273$), while matching $D/N_{\mathrm{nonemb}}=20$ reproduces Theorem~3's negative shift on $20/20$ cells (MAE $0.108$--$0.186$ nats); and
 (4) \emph{asymmetric hyperparameter mis-tuning}: on 566 Porian \texttt{rw} runs, a globally convex $C^1$ asymmetric law $M_{\mathrm{asym}}$ unified at $c=0$ (Huber) cuts tiny-width RMSE by $33.5\%$ and removes $44.8\%$--$55.4\%$ of strictly out-of-sample excess against a disjoint tuned baseline ($69.4\%$--$97.3\%$ against a calibrated sweep envelope).
@@ -184,6 +184,11 @@ To evaluate Theorems~\ref{thm:1} and~\ref{thm:3} without Phase 1's $3.13\times$ 
 First, doubling embeddings via untying changes loss by $-0.0119$ nats (\texttt{neox}) and $+0.0028$ nats (\texttt{bpe8k}, hurting in $3/5$ widths each), while $c=1$ inflates pooled \texttt{tied+untied} RMSE \textbf{$7.0\times$ on \texttt{neox}} ($0.0514 \to 0.3587$) and \textbf{$2.5\times$ on \texttt{bpe8k}} ($0.0728 \to 0.1845$), and on the 20 seed-averaged cells $M_1(c=0)$ is slightly preferred over $M_1(c=0.0108)$ ($\mathrm{BIC} = -98.04$ vs.\ $-97.07$ \texttt{cool}, $\Delta\mathrm{BIC}=+0.97$).
 Second, comparing our historical factorial (L40S) against this matched-$D/N_{\mathrm{nonemb}}$ ladder (A4000), paired $L_{\mathrm{E5}}(w) - L_{\mathrm{matched}}(w)$ is negative on all $20/20$ cells on both \texttt{cool} and \texttt{const}, shrinking monotonically from $w=128$ ($-1.277$ nats \texttt{untied-neox} \texttt{cool}) to $w=320$ ($-0.219$ nats) with MAE $0.108$--$0.186$ nats against the joint $(G,\gamma)$ prediction (Figure~\ref{fig:theory}b; note that training steps and schedule horizon co-vary with $D$).
 Third, we uncover a key regime trade-off: matching $D = 20 N_{\mathrm{nonemb}}$ reduces $w=128$ to $366$ steps, raising empirical seed SD $10\times$ to $0.0634$ nats (\texttt{cool}; $0.0593$ \texttt{const}), which makes 5-width $M_{A_V}$ vs.\ $M_1(c=0)$ ($\mathrm{BIC} = -95.59$ vs.\ $-98.04$) and 3-to-2 reverse fits inconclusive without $\ge 5$ seeds.
+
+\textbf{Same-hardware randomized dual-$D$ control and Sparse MoE generalization.}
+To eliminate any historical L40S-vs-A4000 hardware confound and test a second architecture family, we ran 12 additional randomized jobs on a single NVIDIA RTX A4000 GPU:
+(i) \emph{Same-GPU dual-$D$ ($6$ runs):} across $3$ $(w, V)$ pairs ($w \in \{128, 160\}$), running $D = 60 N_{\mathrm{nonemb}}$ vs.\ $20 N_{\mathrm{nonemb}}$ in randomized order yields strictly negative shifts on $3/3$ pairs ($-0.7671, -0.8400, -0.9346$ nats), cutting zero-shot prediction MAE $3.56\times$ under Theorem~\ref{thm:3} ($0.2381$ vs.\ $0.8472$ nats for the zero-shift rival; at $w=160$ the observed $-0.9346$ shift exceeds E5's joint-fit prediction $-0.5327$, reflecting short-step optimization gains co-varying with $3\times$ more steps);
+(ii) \emph{4-expert top-2 Sparse MoE ($6$ runs):} replacing each dense SwiGLU FFN with 4 experts (top-2 routing, $0.01$ load-balancing aux loss, matched active FFN parameters, \texttt{neox} $V=50{,}432$, $w \in \{128, 160, 224\} \times \{\text{tied}, \text{untied}\}$), doubling embeddings ($+6.5\text{M}$ to $+11.3\text{M}$) changes loss by $+0.0036$ nats mean (hurting on $2/3$ widths), while $c=1$ inflates pooled \texttt{tied+untied} RMSE $6.34\times$ under $N_{\mathrm{nonemb,active}}$ ($0.0591 \to 0.3751$) and $6.68\times$ under $N_{\mathrm{nonemb,total}}$ ($0.0509 \to 0.3400$).
 
 \begin{table}[t]
 \centering
@@ -328,7 +333,7 @@ Our findings yield three practitioner guidelines:
 
 \textbf{Limitations.}
 First, while our equivalence bounds rule out fast terms $> 0.0328$--$0.0459$ nats on Porian and \texttt{E5} (and $> 0.2061$ nats on cleaned Chinchilla), smaller effects below these upper confidence limits remain statistically possible.
-Second, our controlled GPU ladders span $1.05\text{M}$--$113.5\text{M}$ $N_{\mathrm{nonemb}}$ on one architecture family, and our 40-run matched-$D/N_{\mathrm{nonemb}}=20$ intervention highlights that very small widths ($w=128$, $366$ steps) incur $10\times$ higher seed noise ($0.0634$ nats); extending matched-$D/N_{\mathrm{nonemb}}$ ladders with $\ge 5$ seeds and into the $0.5\text{B}$--$7\text{B}$ regime remains important future work.
+Second, while our 154 controlled GPU runs now cover two architecture families (dense SwiGLU and 4-expert top-2 Sparse MoE Transformers) and include same-GPU randomized dual-$D$ controls, they span $1.05\text{M}$--$113.5\text{M}$ $N_{\mathrm{nonemb}}$ (and our 40-run matched-$D/N_{\mathrm{nonemb}}=20$ ladder highlights $10\times$ higher short-step seed noise at $w=128$); extending matched-$D/N_{\mathrm{nonemb}}$ ladders with $\ge 5$ seeds and into the $0.5\text{B}$--$7\text{B}$ regime remains important future work.
 Third, as a post-training boundary check (Appendix~\ref{app:rl}), pure $(N, \text{step})$ power laws fail to match starting-policy probes on 32 Qwen3 Base math RL trajectories ($9.52$ vs.\ $2.29$ pp RMSE on held-out $14\text{B}$).
 
 \section*{Impact Statement}
@@ -342,11 +347,11 @@ This work improves the statistical rigor and compute efficiency of neural scalin
 \section{Complete Experiment Index and Controls Ledger}
 \label{app:ledger}
 
-Table~\ref{tab:ledger} summarizes all 29 analyses in the repository, distinguishing exploratory CPU audits (01--10), controlled GPU training (11 / E5 and 29), controls-first public-ladder follow-ups (12--23), and our deconfounding, calibration, asymmetric hyperparameter, and analytical studies (24--28).
+Table~\ref{tab:ledger} summarizes all 31 analyses in the repository, distinguishing exploratory CPU audits (01--10), controlled GPU training (11 / E5, 29, and 31), controls-first public-ladder follow-ups (12--23), and our deconfounding, calibration, asymmetric hyperparameter, analytical, and equivalence studies (24--28, 30).
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Master ledger of Experiments 01--29.} Every inferential experiment from Experiment 12 onward preregistered hypotheses and synthetic control gates prior to real-data fitting.}
+\caption{\textbf{Master ledger of Experiments 01--31.} Every inferential experiment from Experiment 12 onward preregistered hypotheses and synthetic control gates prior to real-data fitting.}
 \label{tab:ledger}
 \scriptsize
 \begin{tabular}{@{}l l l@{}}
@@ -368,6 +373,7 @@ Exps & Scope & Key Verified Outcome \\
 28 & Analytical Theorems 1--3 & SymPy 3/3 + Lean 4 5/5 (elem.\ \texttt{Nat}); $M_{A_V}(c=0)$ beats $c$ free ($\Delta\mathrm{BIC}+3.0/+3.5$) \\
 29 & 40-run $D/N_0=20$ GPU test & $c=0$ beats $c=1$ $7.0\times$ RMSE; $20/20$ paired shifts $\rho=+1.000$ (MAE $0.11$--$0.19$) \\
 30 & TOST $\mathrm{UCL}_{95}$ \& $c$ CIs & G30-1 40/40 PASS; $\mathrm{UCL}_{95} \le 0.0459$ nats (Porian/E5); $M_{A_V}$ $c$ CI $[0.000, 0.020]$ \\
+31 & Same-GPU dual-$D$ \& Sparse MoE & 12/12 PASS: 3/3 neg.\ shifts (MAE $0.2381$ vs.\ $0.8472$); MoE $c=0$ wins $6.34\times$--$6.68\times$ RMSE \\
 \bottomrule
 \end{tabular}
 \end{table*}

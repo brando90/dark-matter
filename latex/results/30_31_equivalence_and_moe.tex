@@ -1,0 +1,20 @@
+%% experiment: 30_31_equivalence_and_moe
+%% title: Experiments 30 and 31 -- TOST Equivalence Bounds, Same-GPU Dual-D Intervention, and Sparse MoE Generalization
+%% headline: Formal under-0.046 nat 95pct UCLs on Porian and E5, M-AV c CI includes exact zero, same-GPU dual-D confirms Thm 3 (3.56x lower MAE), and Sparse MoE confirms c=0 by 6.34x-6.68x RMSE
+%% result-date: 12-26-2026
+%% result-time: 12:05
+%% kind: result
+
+\section{Experiments 30--31: Formal Equivalence Bounds, Same-GPU Dual-$D$ Intervention, and Sparse MoE Generalization}
+
+\subsection{Experiment 30: TOST Equivalence Bounds and Exact Bootstrap 95\% CIs on $c$}
+Control gate \texttt{G30-1} passed $40/40$ null coverage, $40/40$ planted $+0.08$ nat coverage, and $40/40$ planted rejection of $0.05$ nat equivalence under the identifiable fast-band constraint ($\alpha \ge \max(0.05, 0.7\hat{\alpha}_1)$, $\delta \in [0.40, 2.0]$, $B=400$).
+At $c=0$, 95\% upper confidence limits ($\mathrm{UCL}_{95}$) on $\Delta L_{\mathrm{fast}}(N_{\min})$ establish formal equivalence within $< 0.05$ nats on Porian \texttt{rw} ($0.0328$ nats), Porian \texttt{owt2} ($0.0459$ nats), E5 \texttt{untied-50k} ($0.0343$ nats), and E5 \texttt{tied-8k} ($0.0343$ nats), with wider bounds on cleaned Chinchilla ($0.2061$ nats, $n=234$) and high-SD 5-width Exp 29 ($0.3873$ / $0.4325$ nats).
+Exact 200-resample residual bootstraps show that allowing per-vocabulary $A_V$ collapses the 95\% CI on $c$ from $M_1(c)$ $[0.025, 0.060]$ (excluding $0$) to $M_{A_V}(c)$ $[0.000, 0.020]$ on both \texttt{cool@20} ($33.5\%$ exact zero) and \texttt{const@20} ($30.0\%$ exact zero), and $[0.000, 0.025]$ / $[0.000, 0.035]$ on Exp 29.
+
+\subsection{Experiment 31: Same-Hardware Dual-$D$ Intervention and Sparse MoE Transformers}
+All $12/12$ randomized runs completed with exit code $0$ on a single NVIDIA RTX A4000 (\texttt{mercury2} GPU 9):
+\begin{itemize}
+  \item \textbf{Part 31A (Same-GPU dual-$D$, 6 runs):} $L(60 N_0) - L(20 N_0) < 0$ on $3/3$ pairs ($-0.7671$, $-0.8400$, $-0.9346$ nats), with Theorem~3 zero-shot MAE $0.2381$ nats vs.\ $0.8472$ nats for the zero-shift rival ($3.56\times$ reduction), eliminating the L40S-vs-A4000 hardware confound (\texttt{H31-A} PASS).
+  \item \textbf{Part 31B (4-expert top-2 Sparse MoE, 6 runs):} Doubling embeddings via untying on \texttt{neox} ($V=50{,}432$, $w \in \{128, 160, 224\}$) changes loss by $+0.0036$ nats mean ($+0.0017, -0.0131, +0.0220$, hurting on $2/3$ widths), while $c=1$ inflates pooled \texttt{tied+untied} RMSE $6.34\times$ under $N_{\mathrm{nonemb,active}}$ ($0.0591 \to 0.3751$) and $6.68\times$ under $N_{\mathrm{nonemb,total}}$ ($0.0509 \to 0.3400$; \texttt{H31-B} PASS).
+\end{itemize}
