@@ -44,10 +44,10 @@ Small neural language models often deviate from additive power laws $L(N,D) = E 
 Across six public corpora and 154 controlled GPU runs ($148$ dense Transformers spanning $1.05\text{M}$--$113.5\text{M}$ non-embedding parameters plus a $6$-run 4-expert top-2 Sparse MoE FFN swap spanning $1.05\text{M}$--$4.31\text{M}$ active), we combine three analytical mechanisms (checked symbolically in SymPy for real exponents $\alpha,\gamma,\eta > 0$, with elementary integer-exponent monotonicity lemmas in Lean~4) with controls-first hypothesis tests, and find \textbf{no statistically robust evidence requiring an irreducible second power-law term in $N$}.
 Instead, apparent small-scale anomalies trace to four measurable artifacts:
 (1) \emph{embedding accounting}: counting embeddings ($c>0$ in $N_c = N_{\mathrm{nonemb}} + c N_{\mathrm{emb}}$) manufactures a positive fast term $\alpha A c \kappa_V N_c^{-(\alpha+\eta)}$, triggers false LRT rejections ($p=0.0459, 0.0100$ on our factorial; $T=29.92$--$31.11, p=0.005$ on Porian), and inflates matched-$D/N_{\mathrm{nonemb}}$ \texttt{tied+untied} RMSE $7.0\times$ on dense Transformers ($0.0514 \to 0.3587$) and $6.34\times$--$6.68\times$ on Sparse MoE ($0.0591 \to 0.3751$ active; $0.0509 \to 0.3400$ total), whereas single-arm and tuned-corpus tests at $c=0$ ($E \ge 1.0$) fail to reject ($p=0.230$--$1.000$);
-(2) \emph{cross-vocabulary efficiency}: on our 10-width factorial, $M_{A_V}(c=0)$ beats $M_1(c)$ by $\Delta\mathrm{BIC}=+28.4$ to $+33.5$ ($-30.2\%$ to $-30.9\%$ LOWO-CV RMSE) and collapses the $95\%$ bootstrap CI on $c$ from $[0.025, 0.060]$ to $[0.000, 0.020]$ (though our noisier 5-width matched-$D/N_{\mathrm{nonemb}}$ ladder is inconclusive on $M_{A_V}$ vs.\ $M_1(c=0)$);
+(2) \emph{cross-vocabulary efficiency}: on our 10-width factorial, $M_{A_V}(c=0)$ beats $M_1(c)$ by $\Delta\mathrm{BIC}=+28.4$ to $+33.5$ ($-30.2\%$ to $-30.9\%$ LOWO-CV RMSE) and collapses the $B=1{,}000$ continuous DOF-scaled $95\%$ bootstrap CI on $c$ from $[0.0197, 0.0593]$ to $[0.0000, 0.0234]$ (though our noisier 5-width matched-$D/N_{\mathrm{nonemb}}$ ladder is inconclusive on $M_{A_V}$ vs.\ $M_1(c=0)$);
 (3) \emph{data-budget confounds}: removing 11 reconstructed Chinchilla points with $D/N < 1$ shifts $\gamma$ from $0.4557$ to $0.3392$ (size-holdout RMSE $0.2501 \to 0.0273$), while paired matched-$D/N_{\mathrm{nonemb}}$ and same-GPU dual-$D$ runs reproduce Theorem~3's negative shift on $20/20$ and $3/3$ cells; and
 (4) \emph{asymmetric hyperparameter mis-tuning}: on 566 Porian \texttt{rw} sweep runs, a globally convex $C^1$ asymmetric law $M_{\mathrm{asym}}$ unified at $c=0$ (Huber) cuts tiny-width RMSE by $33.5\%$ and removes $44.8\%$--$55.4\%$ of strictly out-of-sample excess against a disjoint tuned baseline ($69.4\%$--$97.3\%$ against a calibrated sweep envelope).
-One-sided $95\%$ upper confidence limits inside an identifiable fast-exponent band ($\delta \ge 0.40$) bound $\Delta L_{\mathrm{fast}}(N_{\min})$ below $0.0328$--$0.0459$ nats on Porian tuned curves and our 10-width factorial (with wider $0.2061$--$0.4325$ nat bounds on cleaned Chinchilla and noisy 5-width matched-$D/N_{\mathrm{nonemb}}$ runs).
+Exact unanchored Neyman--Pearson test-inversion bounds (zero null-derived $\hat{\alpha}_1$ anchor; $2/30$ exact-margin Type-I error at $0.05$ nats) cap $\Delta L_{\mathrm{fast}}(N_{\min})$ at $0.04$--$0.07$ nats on Porian tuned surfaces across $\delta \in [0.35, 1.00]$ and $0.01$ nats on cleaned Chinchilla ($\delta \ge 0.50$).
 \end{abstract}
 
 \section{Introduction}
@@ -293,26 +293,27 @@ Replacing a degenerate width random-intercept bootstrap with a whole-width Radem
 On Porian's \texttt{tuned/short/const} (TS) subsets for \texttt{owt2} and \texttt{rw} (disjoint from Section~\ref{sec:porian}'s 566-run fixed-recipe sweep; $E \ge 1.0$ physical floor; Table~\ref{tab:wildcluster}, Figure~\ref{fig:lrt}b), \textbf{at $c=0$ ($N_{\mathrm{nonemb}}$) neither corpus rejects the single-term law} ($p=0.230$ and $0.400$; $p=0.085, 0.095$ at $E \ge 0$), while increasing $c \to 1$ monotonically inflates $T_{\mathrm{obs}}$ to $29.92$--$31.11$ ($p=0.005$).
 We note transparently that Porian \texttt{rw} TS already rejects at $c=0.0166$ ($p=0.035$), illustrating how sensitive nested LRTs are to even small embedding-weight misspecification.
 
-\textbf{One-sided 95\% upper confidence limits ($\mathrm{UCL}_{95}$) and bootstrap 95\% CIs on $c$.}
-To quantify what fast-term magnitudes our null tests rule out, we compute one-sided 95\% upper confidence limits ($\mathrm{UCL}_{95}$, $B=400$ wild / wild-cluster resamples) on $\Delta L_{\mathrm{fast}}(N_{\min}) = B N_{\min}^{-(\alpha+\delta)}$ at $c=0$ conditioned on the identifiable fast-exponent band $\alpha \ge \max(0.05, 0.7\hat{\alpha}_1), \delta \in [0.40, 2.0]$ (covering Theorem~\ref{thm:1}'s $\eta = 2/3$ without $A=0$ slow-slope label-switching; synthetic control passes $40/40$ planted $+0.08$ nat coverage and $40/40$ rejection of a $0.05$ nat threshold at $\mathrm{SD}=0.015$).
-Conditioned on this band, $\mathrm{UCL}_{95}$ is $0.0328$ nats on Porian \texttt{rw} TS, $0.0459$ nats on Porian \texttt{owt2} TS ($0.0746$ nats unconstrained), and $0.0343$ nats on each 10-width \texttt{E5} arm, versus wider bounds on cleaned Chinchilla ($0.2061$ nats, $n=234$) and the high-SD 5-width matched-$D/N_{\mathrm{nonemb}}=20$ runs ($0.3873$ / $0.4325$ nats).
-We note two caveats: (i) on \texttt{E5}, Theorem~\ref{thm:3}'s overtraining depression could partially offset a small positive fast term, so the tightest unconfounded bounds come from Porian TS; and (ii) slow-excess terms with $\delta < 0.40$ or boundary-$B=0$ percentile distortions remain outside this conditional band.
-Separately, $B=200$ residual bootstraps on a $0.005$ $c$-grid confirm that freeing $A_V$ collapses the 95\% CI on $c$ from $[0.025, 0.060]$ under $M_1(c)$ ($0\%$ at zero) to $[0.000, 0.020]$ under $M_{A_V}(c)$ on \texttt{E5} (\texttt{cool@20} $33.5\%$ and \texttt{const@20} $30.0\%$ at exact $c=0$; same underlying runs), and $[0.000, 0.025]$ / $[0.000, 0.035]$ on the matched-$D/N_{\mathrm{nonemb}}=20$ runs.
+\textbf{Exact unanchored test-inversion equivalence bounds ($\Delta_{\mathrm{inv},95}$) and continuous bootstrap CIs on $c$.}
+To convert non-rejection into quantitative upper bounds without any null-derived $\hat{\alpha}_1$ anchor or boundary percentile-bootstrap distortion, we invert exact one-sided profile LRTs of $H_0(\Delta_0): \Delta L_{\mathrm{fast}}(N_{\min}) = \Delta_0$ vs.\ $H_1: < \Delta_0$ at fixed $\delta \in \{0.35, 0.50, 0.67, 1.00\}$ via unrestricted-residual wild / wild-cluster bootstraps under $H_0(\Delta_0)$ ($B=250$).
+Fixing $\Delta_0$ prevents $A=0$ slow-slope label-switching while keeping $\alpha \in [0.02, 1.5]$ unconstrained.
+Synthetic control \texttt{G32-1} passes $5/5$ checks directly at the $0.05$-nat margin ($2/30$ Type-I error at both $\mathrm{SD}=0.015$ and real \texttt{E5} $\mathrm{SD}=0.0377$; $29/30$ coverage at $0.08$ nats; $28/30$ 1D power at $0.25$ nats / $\mathrm{SD}=0.005$ and $28/30$ 65-point joint power at $0.15$ nats) and reveals why 1D bounds are structurally harder: free 1-term $(E, A, \alpha)$ absorbs $93.93\%$ of a noiseless $+0.05$-nat fast term on 10 widths vs.\ $83.80\%$ on Porian's 65-point $(N, D)$ surface.
+On real data at $c=0$ (Table~\ref{tab:wildcluster}), $\Delta_{\mathrm{inv},95}(\delta)$ caps any fast term at $0.04$--$0.07$ nats on Porian \texttt{rw} TS ($0.05$ at $\delta=0.67$) and \texttt{owt2} TS ($0.07$ at $\delta=0.67$), $0.01$ nats on cleaned Chinchilla ($\delta \ge 0.50$; $>0.50$ at $\delta=0.35$), and $0.01$ nats on \texttt{E5} (with Theorem~\ref{thm:3}'s negative overtraining-depression caveat), while honestly returning $>0.50$ nats on the noisy 5-width matched-$D/N_{\mathrm{nonemb}}=20$ runs.
+Separately, untruncated continuous $c \in [0, 1]$ DOF-scaled bootstraps ($B=1{,}000$) confirm that freeing $A_V$ collapses the 95\% CI on $c$ from $M_1(c)$ $[0.0197, 0.0593]$ (\texttt{cool@20}) / $[0.0205, 0.0640]$ (\texttt{const@20}, $0\%$ at zero) to $M_{A_V}(c)$ $[0.0000, 0.0234]$ ($14.1\%$ exact zero) / $[0.0000, 0.0188]$ ($28.3\%$ exact zero), and $[0.0000, 0.0300]$ / $[0.0000, 0.0427]$ on the matched-$D/N_{\mathrm{nonemb}}=20$ runs.
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Whole-width wild-cluster nested LRT ($E \ge 1.0$) and 95\% UCL equivalence bounds at $c=0$.} Neither Porian nor cleaned Chinchilla rejects at $c=0$; $\mathrm{UCL}_{95}$ bounds $\Delta L_{\mathrm{fast}}(N_{\min}) < 0.05$ nats on Porian and both 10-width \texttt{E5} arms.}
+\caption{\textbf{Whole-width wild-cluster nested LRT ($E \ge 1.0$) and exact unanchored test-inversion bounds $\Delta_{\mathrm{inv},95}(\delta=0.67)$ at $c=0$.} Neither Porian TS nor cleaned Chinchilla rejects at $c=0$; exact unanchored inversion bounds $\Delta L_{\mathrm{fast}}(N_{\min}) \le 0.05$--$0.07$ nats on Porian TS and $0.01$ nats on cleaned Chinchilla.}
 \label{tab:wildcluster}
 \scriptsize
-\setlength{\tabcolsep}{1.6pt}
+\setlength{\tabcolsep}{1.5pt}
 \begin{tabular}{@{}l r r r r@{}}
 \toprule
-Corpus & $c=0$ ($p$) & $c=.039$ & $c=1.0$ & $\mathrm{UCL}_{95}$ \\
+Corpus & $c=0$ ($p$) & $c=.039$ & $c=1.0$ & $\Delta_{\mathrm{inv},95}$ \\
 \midrule
-\texttt{owt2} & $0.30$ ($0.230$) & $14.96$ ($.020$) & $29.92$ ($.005$) & $\mathbf{0.0459}$ \\
-\texttt{rw} & $0.12$ ($0.400$) & $16.34$ ($.015$) & $31.11$ ($.005$) & $\mathbf{0.0328}$ \\
-\texttt{E5} \texttt{u50}/\texttt{t8} & $0.00$ ($1.000$) & --- & $5.78$/$7.08$ & $\mathbf{0.0343}$ \\
-Chinch. & $8.7\mathrm{e}{-7}$ ($0.945$) & --- & --- & $0.2061$ \\
+\texttt{owt2} TS & $0.30$ ($0.230$) & $14.96$ ($.020$) & $29.92$ ($.005$) & $\mathbf{0.07}$ \\
+\texttt{rw} TS & $0.12$ ($0.400$) & $16.34$ ($.015$) & $31.11$ ($.005$) & $\mathbf{0.05}$ \\
+\texttt{E5} \texttt{u50}/\texttt{t8} & $0.00$ ($1.000$) & --- & $5.78$/$7.08$ & $0.01^*$ \\
+Chinch. & $8.7\mathrm{e}{-7}$ ($0.945$) & --- & --- & $\mathbf{0.01}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -333,7 +334,7 @@ Our findings yield three practitioner guidelines:
 (3) \textbf{Model hyperparameter mis-tuning with globally convex asymmetric penalties under robust loss} and verify tests with controls-first, cluster-aware bootstraps.
 
 \textbf{Limitations.}
-First, while our equivalence bounds rule out fast terms $> 0.0328$--$0.0459$ nats on Porian and \texttt{E5} (and $> 0.2061$ nats on cleaned Chinchilla), smaller effects below these upper confidence limits remain statistically possible.
+First, while our unanchored test-inversion bounds rule out fast terms $> 0.04$--$0.07$ nats on Porian TS (and $> 0.01$ nats on cleaned Chinchilla for $\delta \ge 0.50$), smaller effects below these limits---or on our noisier 5-width matched-$D/N_{\mathrm{nonemb}}=20$ runs ($>0.50$ nats)---remain statistically possible.
 Second, while our 154 controlled GPU runs now cover two architecture families (dense SwiGLU and 4-expert top-2 Sparse MoE Transformers) and include same-GPU randomized dual-$D$ controls, they span $1.05\text{M}$--$113.5\text{M}$ $N_{\mathrm{nonemb}}$ (and our 40-run matched-$D/N_{\mathrm{nonemb}}=20$ ladder highlights $10\times$ higher short-step seed noise at $w=128$); extending matched-$D/N_{\mathrm{nonemb}}$ ladders with $\ge 5$ seeds and into the $0.5\text{B}$--$7\text{B}$ regime remains important future work.
 Third, as a post-training boundary check (Appendix~\ref{app:rl}), pure $(N, \text{step})$ power laws fail to match starting-policy probes on 32 Qwen3 Base math RL trajectories ($9.52$ vs.\ $2.29$ pp RMSE on held-out $14\text{B}$).
 
@@ -375,6 +376,7 @@ Exps & Scope & Key Verified Outcome \\
 29 & 40-run $D/N_0=20$ GPU test & $c=0$ beats $c=1$ $7.0\times$ RMSE; $20/20$ paired shifts $\rho=+1.000$ (MAE $0.11$--$0.19$) \\
 30 & TOST $\mathrm{UCL}_{95}$ \& $c$ CIs & G30-1 40/40 PASS; $\mathrm{UCL}_{95} \le 0.0459$ nats (Porian/E5); $M_{A_V}$ $c$ CI $[0.000, 0.020]$ \\
 31 & Same-GPU dual-$D$ \& Sparse MoE & 12/12 PASS: 3/3 neg.\ shifts (MAE $0.2381$ vs.\ $0.8472$); MoE $c=0$ wins $6.34\times$--$6.68\times$ RMSE \\
+32 & Unanchored test inversion \& $c$ CIs & G32-1 5/5 PASS (2/30 margin T1); Porian TS $\Delta_{\mathrm{inv},95} \le 0.05$--$0.07$; $B=1000$ $M_{A_V}$ CI $[0.0000, 0.0234]$ \\
 \bottomrule
 \end{tabular}
 \end{table*}

@@ -36,6 +36,7 @@ s28 = json.loads((ROOT / "experiments/28_analytical_dark_matter_theorems_and_emp
 s29 = json.loads((ROOT / "experiments/29_matched_dn_causal_gpu_ladder_start_25Dec2026/out/summary.json").read_text())
 s30 = json.loads((ROOT / "experiments/30_equivalence_bounds_tost_and_c_ci_start_25Dec2026/out/summary.json").read_text())
 s31 = json.loads((ROOT / "experiments/31_same_hardware_dual_d_and_sparse_moe_gpu_start_25Dec2026/out/summary.json").read_text())
+s32 = json.loads((ROOT / "experiments/32_unanchored_test_inversion_equivalence_start_27Dec2026/out/summary.json").read_text())
 
 required_tokens = [
     # Exp 24
@@ -86,12 +87,14 @@ required_tokens = [
     f"{s29['real']['by_kind']['cool']['H29_3']['untied_neox']['obs_L_E5_minus_Exp29']['128']:.3f}",
     f"{s29['real']['by_kind']['cool']['H29_3']['untied_neox']['obs_L_E5_minus_Exp29']['320']:.3f}",
     f"{s29['real']['seed_stats']['cool']['sd_seed']:.4f}",
-    # Exp 30 (TOST 95% UCLs & exact bootstrap 95% CIs on c)
-    f"{s30['part_a_equivalence_ucls']['porian_rw_c0']['ucl95']:.4f}",
-    f"{s30['part_a_equivalence_ucls']['porian_owt2_c0']['ucl95']:.4f}",
-    f"{s30['part_a_equivalence_ucls']['e5_untied50k_c0']['ucl95']:.4f}",
-    f"{s30['part_a_equivalence_ucls']['chinchilla_clean_234']['ucl95']:.4f}",
-    f"[{s30['part_b_c_cis']['e5_cool20']['M_AV_c']['ci95'][0]:.3f}, {s30['part_b_c_cis']['e5_cool20']['M_AV_c']['ci95'][1]:.3f}]",
+    # Exp 32 (unanchored test-inversion bounds & B=1000 continuous c CIs)
+    f"{100 * s32['controls']['G32_1']['collinearity_absorption_frac_1d']:.2f}",
+    f"{100 * s32['controls']['G32_1']['collinearity_absorption_frac_joint65']:.2f}",
+    f"{s32['part_a_test_inversion']['porian_rw_ts_c0']['delta_0.67']['delta_inv95']:.2f}",
+    f"{s32['part_a_test_inversion']['porian_owt2_ts_c0']['delta_0.67']['delta_inv95']:.2f}",
+    f"[{s32['part_b_continuous_c_cis']['e5_cool20']['M1_c']['ci95'][0]:.4f}, {s32['part_b_continuous_c_cis']['e5_cool20']['M1_c']['ci95'][1]:.4f}]",
+    f"[{s32['part_b_continuous_c_cis']['e5_cool20']['M_AV_c']['ci95'][0]:.4f}, {s32['part_b_continuous_c_cis']['e5_cool20']['M_AV_c']['ci95'][1]:.4f}]",
+    f"[{s32['part_b_continuous_c_cis']['e5_const20']['M_AV_c']['ci95'][0]:.4f}, {s32['part_b_continuous_c_cis']['e5_const20']['M_AV_c']['ci95'][1]:.4f}]",
     # Exp 31 (same-GPU dual-D & Sparse MoE)
     f"{s31['part_31A']['mae_thm3']:.4f}",
     f"{s31['part_31A']['mae_zero_rival']:.4f}",
