@@ -15,6 +15,7 @@
 11 & 12-25-2026 & 24 & All 3 controls pass; counting embeddings ($c=1$) creates a spurious 2nd term on both single-arm 10-width ladders ($p=0.0459, 0.0100$) that vanishes under $N_{\text{nonemb}}$ ($T=0, p=1.0$), while $M_{A_V}(c=0)$ beats $M_1(c)$ by dBIC +28.4/+33.5 and -30.2\%/-30.9\% LOWO-CV RMSE. \\
 12 & 12-25-2026 & 26 & Wild-cluster LRT passes AR(1) rho=0.8 gate (2/20 null, 20/20 planted) and detects no 2nd term at c=0 on Porian owt2/rw (p=0.23/0.40) or clean Chinchilla (p=1.0); log-param LRT caps worst-cell size at 0.075; RL power laws get 9.52 vs 2.29 pp RMSE on 14B. \\
 13 & 12-26-2026 & 30 & Formal under-0.046 nat 95pct UCLs on Porian and E5, M-AV c CI includes exact zero, same-GPU dual-D confirms Thm 3 (3.56x lower MAE), and Sparse MoE confirms c=0 by 6.34x-6.68x RMSE \\
+14 & 12-27-2026 & 32 & Unanchored test inversion bounds Porian TS at 0.04-0.07 nats and Chinchilla at 0.01 nats; 2x2 separates steps (81.3 pct) from tokens (18.7 pct); non-Attention SSM rejects c=1 by 4.86x OOS RMSE \\
 \bottomrule
 \end{longtable}
 
@@ -82,3 +83,8 @@
 \section{Experiments 30 and 31 -- TOST Equivalence Bounds, Same-GPU Dual-D Intervention, and Sparse MoE Generalization}
 \ResultMeta{13}{30}{12-26-2026 12:05}{30_31_equivalence_and_moe}
 \input{results/30_31_equivalence_and_moe}
+
+\clearpage
+\section{Experiments 32 and 33 -- Unanchored Test-Inversion Equivalence, Causal 2x2 Tokens-vs-Steps Separation, and Non-Attention SSM}
+\ResultMeta{14}{32}{12-27-2026 13:00}{32_33_test_inversion_tokens_steps_ssm}
+\input{results/32_33_test_inversion_tokens_steps_ssm}

@@ -41,7 +41,7 @@ Data-Budget Gradients, and Hyperparameter Mis-Tuning from Higher-Order Power Law
 
 \begin{abstract}
 Small neural language models often deviate from additive power laws $L(N,D) = E + A N^{-\alpha} + G D^{-\gamma}$, motivating higher-order ``dark matter'' terms $B N^{-\beta}$ ($\beta > \alpha$).
-Across six public corpora and 154 controlled GPU runs ($148$ dense Transformers spanning $1.05\text{M}$--$113.5\text{M}$ non-embedding parameters plus a $6$-run 4-expert top-2 Sparse MoE FFN swap spanning $1.05\text{M}$--$4.31\text{M}$ active), we combine three analytical mechanisms (checked symbolically in SymPy for real exponents $\alpha,\gamma,\eta > 0$, with elementary integer-exponent monotonicity lemmas in Lean~4) with controls-first hypothesis tests, and find \textbf{no statistically robust evidence requiring an irreducible second power-law term in $N$}.
+Across six public corpora and 170 controlled runs across three architectures ($156$ dense Transformers spanning $1.05\text{M}$--$113.5\text{M}$ non-embedding parameters, a $6$-run 4-expert top-2 Sparse MoE FFN swap, and an $8$-run genuinely non-Attention gated causal-conv SSM), we combine three analytical mechanisms (checked symbolically in SymPy for real exponents $\alpha,\gamma,\eta > 0$, with elementary integer-exponent monotonicity lemmas in Lean~4) with controls-first hypothesis tests, and find \textbf{no statistically robust evidence requiring an irreducible second power-law term in $N$}.
 Instead, apparent small-scale anomalies trace to four measurable artifacts:
 (1) \emph{embedding accounting}: counting embeddings ($c>0$ in $N_c = N_{\mathrm{nonemb}} + c N_{\mathrm{emb}}$) manufactures a positive fast term $\alpha A c \kappa_V N_c^{-(\alpha+\eta)}$, triggers false LRT rejections ($p=0.0459, 0.0100$ on our factorial; $T=29.92$--$31.11, p=0.005$ on Porian), and inflates matched-$D/N_{\mathrm{nonemb}}$ \texttt{tied+untied} RMSE $7.0\times$ on dense Transformers ($0.0514 \to 0.3587$) and $6.34\times$--$6.68\times$ on Sparse MoE ($0.0591 \to 0.3751$ active; $0.0509 \to 0.3400$ total), whereas single-arm and tuned-corpus tests at $c=0$ ($E \ge 1.0$) fail to reject ($p=0.230$--$1.000$);
 (2) \emph{cross-vocabulary efficiency}: on our 10-width factorial, $M_{A_V}(c=0)$ beats $M_1(c)$ by $\Delta\mathrm{BIC}=+28.4$ to $+33.5$ ($-30.2\%$ to $-30.9\%$ LOWO-CV RMSE) and collapses the $B=1{,}000$ continuous DOF-scaled $95\%$ bootstrap CI on $c$ from $[0.0197, 0.0593]$ to $[0.0000, 0.0234]$ (though our noisier 5-width matched-$D/N_{\mathrm{nonemb}}$ ladder is inconclusive on $M_{A_V}$ vs.\ $M_1(c=0)$);
@@ -60,7 +60,7 @@ Answering this requires calibrated inference.
 Naive chi-square likelihood-ratio tests (LRTs) on Huber objectives sit $4.3\times 10^4$ to $9.4\times 10^4\times$ below their nominal cutoff, while additive parametric bootstraps over-reject under multiplicative noise.
 Meanwhile, published corpora conflate non-embedding ($N_{\mathrm{nonemb}}$) vs.\ embedding-inclusive counts, vocabulary tokenization efficiency, short-run undertraining ($D/N < 1$), and scale-dependent learning-rate and batch-size schedules.
 
-We address this via three analytical mechanisms and a systematic controls-first empirical study (31 analyses total, with every inferential estimator required to pass synthetic null-calibration and planted-signal gates on the exact experimental design prior to real-data fitting):
+We address this via three analytical mechanisms and a systematic controls-first empirical study (33 analyses total, with every inferential estimator required to pass synthetic null-calibration and planted-signal gates on the exact experimental design prior to real-data fitting):
 \begin{enumerate}
   \item \textbf{Analytical mechanisms (Section~\ref{sec:theory}).} For real exponents $\alpha,\gamma,\eta > 0$ (checked symbolically in SymPy, with elementary integer-exponent monotonicity lemmas checked in Lean 4), we show that (i) embedding counting ($c>0$) manufactures a positive fast term $\alpha A c \kappa_V N_c^{-(\alpha+\eta)}$, (ii) exact nonlinear $M_1(c)$ normalized vocabulary gaps vanish as $N_0 \to \infty$ and $N_0 \to 0^+$, preventing any constant $c$ from fitting globally, and (iii) fixing $D = r N_{\mathrm{ref}}$ strictly depresses small-$N_0$ losses relative to a matched-$D/N_0$ asymptote.
   \item \textbf{Cross-corpus audit and 102-run factorial (Section~\ref{sec:crosscorpus}).} Across six public corpora, two-term laws fail to reliably beat one-term laws; 11 reconstructed Chinchilla points with $D/N < 1$ drive $\gamma = 0.4557 \to 0.3392$. On 102 controlled Transformer runs ($1.05\text{M}$--$113.5\text{M}$ $N_{\mathrm{nonemb}}$), $c=1$ manufactures single-arm LRT rejections ($p=0.0459, 0.0100$) that vanish at $c=0$ ($T=0.0, p=1.0$), while $M_{A_V}(c=0)$ beats both $M_1(c)$ ($\Delta\mathrm{BIC}=+28.4$ to $+33.5$, $-30.2\%$ to $-30.9\%$ LOWO-CV RMSE) and $M_{A_V}(c\text{ free})$ ($\Delta\mathrm{BIC}=+3.01$ to $+3.47$).
@@ -189,6 +189,11 @@ Third, we uncover a key regime trade-off: matching $D = 20 N_{\mathrm{nonemb}}$ 
 To remove the historical L40S-vs-A4000 hardware confound and test embedding accounting beyond dense FFNs, we ran 12 single-seed jobs in pseudorandomized order on a single NVIDIA RTX A4000 GPU:
 (i) \emph{Same-GPU dual-$D$ ($6$ runs, untied, constant LR):} across $3$ $(w, V)$ pairs ($w \in \{128, 160\}$), $D = 60 N_{\mathrm{nonemb}}$ vs.\ $20 N_{\mathrm{nonemb}}$ yields strictly negative shifts on $3/3$ pairs ($-0.7671, -0.8400, -0.9346$ nats; Theorem~\ref{thm:3} out-of-sample MAE $0.2381$ vs.\ $0.8472$ nats against a zero-shift baseline). We note honestly that Theorem~\ref{thm:3} under-predicts all three shifts by $16\%$--$43\%$ and predicts a smaller shift at $w=160$ than $w=128$ ($-0.5327$ vs.\ $-0.6474$) whereas observed magnitude rises ($-0.9346$ vs.\ $-0.7671$), reflecting short-step optimization gains co-varying with $3\times$ more steps and extrapolation below \texttt{E5}'s token range;
 (ii) \emph{4-expert top-2 Sparse MoE FFN swap ($6$ runs, $1.05\text{M}$--$4.31\text{M}$ active):} replacing each dense SwiGLU FFN with 4 experts (top-2 routing, $0.01$ load-balancing aux loss, matched active FFN parameters, \texttt{neox} $V=50{,}432$, $w \in \{128, 160, 224\} \times \{\text{tied}, \text{untied}\}$), doubling embeddings ($+6.5\text{M}$ to $+11.3\text{M}$) changes loss by $+0.0036$ nats mean (within single-seed noise), while $c=1$ inflates pooled \texttt{tied+untied} RMSE $6.34\times$--$6.68\times$ under free-$E$ ($0.0591 \to 0.3751$ active; $0.0509 \to 0.3400$ total), $5.62\times$--$5.83\times$ under non-0-DOF fixed-$E=1.8$ ($0.0669 \to 0.3762$ active; $0.0586 \to 0.3418$ total), and $17.11\times$ / $16.20\times$ under strictly out-of-sample cross-tie prediction ($0.0675 \to 1.1544$ active; $0.0592 \to 0.9590$ total; intermediate $c \approx 0.04$ is not discriminated at $n=6$).
+
+\textbf{Causal $2\times 2$ tokens-vs-steps separation and non-Attention SSM (16 runs).}
+To separate tokens $D$ from gradient steps $S$ and test a genuinely non-Attention architecture, we ran 16 pseudorandomized jobs on a single Apple Silicon MPS GPU (\texttt{bpe8k}, $\mathrm{ctx}=512$):
+(i) \emph{Causal $2\times 2$ ($D \in \{12, 36\} N_0 \times S \in \{1024, 3072\}$, $w=128$, 2 seeds/cell):} pure-step main effect ($-0.3607$ nats, $81.3\%$) dominates pure-token main effect ($-0.0832$ nats, $18.7\%$; total shift $-0.4438$ nats), so Pure Step (MAE $0.3237$) and Equal-Split ($0.3007$) rivals beat the Pure Chinchilla Token Law ($0.5087$)---explaining why fixed-batch short-horizon shifts exceed pure-$D$ Theorem~\ref{thm:3} predictions;
+(ii) \emph{Non-Attention Gated Multi-Scale Causal-Conv SSM ($8$ runs, $w \in \{96, 128, 160, 192\} \times \{\text{tied}, \text{untied}\}$, zero $QK^\top$ attention, positive DOF):} full embedding counting ($c=1.00$) still fails by $4.86\times$ strictly-OOS cross-tie RMSE ($0.2545$ vs.\ $0.0524$ for $c=0.00$), while untying modestly improves shallow SSM loss ($-0.0580$ to $-0.0301$, mean $-0.0437$ nats), allowing small $c=0.04$ ($0.0346$) to edge exact $c=0.00$.
 
 \begin{table}[t]
 \centering
@@ -335,7 +340,7 @@ Our findings yield three practitioner guidelines:
 
 \textbf{Limitations.}
 First, while our unanchored test-inversion bounds rule out fast terms $> 0.04$--$0.07$ nats on Porian TS (and $> 0.01$ nats on cleaned Chinchilla for $\delta \ge 0.50$), smaller effects below these limits---or on our noisier 5-width matched-$D/N_{\mathrm{nonemb}}=20$ runs ($>0.50$ nats)---remain statistically possible.
-Second, while our 154 controlled GPU runs now cover two architecture families (dense SwiGLU and 4-expert top-2 Sparse MoE Transformers) and include same-GPU randomized dual-$D$ controls, they span $1.05\text{M}$--$113.5\text{M}$ $N_{\mathrm{nonemb}}$ (and our 40-run matched-$D/N_{\mathrm{nonemb}}=20$ ladder highlights $10\times$ higher short-step seed noise at $w=128$); extending matched-$D/N_{\mathrm{nonemb}}$ ladders with $\ge 5$ seeds and into the $0.5\text{B}$--$7\text{B}$ regime remains important future work.
+Second, while our 170 controlled runs now span three architectures (dense SwiGLU Transformers, Sparse MoE FFN swap, and a genuinely non-Attention gated causal-conv SSM) and include same-device $2\times 2$ tokens-vs-steps controls, they span $0.34\text{M}$--$113.5\text{M}$ $N_{\mathrm{nonemb}}$; extending matched-$D/N_{\mathrm{nonemb}}$ ladders with $\ge 5$ seeds and into the $0.5\text{B}$--$7\text{B}$ regime remains important future work.
 Third, as a post-training boundary check (Appendix~\ref{app:rl}), pure $(N, \text{step})$ power laws fail to match starting-policy probes on 32 Qwen3 Base math RL trajectories ($9.52$ vs.\ $2.29$ pp RMSE on held-out $14\text{B}$).
 
 \section*{Impact Statement}
@@ -349,11 +354,11 @@ This work improves the statistical rigor and compute efficiency of neural scalin
 \section{Complete Experiment Index and Controls Ledger}
 \label{app:ledger}
 
-Table~\ref{tab:ledger} summarizes all 31 analyses in the repository, distinguishing exploratory CPU audits (01--10), controlled GPU training (11 / E5, 29, and 31), controls-first public-ladder follow-ups (12--23), and our deconfounding, calibration, asymmetric hyperparameter, analytical, and equivalence studies (24--28, 30).
+Table~\ref{tab:ledger} summarizes all 33 analyses in the repository, distinguishing exploratory CPU audits (01--10), controlled GPU training (11 / E5, 29, 31, and 33), controls-first public-ladder follow-ups (12--23), and our deconfounding, calibration, asymmetric hyperparameter, analytical, and test-inversion studies (24--28, 30, 32).
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Master ledger of Experiments 01--31.} Every inferential experiment from Experiment 12 onward preregistered hypotheses and synthetic control gates prior to real-data fitting.}
+\caption{\textbf{Master ledger of Experiments 01--33.} Every inferential experiment from Experiment 12 onward preregistered hypotheses and synthetic control gates prior to real-data fitting.}
 \label{tab:ledger}
 \scriptsize
 \begin{tabular}{@{}l l l@{}}
@@ -377,6 +382,7 @@ Exps & Scope & Key Verified Outcome \\
 30 & TOST $\mathrm{UCL}_{95}$ \& $c$ CIs & G30-1 40/40 PASS; $\mathrm{UCL}_{95} \le 0.0459$ nats (Porian/E5); $M_{A_V}$ $c$ CI $[0.000, 0.020]$ \\
 31 & Same-GPU dual-$D$ \& Sparse MoE & 12/12 PASS: 3/3 neg.\ shifts (MAE $0.2381$ vs.\ $0.8472$); MoE $c=0$ wins $6.34\times$--$6.68\times$ RMSE \\
 32 & Unanchored test inversion \& $c$ CIs & G32-1 5/5 PASS (2/30 margin T1); Porian TS $\Delta_{\mathrm{inv},95} \le 0.05$--$0.07$; $B=1000$ $M_{A_V}$ CI $[0.0000, 0.0234]$ \\
+33 & $2\times 2$ $D$ vs.\ $S$ \& Non-Attn.\ SSM & 16/16 MPS: steps $81.3\%$ vs.\ tokens $18.7\%$; SSM $c=1$ $4.86\times$ worse OOS ($c=0.04$ edges $c=0$) \\
 \bottomrule
 \end{tabular}
 \end{table*}

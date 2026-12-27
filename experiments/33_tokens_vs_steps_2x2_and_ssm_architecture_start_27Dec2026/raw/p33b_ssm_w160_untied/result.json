@@ -1,0 +1,27 @@
+{
+  "job": {
+    "job_id": "p33b_ssm_w160_untied",
+    "part": "33B",
+    "arch": "ssm",
+    "w": 160,
+    "d": 5,
+    "tie": "untied",
+    "steps": 1609,
+    "bs": 32,
+    "lr": 0.0105,
+    "seed": 0
+  },
+  "counts": {
+    "N_nonemb": 1757600,
+    "N_emb": 2621440
+  },
+  "device": "mps",
+  "D_tokens": 26361856,
+  "D_ref_tokens": 21891376.599083383,
+  "steps": 1609,
+  "bs": 32,
+  "ctx": 512,
+  "bpt_scale": 1.2042118904986452,
+  "val_y_ref_nats": 5.720759115171191,
+  "wall_s": 600.8522548675537
+}

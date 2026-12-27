@@ -37,6 +37,7 @@ s29 = json.loads((ROOT / "experiments/29_matched_dn_causal_gpu_ladder_start_25De
 s30 = json.loads((ROOT / "experiments/30_equivalence_bounds_tost_and_c_ci_start_25Dec2026/out/summary.json").read_text())
 s31 = json.loads((ROOT / "experiments/31_same_hardware_dual_d_and_sparse_moe_gpu_start_25Dec2026/out/summary.json").read_text())
 s32 = json.loads((ROOT / "experiments/32_unanchored_test_inversion_equivalence_start_27Dec2026/out/summary.json").read_text())
+s33 = json.loads((ROOT / "experiments/33_tokens_vs_steps_2x2_and_ssm_architecture_start_27Dec2026/out/summary.json").read_text())
 
 required_tokens = [
     # Exp 24
@@ -103,6 +104,15 @@ required_tokens = [
     f"{s31['part_31B']['c1_active_rmse']:.4f}",
     f"{s31['part_31B']['c0_total_rmse']:.4f}",
     f"{s31['part_31B']['c1_total_rmse']:.4f}",
+    # Exp 33 (2x2 tokens-vs-steps & Non-Attention SSM)
+    f"{s33['part_33A']['main_effect_tokens_D']:.4f}",
+    f"{s33['part_33A']['main_effect_steps_S']:.4f}",
+    f"{s33['part_33A']['mae_rival1_pure_token_thm3']:.4f}",
+    f"{s33['part_33A']['mae_rival2_pure_step']:.4f}",
+    f"{s33['part_33B']['mean_delta_untied_minus_tied']:.4f}",
+    f"{s33['part_33B']['c_comparison']['c_0.00']['oos_crosstie_rmse']:.4f}",
+    f"{s33['part_33B']['c_comparison']['c_0.04']['oos_crosstie_rmse']:.4f}",
+    f"{s33['part_33B']['c_comparison']['c_1.00']['oos_crosstie_rmse']:.4f}",
 ]
 
 missing = [tok for tok in required_tokens if tok not in TEX]

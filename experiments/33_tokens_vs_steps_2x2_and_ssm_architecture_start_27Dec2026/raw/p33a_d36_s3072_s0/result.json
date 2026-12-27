@@ -1,0 +1,28 @@
+{
+  "job": {
+    "job_id": "p33a_d36_s3072_s0",
+    "part": "33A",
+    "cell": "d36_s3072",
+    "arch": "dense",
+    "w": 128,
+    "d": 4,
+    "tie": "untied",
+    "steps": 3072,
+    "bs": 24,
+    "lr": 0.0115,
+    "seed": 0
+  },
+  "counts": {
+    "N_nonemb": 1048576,
+    "N_emb": 2097152
+  },
+  "device": "mps",
+  "D_tokens": 37748736,
+  "D_ref_tokens": 31347253.998936053,
+  "steps": 3072,
+  "bs": 24,
+  "ctx": 512,
+  "bpt_scale": 1.2042118904986452,
+  "val_y_ref_nats": 6.359046306153824,
+  "wall_s": 620.8389139175415
+}

@@ -1,0 +1,19 @@
+%% experiment: 32_33_test_inversion_tokens_steps_ssm
+%% title: Experiments 32 and 33 -- Unanchored Test-Inversion Equivalence, Causal 2x2 Tokens-vs-Steps Separation, and Non-Attention SSM
+%% headline: Unanchored test inversion bounds Porian TS at 0.04-0.07 nats and Chinchilla at 0.01 nats; 2x2 separates steps (81.3 pct) from tokens (18.7 pct); non-Attention SSM rejects c=1 by 4.86x OOS RMSE
+%% result-date: 12-27-2026
+%% result-time: 13:00
+%% kind: result
+
+\section{Experiments 32--33: Unanchored Test-Inversion Equivalence, Tokens-vs-Steps Separation, and Non-Attention SSM}
+
+\subsection{Experiment 32: Exact Unanchored Test-Inversion Bounds and Untruncated Continuous $c$ CIs}
+Control gate \texttt{G32-1} passed $5/5$ checks directly at the $0.05$-nat margin ($2/30$ Type-I error at both $\mathrm{SD}=0.015$ and real E5 $\mathrm{SD}=0.0377$; $29/30$ coverage at $0.08$ nats; $28/30$ 1D power at $0.25$ nats and $28/30$ 65-point joint power at $0.15$ nats) and quantified $93.93\%$ (1D) vs.\ $83.80\%$ (65-point joint) 1-term collinearity absorption.
+With zero null-derived $\hat{\alpha}_1$ anchor ($B=250$), $\Delta_{\mathrm{inv},95}(\delta \in \{0.35, 0.50, 0.67, 1.00\})$ is $0.04/0.04/0.05/0.07$ nats on Porian \texttt{rw} TS, $0.04/0.06/0.07/0.07$ nats on Porian \texttt{owt2} TS, $0.01$ nats on cleaned Chinchilla ($\delta \ge 0.50$), $0.01$ nats on E5 (Theorem~3 caveat), and $>0.50$ nats on noisy 5-width Exp 29.
+Untruncated continuous $c \in [0, 1]$ DOF-scaled bootstraps ($B=1{,}000$) collapse the 95\% CI on $c$ from $M_1(c)$ $[0.0197, 0.0593]$ / $[0.0205, 0.0640]$ to $M_{A_V}(c)$ $[0.0000, 0.0234]$ ($14.1\%$ exact zero) / $[0.0000, 0.0188]$ ($28.3\%$ exact zero).
+
+\subsection{Experiment 33: Causal 2$\times$2 Tokens-vs-Steps Separation and Non-Attention SSM (16 MPS Runs)}
+\begin{itemize}
+  \item \textbf{Part 33A (Causal $2\times 2$ $D \times S$, 8 runs, 2 seeds/cell):} At $w=128$, pure-token main effect is $-0.0832$ nats ($18.7\%$) vs.\ pure-step main effect $-0.3607$ nats ($81.3\%$; total shift $-0.4438$ nats). Pure Step Rival (MAE $0.3237$) and Equal-Split Rival ($0.3007$) beat Pure Chinchilla Token Rival ($0.5087$), showing short-horizon fixed-batch shifts are dominated by optimization steps.
+  \item \textbf{Part 33B (Genuinely non-Attention Gated Multi-Scale Causal-Conv SSM, 8 runs, 4 widths, positive DOF):} Doubling embeddings helps modestly ($-0.0580$ to $-0.0301$, mean $-0.0437$ nats). Strictly out-of-sample cross-tie RMSE is $0.2545$ ($c=1.00$, $4.86\times$ worse than $c=0$) vs.\ $0.0524$ ($c=0.00$) vs.\ $0.0346$ ($c=0.04$).
+\end{itemize}

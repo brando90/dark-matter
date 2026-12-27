@@ -1,0 +1,27 @@
+{
+  "job": {
+    "job_id": "p33b_ssm_w192_tied",
+    "part": "33B",
+    "arch": "ssm",
+    "w": 192,
+    "d": 5,
+    "tie": "tied",
+    "steps": 1635,
+    "bs": 40,
+    "lr": 0.0098,
+    "seed": 0
+  },
+  "counts": {
+    "N_nonemb": 2232000,
+    "N_emb": 1572864
+  },
+  "device": "mps",
+  "D_tokens": 33484800,
+  "D_ref_tokens": 27806402.066113524,
+  "steps": 1635,
+  "bs": 40,
+  "ctx": 512,
+  "bpt_scale": 1.2042118904986452,
+  "val_y_ref_nats": 5.651457379839806,
+  "wall_s": 705.0260710716248
+}
