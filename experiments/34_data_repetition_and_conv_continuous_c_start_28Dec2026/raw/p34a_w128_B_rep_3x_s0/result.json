@@ -1,0 +1,35 @@
+{
+  "job": {
+    "job_id": "p34a_w128_B_rep_3x_s0",
+    "part": "34A",
+    "arm": "B_rep_3x",
+    "arch": "dense",
+    "w": 128,
+    "d": 4,
+    "h": 352,
+    "tie": "untied",
+    "ctx": 512,
+    "steps": 2352,
+    "bs": 24,
+    "lr": 0.006,
+    "n_unique_windows": 18816,
+    "epochs": 3,
+    "seed": 0
+  },
+  "counts": {
+    "N_nonemb": 802816,
+    "N_emb": 2097152
+  },
+  "device": "NVIDIA RTX A4000",
+  "D_seen_tokens": 28901376,
+  "U_unique_tokens": 9633792,
+  "D_seen_over_N0": 36.0,
+  "U_unique_over_N0": 12.0,
+  "steps": 2352,
+  "bs": 24,
+  "ctx": 512,
+  "bpt_scale": 1.2042118904986452,
+  "val_y_const_pre_cool": 6.2693467961075715,
+  "val_y_ref_nats": 6.110201753445483,
+  "wall_s": 104.0407702922821
+}

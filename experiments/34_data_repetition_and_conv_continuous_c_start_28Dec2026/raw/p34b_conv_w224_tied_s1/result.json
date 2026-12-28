@@ -1,0 +1,35 @@
+{
+  "job": {
+    "job_id": "p34b_conv_w224_tied_s1",
+    "part": "34B",
+    "arm": "tied",
+    "arch": "causal_conv",
+    "w": 224,
+    "d": 7,
+    "h": 608,
+    "tie": "tied",
+    "ctx": 256,
+    "steps": 2048,
+    "bs": 164,
+    "lr": 0.0045,
+    "n_unique_windows": 335872,
+    "epochs": 1,
+    "seed": 1
+  },
+  "counts": {
+    "N_nonemb": 4297888,
+    "N_emb": 1835008
+  },
+  "device": "NVIDIA RTX A4000",
+  "D_seen_tokens": 85983232,
+  "U_unique_tokens": 85983232,
+  "D_seen_over_N0": 20.005926631871283,
+  "U_unique_over_N0": 20.005926631871283,
+  "steps": 2048,
+  "bs": 164,
+  "ctx": 256,
+  "bpt_scale": 1.2042118904986452,
+  "val_y_const_pre_cool": 5.3229329818064235,
+  "val_y_ref_nats": 5.150924926086996,
+  "wall_s": 558.3299505710602
+}

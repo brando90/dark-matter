@@ -1,0 +1,35 @@
+{
+  "job": {
+    "job_id": "p34a_w192_A_short_1x_s3",
+    "part": "34A",
+    "arm": "A_short_1x",
+    "arch": "dense",
+    "w": 192,
+    "d": 6,
+    "h": 512,
+    "tie": "untied",
+    "ctx": 512,
+    "steps": 1296,
+    "bs": 48,
+    "lr": 0.0049,
+    "n_unique_windows": 62208,
+    "epochs": 1,
+    "seed": 3
+  },
+  "counts": {
+    "N_nonemb": 2654208,
+    "N_emb": 3145728
+  },
+  "device": "NVIDIA RTX A4000",
+  "D_seen_tokens": 31850496,
+  "U_unique_tokens": 31850496,
+  "D_seen_over_N0": 12.0,
+  "U_unique_over_N0": 12.0,
+  "steps": 1296,
+  "bs": 48,
+  "ctx": 512,
+  "bpt_scale": 1.2042118904986452,
+  "val_y_const_pre_cool": 6.208848284018941,
+  "val_y_ref_nats": 5.975952295737231,
+  "wall_s": 146.53636932373047
+}
