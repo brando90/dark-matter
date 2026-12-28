@@ -38,6 +38,8 @@ s30 = json.loads((ROOT / "experiments/30_equivalence_bounds_tost_and_c_ci_start_
 s31 = json.loads((ROOT / "experiments/31_same_hardware_dual_d_and_sparse_moe_gpu_start_25Dec2026/out/summary.json").read_text())
 s32 = json.loads((ROOT / "experiments/32_unanchored_test_inversion_equivalence_start_27Dec2026/out/summary.json").read_text())
 s33 = json.loads((ROOT / "experiments/33_tokens_vs_steps_2x2_and_ssm_architecture_start_27Dec2026/out/summary.json").read_text())
+s34 = json.loads((ROOT / "experiments/34_data_repetition_and_conv_continuous_c_start_28Dec2026/out/summary.json").read_text())
+s35 = json.loads((ROOT / "experiments/35_deconfounded_matched_dn_const_steps_ladder_start_28Dec2026/out/summary.json").read_text())
 
 required_tokens = [
     # Exp 24
@@ -104,7 +106,7 @@ required_tokens = [
     f"{s31['part_31B']['c1_active_rmse']:.4f}",
     f"{s31['part_31B']['c0_total_rmse']:.4f}",
     f"{s31['part_31B']['c1_total_rmse']:.4f}",
-    # Exp 33 (2x2 tokens-vs-steps & Non-Attention SSM)
+    # Exp 33 (2x2 tokens-vs-steps & Non-Attention Causal-Conv)
     f"{s33['part_33A']['main_effect_tokens_D']:.4f}",
     f"{s33['part_33A']['main_effect_steps_S']:.4f}",
     f"{s33['part_33A']['mae_rival1_pure_token_thm3']:.4f}",
@@ -113,6 +115,27 @@ required_tokens = [
     f"{s33['part_33B']['c_comparison']['c_0.00']['oos_crosstie_rmse']:.4f}",
     f"{s33['part_33B']['c_comparison']['c_0.04']['oos_crosstie_rmse']:.4f}",
     f"{s33['part_33B']['c_comparison']['c_1.00']['oos_crosstie_rmse']:.4f}",
+    # Exp 34 (90-run A4000 data-repetition & causal-conv continuous c)
+    f"{s34['part_34A']['pooled_20pairs']['delta_steps']['mean']:.4f}",
+    f"{s34['part_34A']['pooled_20pairs']['delta_unique']['mean']:.4f}",
+    f"{100 * s34['part_34A']['pooled_20pairs']['frac_steps']:.1f}",
+    f"{100 * s34['part_34A']['pooled_20pairs']['frac_unique']:.1f}",
+    f"{s34['part_34B']['pooled_tie_15pairs']['mean']:.4f}",
+    f"{s34['part_34B']['continuous_optima']['pooled_free_E']['c_hat']:.4f}",
+    f"{s34['part_34B']['continuous_optima']['oos_fixed_E']['c_hat']:.4f}",
+    f"[{s34['part_34B']['bootstrap_B1000']['pooled_free_E_wild']['ci95'][0]:.4f}, {s34['part_34B']['bootstrap_B1000']['pooled_free_E_wild']['ci95'][1]:.4f}]",
+    f"[{s34['part_34B']['bootstrap_B1000']['pooled_free_E_width_cluster']['ci95'][0]:.4f}, {s34['part_34B']['bootstrap_B1000']['pooled_free_E_width_cluster']['ci95'][1]:.4f}]",
+    f"{s34['part_34B']['ratio_c1_over_c0_oos_fixed_E']:.2f}",
+    f"{s34['part_34B']['ratio_c1_over_chat_oos_fixed_E']:.2f}",
+    # Exp 35 (40-run A4000 8-width matched-D/N constant-steps ladder)
+    f"{s35['N_nonemb_span']:.1f}",
+    f"{s35['seed_audit']['y_r24_cool']['rms_sd']:.4f}",
+    f"{s35['wild_cluster_lrt']['c_0.00']['means_24']['p_val']:.3f}",
+    f"{s35['wild_cluster_lrt']['c_0.00']['runs_120']['p_val']:.3f}",
+    f"{s35['fit_summary_c0']['oned40_c1_delta_hat']:.4f}",
+    f"{s35['unanchored_bounds_c0']['oned_r24_n40']['delta_0.67']['delta_inv95']:.2f}",
+    f"{s35['unanchored_bounds_c0']['oned_r24_n40_width_cluster']['delta_0.67']['delta_inv95']:.2f}",
+    f"{s35['unconstrained_B_diag']['oned40']['delta_0.67']['delta_fast_unconstrained']:.4f}",
 ]
 
 missing = [tok for tok in required_tokens if tok not in TEX]
