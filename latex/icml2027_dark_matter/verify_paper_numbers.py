@@ -14,12 +14,14 @@ TEX = "\n".join(re.sub(r"(?<!\\)%.*$", "", line) for line in TEX_RAW.splitlines(
 # 1. Anonymization check (main tex, refs.bib, and Theorems.lean)
 FORBIDDEN = [
     "brando", "miranda", "stanford", "stair", "sanmi", "koyejo", "rylan",
-    "schaeffer", "brando90", "skampere", "sherlock", "mercury", "/Users/", "/home/",
+    "schaeffer", "angelina", "kazdan", "obbad", "safe-ai", "schmidt sciences",
+    "brando90", "skampere", "sherlock", "mercury", "/Users/", "/home/",
     "madanva", "ub9sc", "anarres",
 ]
 BIB_TXT = (HERE / "refs.bib").read_text()
+FIG_TXT = (HERE / "make_figures.py").read_text()
 LEAN_TXT = (ROOT / "experiments/28_analytical_dark_matter_theorems_and_empirical_verification_start_25Dec2026/Theorems.lean").read_text()
-for name, txt in [("00_main_icml2027.tex", TEX_RAW), ("refs.bib", BIB_TXT), ("Theorems.lean", LEAN_TXT)]:
+for name, txt in [("00_main_icml2027.tex", TEX_RAW), ("refs.bib", BIB_TXT), ("make_figures.py", FIG_TXT), ("Theorems.lean", LEAN_TXT)]:
     hits = [tok for tok in FORBIDDEN if re.search(re.escape(tok), txt, re.IGNORECASE)]
     assert not hits, f"ANONYMIZATION LEAK DETECTED in {name}: {hits}"
 assert "<<" not in TEX and ">>" not in TEX, "Unfilled placeholder found in 00_main_icml2027.tex!"
@@ -115,26 +117,32 @@ required_tokens = [
     f"{s33['part_33B']['c_comparison']['c_0.00']['oos_crosstie_rmse']:.4f}",
     f"{s33['part_33B']['c_comparison']['c_0.04']['oos_crosstie_rmse']:.4f}",
     f"{s33['part_33B']['c_comparison']['c_1.00']['oos_crosstie_rmse']:.4f}",
-    # Exp 34 (90-run A4000 data-repetition & causal-conv continuous c)
+    # Exp 34 (90-run A4000 data-repetition & causal-conv nested OOS + continuous c)
     f"{s34['part_34A']['pooled_20pairs']['delta_steps']['mean']:.4f}",
     f"{s34['part_34A']['pooled_20pairs']['delta_unique']['mean']:.4f}",
     f"{100 * s34['part_34A']['pooled_20pairs']['frac_steps']:.1f}",
     f"{100 * s34['part_34A']['pooled_20pairs']['frac_unique']:.1f}",
     f"{s34['part_34B']['pooled_tie_15pairs']['mean']:.4f}",
     f"{s34['part_34B']['continuous_optima']['pooled_free_E']['c_hat']:.4f}",
-    f"{s34['part_34B']['continuous_optima']['oos_fixed_E']['c_hat']:.4f}",
     f"[{s34['part_34B']['bootstrap_B1000']['pooled_free_E_wild']['ci95'][0]:.4f}, {s34['part_34B']['bootstrap_B1000']['pooled_free_E_wild']['ci95'][1]:.4f}]",
-    f"[{s34['part_34B']['bootstrap_B1000']['pooled_free_E_width_cluster']['ci95'][0]:.4f}, {s34['part_34B']['bootstrap_B1000']['pooled_free_E_width_cluster']['ci95'][1]:.4f}]",
-    f"{s34['part_34B']['ratio_c1_over_c0_oos_fixed_E']:.2f}",
-    f"{s34['part_34B']['ratio_c1_over_chat_oos_fixed_E']:.2f}",
+    f"{s34['part_34B']['nested_lowo_crosstie']['rmse']['c_0.00']:.4f}",
+    f"{s34['part_34B']['nested_lowo_crosstie']['rmse']['c_0.04']:.4f}",
+    f"{s34['part_34B']['nested_lowo_crosstie']['rmse']['c_nested_opt']:.4f}",
+    f"{s34['part_34B']['nested_lowo_crosstie']['rmse']['c_1.00']:.4f}",
+    f"{s34['part_34B']['ratio_c1_over_c0_nested']:.2f}",
+    f"{s34['part_34B']['ratio_c1_over_copt_nested']:.2f}",
     # Exp 35 (40-run A4000 8-width matched-D/N constant-steps ladder)
     f"{s35['N_nonemb_span']:.1f}",
     f"{s35['seed_audit']['y_r24_cool']['rms_sd']:.4f}",
     f"{s35['wild_cluster_lrt']['c_0.00']['means_24']['p_val']:.3f}",
-    f"{s35['wild_cluster_lrt']['c_0.00']['runs_120']['p_val']:.3f}",
-    f"{s35['fit_summary_c0']['oned40_c1_delta_hat']:.4f}",
+    f"{s35['wild_cluster_lrt']['c_1.00']['means_24']['T_obs']:.4f}",
+    f"{s35['wild_cluster_lrt']['c_1.00']['means_24']['p_val']:.3f}",
+    f"{s35['wild_cluster_lrt']['c_0.00']['lowo_joint_rmse']:.4f}",
+    f"{s35['wild_cluster_lrt']['c_1.00']['lowo_joint_rmse']:.4f}",
+    f"{s35['unanchored_bounds_c0']['joint24_iid']['delta_0.67']['delta_inv95']:.2f}",
+    f"{s35['unanchored_bounds_c0']['joint24_width_cluster']['delta_0.67']['delta_inv95']:.2f}",
     f"{s35['unanchored_bounds_c0']['oned_r24_n40']['delta_0.67']['delta_inv95']:.2f}",
-    f"{s35['unanchored_bounds_c0']['oned_r24_n40_width_cluster']['delta_0.67']['delta_inv95']:.2f}",
+    f"{s35['unanchored_bounds_c0']['oned_r24_n40_Emin0']['delta_0.67']['delta_inv95']:.2f}",
     f"{s35['unconstrained_B_diag']['oned40']['delta_0.67']['delta_fast_unconstrained']:.4f}",
 ]
 

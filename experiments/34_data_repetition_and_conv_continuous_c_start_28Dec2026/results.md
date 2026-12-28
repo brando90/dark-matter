@@ -1,8 +1,8 @@
 # Experiment 34 Results: Multi-Width, Multi-Seed GPU Data-Repetition Arm (60 Runs) & Continuous $c$ Profiling on Non-Attention Gated Causal-Conv Net (30 Runs)
 
 **Status:** COMPLETE (`90/90` runs, `0` failures)
-**Last updated:** 12-28-2026 15:10 CST
-**Preregistration:** [PREREG.md](PREREG.md) (committed prior to GPU execution at `2c4392e`)
+**Last updated:** 12-28-2026 17:20 CST (post Round-5 Dual-Family QA reconciliation)
+**Preregistration:** [PREREG.md](PREREG.md) (`PREREG.md` and `train_exp34.py` committed prior to GPU execution at `2c4392e`; analysis script `run_exp34.py` added at `9801966` and updated with nested LOWO cross-tie & share CIs after Round-5 QA)
 **Hardware:** Identical NVIDIA RTX A4000 GPUs on SNAP `mercury2` (`0, 1, 3, 8, 9`; `assert len(devices) == 1`; `bpe8k` $V=8{,}192$, `bfloat16`, WSD `15%` linear cooldown, `z_loss=1e-4`, independent weight decay `1e-4/lr`)
 **Script:** [run_exp34.py](run_exp34.py) | **Summary JSON:** [out/summary.json](out/summary.json) | **Continuous $c$ Grid:** [out/c_profile_grid.csv](out/c_profile_grid.csv)
 
@@ -10,34 +10,35 @@
 
 | Phase | Scope | Runs | Status |
 |---|---|---:|---|
-| Setup & Prereg | `PREREG.md`, `train_exp34.py`, `run_exp34.py` (`2c4392e`) | — | DONE |
+| Setup & Prereg | `PREREG.md`, `train_exp34.py` (`2c4392e`); `run_exp34.py` (`9801966`) | — | DONE |
 | Part 34A | 4 widths × 3 matched-`(bs, lr)` arms × 5 seeds (`DenseTransformer`) | 60 / 60 (`0` failed) | DONE |
 | Part 34B | 5 smooth widths (`d=w//32`) × `{tied, untied}` × 3 seeds (`NonAttentionCausalConvLM`) | 30 / 30 (`0` failed) | DONE |
-| Analysis & Verification | `run_exp34.py`, continuous $c$ profile + $3\times B=1{,}000$ CIs | — | DONE |
+| Analysis & Verification | `run_exp34.py`, nested LOWO cross-tie OOS, continuous $c$ profile + $B=1{,}000$ CI | — | DONE |
 
 ---
 
-## 1. Part 34A: Multi-Width, Multi-Seed GPU Data-Repetition Arm (`60/60` Runs, Zero `bs`/`lr` Confound)
+## 1. Part 34A: Multi-Width, Multi-Seed GPU Data-Repetition Arm (`60/60` Runs)
 
-At every width $w \in \{96, 128, 160, 192\}$ (`5` paired seeds each, exact constant aspect ratio `d = w // 32`, smooth `h`, **identical `bs` and identical `lr` across all 3 arms**):
-- `A_short_1x`: $U = 12 N_0$ unique tokens (`1` epoch), $S_0$ steps.
-- `B_rep_3x`: **identical $U = 12 N_0$ unique window pool** repeated `3` epochs (per-epoch reshuffle), $S_3 = 3 S_0$ steps, identical `bs` and `lr`.
-- `C_fresh_1x`: $U = 36 N_0$ fresh unique tokens (`1` epoch), $S_3 = 3 S_0$ steps, identical `bs` and `lr`.
+At every width $w \in \{96, 128, 160, 192\}$ (`5` paired seeds each, exact constant aspect ratio `d = w // 32`, smooth `h`, **identical `bs` and peak `lr` across all 3 arms**):
+- `A_short_1x`: $U = 12 N_0$ unique tokens (`1` epoch), $S_0$ steps (`warmup = 32, 39, 55, 65` steps; `15%` cooldown of $S_0$).
+- `B_rep_3x`: **identical $U = 12 N_0$ unique window pool** repeated `3` epochs (per-epoch reshuffle), $S_3 = 3 S_0$ steps, identical `bs` and peak `lr` (`warmup = 97, 100, 100, 100` steps; `15%` cooldown of $S_3$).
+- `C_fresh_1x`: $U = 36 N_0$ fresh unique tokens (`1` epoch), $S_3 = 3 S_0$ steps, **strictly identical `steps`, `warmup`, `cooldown`, `bs`, and `lr` to `B_rep_3x`**.
 
-| Width ($N_0$) | `bs` / `lr` | `A_short` ($S_0$) | `B_rep3x` ($3S_0$) | `C_fresh` ($3S_0$) | **$\Delta_{\text{steps}} = B - A$** (`95% CI`, neg) | **$\Delta_{\text{unique}} = C - B$** (`95% CI`, neg) | **Step / Unique Share** |
+> **Schedule disclosure (Round-5 QA):** `train_exp34.py` used `warmup = min(100, round(0.05 * steps))` and `15%` cooldown of total steps. Therefore, `C_fresh_1x - B_rep_3x` isolates fresh unique tokens under a **100% identical** schedule (steps, warmup, cooldown, `bs`, `lr`), whereas `B_rep_3x - A_short_1x` measures extending training $3\times$ on repeated data under the scaled WSD schedule (steps + longer warmup/cooldown, not pure steps in isolation).
+
+| Width ($N_0$) | `bs` / `lr` | `A_short` ($S_0$) | `B_rep3x` ($3S_0$) | `C_fresh` ($3S_0$) | **$\Delta_{\text{ext,rep}} = B - A$** (`95% CI`, neg) | **$\Delta_{\text{unique}} = C - B$** (`95% CI`, neg) | **Path Share (Rep / Fresh)** |
 |---:|---|---:|---:|---:|---|---|---:|
-| `96` (`0.332M`) | `12 / 6.8e-3` | `6.9676` (`SD .142`) | `6.4324` (`SD .004`) | `6.4088` (`SD .011`) | **`-0.5352`** (`[-0.7099, -0.3605]`, `5/5`) | **`-0.0236`** (`[-0.0324, -0.0149]`, `5/5`) | `95.8% / 4.2%` |
-| `128` (`0.803M`) | `24 / 6.0e-3` | `6.8108` (`SD .026`) | `6.0826` (`SD .035`) | `6.0676` (`SD .024`) | **`-0.7282`** (`[-0.7693, -0.6871]`, `5/5`) | `-0.0150` (`[-0.0540, +0.0240]`, `4/5`) | `98.0% / 2.0%` |
-| `160` (`1.510M`) | `32 / 5.4e-3` | `6.3807` (`SD .035`) | `5.6111` (`SD .040`) | `5.5947` (`SD .035`) | **`-0.7697`** (`[-0.8609, -0.6785]`, `5/5`) | `-0.0163` (`[-0.0590, +0.0263]`, `3/5`) | `97.9% / 2.1%` |
-| `192` (`2.654M`) | `48 / 4.9e-3` | `6.0099` (`SD .049`) | `5.1890` (`SD .066`) | `5.1954` (`SD .055`) | **`-0.8209`** (`[-0.9543, -0.6875]`, `5/5`) | `+0.0064` (`[-0.0689, +0.0816]`, `2/5`) | `99.2% / 0.8%` |
-| **Pooled (`20` pairs)** | — | — | — | — | **`-0.7135`** (`[-0.7801, -0.6469]`, **`20/20`**, $p < 10^{-5}$) | **`-0.0121`** (`[-0.0295, +0.0052]`, `14/20`, $p = 0.159$) | **`98.3% / 1.7%`** |
+| `96` (`0.332M`) | `12 / 6.8e-3` | `6.9676` (`SD .142`) | `6.4324` (`SD .004`) | `6.4088` (`SD .011`) | **`-0.5352`** (`[-0.7099, -0.3605]`, `5/5`, $p=0.0625$) | **`-0.0236`** (`[-0.0324, -0.0149]`, `5/5`, $p=0.0625$) | `95.8% / 4.2%` |
+| `128` (`0.803M`) | `24 / 6.0e-3` | `6.8108` (`SD .026`) | `6.0826` (`SD .035`) | `6.0676` (`SD .024`) | **`-0.7282`** (`[-0.7693, -0.6871]`, `5/5`, $p=0.0625$) | `-0.0150` (`[-0.0540, +0.0240]`, `4/5`, $p=0.3125$) | `98.0% / 2.0%` |
+| `160` (`1.510M`) | `32 / 5.4e-3` | `6.3807` (`SD .035`) | `5.6111` (`SD .040`) | `5.5947` (`SD .035`) | **`-0.7697`** (`[-0.8609, -0.6785]`, `5/5`, $p=0.0625$) | `-0.0163` (`[-0.0590, +0.0263]`, `3/5`, $p=0.3750$) | `97.9% / 2.1%` |
+| `192` (`2.654M`) | `48 / 4.9e-3` | `6.0099` (`SD .049`) | `5.1890` (`SD .066`) | `5.1954` (`SD .055`) | **`-0.8209`** (`[-0.9543, -0.6875]`, `5/5`, $p=0.0625$) | `+0.0064` (`[-0.0689, +0.0816]`, `2/5`, $p=0.8125$) | `99.2% / 0.8%` |
+| **Pooled (`20` pairs)** | — | — | — | — | **`-0.7135`** (`[-0.7801, -0.6469]`, **`20/20`**, exact $p = 1.91\times 10^{-6}$, MC $p<10^{-5}$) | **`-0.0121`** (`[-0.0295, +0.0052]`, `14/20`, exact $p = 0.1578$, MC $0.1591$) | **`98.3% [96.1%, 99.9%] / 1.7% [0.1%, 3.9%]`** |
 
-- **Pre-cooldown sensitivity check (identical constant-LR checkpoints):** $\Delta_{\text{steps}} = -0.7134$ (`[-0.7824, -0.6443]`, `20/20`, $p < 10^{-5}$) vs.\ $\Delta_{\text{unique}} = -0.0034$ (`[-0.0239, +0.0171]`, `14/20`, $p = 0.738$).
+- **Pre-cooldown constant-LR check:** $\Delta_{\text{ext,rep}} = -0.7134$ (`[-0.7824, -0.6443]`, `20/20`) vs.\ $\Delta_{\text{unique}} = -0.0034$ (`[-0.0239, +0.0171]`, `14/20`, $p = 0.738$).
 - **Preregistered hypothesis verdicts (reported honestly):**
-  - `H34A-1` (all 12 cells `SD < 0.03`): **NOT PASSED** (`max_cell_sd = 0.1422` at tiny `w=96` `648`-step `A_short_1x`, dropping to `0.0043` once steps triple to `1,944`, reinforcing short-step variance!).
-  - `H34A-2` (pure optimization-step effect): **STRONGLY CONFIRMED** (`20/20` negative across all 4 widths × 5 seeds, sign-flip $p = 1.0\times 10^{-5}$, accounting for **`98.3%`** of the total `-0.7256`-nat shift).
-  - `H34A-3` (pure unique-token effect at 3 epochs): **NOT CONFIRMED** pooled (`-0.0121` nats, `14/20`, $p = 0.159$; only `w=96` shows a consistent `-0.0236`-nat unique-token gain `[-0.0324, -0.0149]`, `5/5`).
-- **Scientific takeaway:** With **zero batch-size or learning-rate confound**, `98.3%` of the fixed-batch $12 N_0 \to 36 N_0$ short-horizon loss drop comes from **tripling optimization steps** (even on the exact same repeated tokens), whereas tripling unique tokens at fixed steps/bs/lr contributes only `1.7%` (`-0.0121` nats, consistent with Muennighoff et al. 2023's $<4$-epoch repetition regime).
+  - `H34A-1` (all 12 cells `SD < 0.03`): **NOT PASSED** (`max_cell_sd = 0.1422` at 648-step `w=96 A_short_1x`, dropping to `0.0043` at `1,944` steps).
+  - `H34A-2` (extending training $3\times$ on repeated data reduces loss): **STRONGLY CONFIRMED** (`20/20` negative, exact $p = 1.91\times 10^{-6}$, path share **`98.3% [96.1%, 99.9%]`** under the scaled WSD schedule).
+  - `H34A-3` (fresh unique tokens at 3 epochs): **NOT CONFIRMED** pooled (`-0.0121 [-0.0295, +0.0052]` nats, `14/20`, $p = 0.159$; note that this CI does not establish practical equivalence at a narrow margin, and `w=96` shows `-0.0236 [-0.0324, -0.0149]`, `5/5`, $p=0.0625$).
 
 ---
 
@@ -54,18 +55,15 @@ Smooth constant-aspect-ratio `NonAttentionCausalConvLM` (`w ∈ {96, 128, 160, 1
 | `224` (`7`) | `4.298M` | `1.84M` $\to$ `3.67M` | `5.1553` | `5.1321` | **`-0.0232`** (`[-0.0400, -0.0064]`, `3/3`) |
 | **Pooled (`15` pairs)** | — | — | — | — | **`-0.0334`** (`[-0.0381, -0.0286]`, **`15/15`**, $p = 6.10\times 10^{-5}$) |
 
-### Continuous $c \in [0, 1]$ Profile & Untruncated $B = 1{,}000$ Bootstrap 95% CIs
+### Strictly Nested LOWO Cross-Tie OOS Prediction (Zero Selection Leakage) & Descriptive Continuous $c$ Profile
 
-| Model / Estimator | $\hat{c}$ | Pooled Free-$E$ RMSE | Pooled Fixed-$E$ RMSE | **Strictly OOS Cross-Tie RMSE (Fixed-$E$ / Free-$E$)** | **$B=1{,}000$ 95% Bootstrap CI on $c$** |
-|---|---:|---:|---:|---|---|
-| **`c = 0.00` ($N_{\text{nonemb}}$)** | `0.0000` | `0.0177` | `0.0177` | `0.0342` / `0.0344` | — |
-| `c = 0.04` (Exp 33 grid point) | `0.0400` | `0.0105` | `0.0109` | `0.0185` / `0.0194` | — |
-| **Continuous $\hat{c}$ (Free-$E$)** | **`0.0576`** | **`0.0096`** | `0.0103` | `0.0159` (`\hat{c}=0.0599`) / **`0.0175`** (`\hat{c}=0.0568`) | Wild **`[0.0402, 0.0749]`**; Width-cluster **`[0.0258, 0.0924]`** (`0%` at `0`, max `0.0924`) |
-| **Continuous $\hat{c}$ (Fixed-$E$)** | **`0.0549`** | — | **`0.0103`** | **`0.0159`** (`\hat{c}=0.0599`) | Wild **`[0.0396, 0.0705]`** (`0%` at `0`, max `0.0798`) |
-| **`c = 1.00` ($N_{\text{total}}$)** | `1.0000` | `0.1117` | `0.1120` | **`0.2435` / `0.2800`** (`7.13×` / `8.14×` worse than `c=0`; **`15.32×`** worse than $\hat{c}$) | — |
+| Model / Estimator | $\hat{c}$ | Pooled Free-$E$ RMSE | Fixed-Comparator Cross-Tie RMSE | **Strictly Nested LOWO Cross-Tie RMSE** | **$B=1{,}000$ Unclustered Wild 95% CI on $c$** |
+|---|---:|---:|---:|---:|---|
+| **`c = 0.00` ($N_{\text{nonemb}}$)** | `0.0000` | `0.0177` | `0.0342` | **`0.0364`** | — |
+| **`c = 0.04` (fixed comparator)** | `0.0400` | `0.0105` | `0.0185` | **`0.0205`** | — |
+| **Continuous $\hat{c}$ (nested / profile)** | **`0.0576`** (profile) | **`0.0096`** | `0.0159` *(in-selection)* | **`0.0254`** *(inner $\hat{c} \in [0.0568, 0.0680]$)* | **`[0.0402, 0.0749]`** (free-$E$); `[0.0396, 0.0705]` (fixed-$E$) |
+| **`c = 1.00` ($N_{\text{total}}$)** | `1.0000` | `0.1117` | **`0.2435`** (`7.13×` vs `c=0`) | **`0.2347`** (**`6.44×`** vs `c=0`; **`9.24×`** vs nested $\hat{c}$) | — |
 
-- **Preregistered hypothesis verdicts:**
-  - `H34B-1` ($c = 1.0$ fails $\ge 3\times$ OOS): **STRONGLY CONFIRMED** (`7.13×` fixed-$E$ / `8.14×` free-$E$ vs. $c=0$; **`15.32×`** vs. continuous $\hat{c} = 0.0599$).
-  - `H34B-2` (continuous $\hat{c}$ bounded well below `1.0` & honest `c=0` check): **CONFIRMED WITH CLEAN ARCHITECTURAL NUANCE** — on this non-attention gated causal-conv net, untying helps reliably (`-0.0334` nats, `15/15`, $p = 6.10\times 10^{-5}$), and the continuous $B=1{,}000$ 95% CI **`[0.0402, 0.0749]`** (width-clustered **`[0.0258, 0.0924]`**) **excludes BOTH `c = 0` AND `c = 1`**, pinning the non-attention embedding weight tightly to $c \approx 0.055$--$0.060$ (`< 0.10`), in contrast to dense Transformers where $M_{A_V}$'s 95% CI includes `0` (`[0.0000, 0.0234]`).
+- **Cluster-bootstrap & cross-architecture caveats (Round-5 QA):** Because `G = 5` widths provide only `2^5 = 32` width-sign states (and under `G`-level DOF scaling `sqrt(5/1) = 2.236` those 32 states span `[0.0000, 0.1340]`), only the unclustered wild CI (`[0.0402, 0.0749]`, ignoring width-level correlation) excludes `0`. Furthermore, because our dense Transformer (`Exp 24`/`29`) and causal-conv (`Exp 34B`) runs used different vocabularies/schedules, we report the small positive causal-conv estimate ($\hat{c} \approx 0.058$, nested OOS beaten by fixed `c=0.04`: `0.0205` vs `0.0254`) as descriptive evidence that $c=1$ fails severely (`6.44×`–`7.13×` vs $c=0$, `9.24×` vs nested $\hat{c}$, `H34B-1` PASS), without claiming a formally proved causal architecture interaction.
 
-**TLDR-end:** [dark-matter: Exp 34] `90/90` RTX A4000 runs complete (`0` failures): Part 34A isolates `98.3%` pure-step (`-0.7135` nats, `20/20`, $p<10^{-5}$) vs `1.7%` pure unique-token (`-0.0121` nats, $p=0.159$) at identical `(bs, lr)`; Part 34B pins non-attention causal-conv continuous $\hat{c}=0.0576$ (`B=1000` CI `[0.0402, 0.0749]`, width-cluster `[0.0258, 0.0924]`), with `c=1` failing `7.13×`–`15.32×` strictly OOS.
+**TLDR-end:** [dark-matter: Exp 34] `90/90` RTX A4000 runs reconciled post Round-5 QA: Part 34A path-specific shift is `98.3% [96.1%, 99.9%]` from extending training $3\times$ on repeated $12 N_0$ tokens under the scaled WSD schedule (`-0.7135`, `20/20`, exact $p=1.91\times 10^{-6}$) vs `1.7% [0.1%, 3.9%]` from fresh tokens under strictly identical schedule (`-0.0121`, $p=0.158$); Part 34B causal-conv `c=1` fails `6.44×` vs `c=0` (`0.2347` vs `0.0364`) and `9.24×` vs nested continuous $\hat{c}$ (`0.0254`; fixed `c=0.04` `0.0205`), descriptive profile $\hat{c}=0.0576$ (unclustered wild CI `[0.0402, 0.0749]`, `G=5` 32-state caveat disclosed).

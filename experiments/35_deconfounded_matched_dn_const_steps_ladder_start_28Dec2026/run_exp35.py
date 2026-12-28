@@ -170,6 +170,15 @@ def run_control_g35_1(N8: np.ndarray, sd_1d_real: float) -> dict[str, Any]:
         r_40 = test_h0_1d(N40, y40_sim, delta=delta, delta0=0.05, B=150, seed=3000 + i, E_min=1.0)
         if r_40["reject_h0"]:
             t1_1d40 += 1
+    # Synthetic null unanchored bound check at sd_seed=0.005 (se=0.005/sqrt(5)=0.00224) per PREREG G35-1
+    grid_syn = [round(0.01 * k, 2) for k in range(1, 31)]
+    y_null_syn = y_base + rng.normal(0.0, 0.005 / math.sqrt(5.0), size=len(N24))
+    syn_b_iid = invert_test_upper_bound(
+        lambda d0: test_h0_joint(N24, D24, y_null_syn, clusters=None, delta=delta, delta0=d0, B=150, seed=4001, E_min=1.0), grid_syn
+    )
+    syn_b_cl = invert_test_upper_bound(
+        lambda d0: test_h0_joint(N24, D24, y_null_syn, clusters=N24, delta=delta, delta0=d0, B=150, seed=4002, E_min=1.0), grid_syn
+    )
     return dict(
         n_rep=n_rep,
         margin_delta0=0.05,
@@ -178,8 +187,10 @@ def run_control_g35_1(N8: np.ndarray, sd_1d_real: float) -> dict[str, Any]:
         t1_iid=int(t1_iid),
         t1_width_cluster=int(t1_cl),
         t1_1d40_real_sd=int(t1_1d40),
-        pass_g35_1_iid=bool(t1_iid <= 4 and t1_1d40 <= 4),
-        pass_g35_1_width_cluster=bool(t1_cl <= 4),
+        synthetic_null_bound_sd005_iid=syn_b_iid.get("delta_inv95"),
+        synthetic_null_bound_sd005_cluster=syn_b_cl.get("delta_inv95"),
+        pass_g35_1_iid=bool(t1_iid <= 4 and t1_1d40 <= 4 and (syn_b_iid.get("delta_inv95", 99) <= 0.05)),
+        pass_g35_1_width_cluster=bool(t1_cl <= 4 and (syn_b_cl.get("delta_inv95", 99) <= 0.05)),
     )
 
 
@@ -261,22 +272,49 @@ def main() -> None:
     ).sort_values(["w", "D"])
 
     # 3. Whole-width wild-cluster nested LRT at c in {0.0, 0.04, 1.0} on 2D surface (E >= 1.0)
+    # Plus tolerance-guarded p_val (T_obs < 1e-6 with B==0 -> p=1.0) & LOWO joint RMSE (c=0 vs c=1)
+    from part_b_crosscorpus import fit_joint1
     lrt_results = {}
     for c_val in (0.0, 0.04, 1.0):
         Nc24 = df24["N_nonemb"].values + c_val * df24["N_emb"].values
         lrt24 = wild_cluster_lrt(
             Nc24, df24["D"].values, df24["y"].values, df24["w"].values, E_min=1.0, B=199, seed=350 + int(100 * c_val)
         )
+        lrt24["p_val_tol_guarded"] = 1.0 if (lrt24["T_obs"] < 1e-6 and lrt24["f2"]["B"] <= 1e-12) else lrt24["p_val"]
         Nc120 = df120["N_nonemb"].values + c_val * df120["N_emb"].values
         lrt120 = wild_cluster_lrt(
             Nc120, df120["D"].values, df120["y"].values, df120["w"].values, E_min=1.0, B=199, seed=450 + int(100 * c_val)
         )
-        lrt_results[f"c_{c_val:.2f}"] = dict(means_24=lrt24, runs_120=lrt120)
+        lrt120["p_val_tol_guarded"] = 1.0 if (lrt120["T_obs"] < 1e-6 and lrt120["f2"]["B"] <= 1e-12) else lrt120["p_val"]
+        # LOWO-CV joint RMSE holding out all 3 budgets of each width together
+        lowo_errs = []
+        for w_out in widths:
+            tr = df24[df24["w"] != w_out]
+            te = df24[df24["w"] == w_out]
+            f_tr = fit_joint1(tr["N_nonemb"].values + c_val * tr["N_emb"].values, tr["D"].values, tr["y"].values, E_min=1.0)
+            Nc_te = (te["N_nonemb"].values + c_val * te["N_emb"].values) / 1e6
+            D_te = te["D"].values / 1e9
+            yhat_te = f_tr["E"] + f_tr["A"] * (Nc_te ** (-f_tr["alpha"])) + f_tr["G"] * (D_te ** (-f_tr["gamma"]))
+            lowo_errs.extend((te["y"].values - yhat_te).tolist())
+        lrt_results[f"c_{c_val:.2f}"] = dict(
+            means_24=lrt24,
+            runs_120=lrt120,
+            lowo_joint_rmse=math.sqrt(float(np.mean(np.square(lowo_errs)))),
+        )
 
-    # 4. Exact Unanchored Bootstrap Profile-LRT Test-Inversion Bounds Delta_inv,95(delta) at c=0 (E >= 1.0, B=250)
+    # 4. Exact Unanchored Bootstrap Profile-LRT Test-Inversion Bounds Delta_inv,95(delta) at c=0 (B=250)
+    # Note: post-hoc 1D width-cluster bootstrap on n=40 was audited & REJECTED by controls-first gating
+    # (23.3% synthetic Type-I error due to doubling within-width SS in denominator); only calibrated estimators kept.
     grid = [round(0.01 * k, 2) for k in range(1, 51)]
     deltas = [0.35, 0.50, 0.67, 1.00]
-    inv_bounds = dict(joint24_width_cluster={}, joint24_iid={}, oned_r24_n40={}, oned_r24_n40_width_cluster={}, oned_r24_n8={})
+    inv_bounds = dict(
+        joint24_width_cluster={},
+        joint24_iid={},
+        oned_r24_n40={},
+        oned_r24_n40_Emin0={},
+        oned_r24_n8={},
+        oned_r24_n8_Emin0={},
+    )
 
     N24 = df24["N_nonemb"].values
     D24 = df24["D"].values
@@ -285,7 +323,6 @@ def main() -> None:
 
     N40 = df["N_nonemb"].values
     y40 = df["y_r24_cool"].values
-    w40 = df["w"].values
     df8 = df.groupby("w", as_index=False).agg(N_nonemb=("N_nonemb", "first"), y=("y_r24_cool", "mean")).sort_values("w")
 
     for dl in deltas:
@@ -299,11 +336,14 @@ def main() -> None:
         inv_bounds["oned_r24_n40"][key] = invert_test_upper_bound(
             lambda d0, dl=dl: test_h0_1d(N40, y40, delta=dl, delta0=d0, B=250, seed=3503, E_min=1.0), grid
         )
-        inv_bounds["oned_r24_n40_width_cluster"][key] = invert_test_upper_bound(
-            lambda d0, dl=dl: test_h0_1d_cluster(N40, y40, clusters=w40, delta=dl, delta0=d0, B=250, seed=3505, E_min=1.0), grid
+        inv_bounds["oned_r24_n40_Emin0"][key] = invert_test_upper_bound(
+            lambda d0, dl=dl: test_h0_1d(N40, y40, delta=dl, delta0=d0, B=250, seed=3503, E_min=0.0), grid
         )
         inv_bounds["oned_r24_n8"][key] = invert_test_upper_bound(
             lambda d0, dl=dl: test_h0_1d(df8["N_nonemb"].values, df8["y"].values, delta=dl, delta0=d0, B=250, seed=3504, E_min=1.0), grid
+        )
+        inv_bounds["oned_r24_n8_Emin0"][key] = invert_test_upper_bound(
+            lambda d0, dl=dl: test_h0_1d(df8["N_nonemb"].values, df8["y"].values, delta=dl, delta0=d0, B=250, seed=3504, E_min=0.0), grid
         )
 
     # Also check unconstrained-sign B diagnostic & c=0 vs c=1 1D/2D fit RMSE
@@ -343,7 +383,8 @@ def main() -> None:
         ),
         hypotheses=dict(
             H35_1_rms_sd_r24_lt_0015=bool(seed_audit["y_r24_cool"]["rms_sd"] < 0.015),
-            H35_2_c0_null_p_gt_005=bool(lrt_results["c_0.00"]["means_24"]["p_val"] > 0.05),
+            H35_2_c0_null_p_gt_005=bool(lrt_results["c_0.00"]["means_24"]["p_val_tol_guarded"] > 0.05),
+            H35_2_c1_joint_rejects=bool(lrt_results["c_1.00"]["means_24"]["p_val"] < 0.05),
             H35_3_joint_cl_bound_le_005=bool(not math.isnan(b_j24_cl_67) and b_j24_cl_67 <= 0.05),
             H35_3_joint_iid_bound_le_005=bool(not math.isnan(b_j24_iid_67) and b_j24_iid_67 <= 0.05),
             H35_3_oned40_bound_le_005=bool(not math.isnan(b_1d40_67) and b_1d40_67 <= 0.05),

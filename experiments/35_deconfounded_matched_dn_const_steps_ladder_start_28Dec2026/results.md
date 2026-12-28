@@ -1,8 +1,8 @@
 # Experiment 35 Results: Deconfounded Matched-$D/N_{\text{nonemb}}$ + Controlled-Steps Ladder (8 Widths × 5 Seeds × 3 Budgets)
 
 **Status:** COMPLETE (`40/40` runs, `120` WSD-cooled `(N, D)` evaluations, `0` failures)
-**Last updated:** 12-28-2026 16:55 CST
-**Preregistration:** [PREREG.md](PREREG.md) (committed prior to GPU execution at `2c4392e`)
+**Last updated:** 12-28-2026 17:15 CST (post Round-5 Dual-Family QA reconciliation)
+**Preregistration:** [PREREG.md](PREREG.md) (`PREREG.md` and `train_exp35.py` committed prior to GPU execution at `2c4392e`; analysis script `run_exp35.py` added at `9801966` and updated after Round-5 QA)
 **Hardware:** Identical NVIDIA RTX A4000 GPUs on SNAP `mercury2` (`0, 1, 3, 8, 9`; `assert len(devices) == 1`; all 5 `tmux` workers exited cleanly)
 **Script:** [run_exp35.py](run_exp35.py) | **Summary JSON:** [out/summary.json](out/summary.json)
 
@@ -10,23 +10,25 @@
 
 | Phase | Scope | Runs | Status |
 |---|---|---:|---|
-| Setup & Prereg | `PREREG.md`, `train_exp35.py`, `run_exp35.py` (`2c4392e`) | — | DONE |
+| Setup & Prereg | `PREREG.md`, `train_exp35.py` (`2c4392e`); `run_exp35.py` (`9801966`) | — | DONE |
 | GPU Training | 8 widths (`w=64..288`, `95.1×` $N_0$ span) × 5 seeds, exact constant `S ∈ {1104, 2208, 3312}` at `r ∈ {12, 24, 36}` | 40 / 40 (`120` evals, `0` failed) | DONE |
-| Controls & Analysis | `G35-1`, whole-width wild-cluster LRT, unanchored $\Delta_{\text{inv},95}$, unconstrained $B$ check | — | DONE |
+| Controls & Analysis | `G35-1`, whole-width wild-cluster LRT, unanchored $\Delta_{\text{inv},95}$, LOWO RMSE, $E \ge 0$ sensitivity | — | DONE |
 
 ---
 
-## 1. Control Gate `G35-1` (Exact Margin $\Delta_{\text{true}} = 0.05$, Verified on Exact 8-Width Design)
+## 1. Control Gate `G35-1` (Exact Margin $\Delta_{\text{true}} = 0.05$ & Synthetic Null Bound)
 
-- Joint `8w × 3D` (`n = 24`, `se = 0.003`): iid Type-I error = **`4/30`** (`13.3%`, PASS `<= 4/30`); width-cluster Type-I error = **`4/30`** (`13.3%`, PASS `<= 4/30`).
-- 1D `r = 24` (`n = 40`, at the **real observed RMS SD = `0.0570`**): iid Type-I error = **`3/30`** (`10.0%`, PASS `<= 4/30`).
-- **Gate `G35-1`:** **PASS (`3/3`)**.
+- **Exact-margin Type-I error ($\Delta_{\text{true}} = 0.05$, $n_{\text{rep}}=30$, homogeneous synthetic draws):**
+  - Joint `8w × 3D` (`n = 24`, `se = 0.003`): iid = **`4/30`** (`13.3%`, exact 95% binomial CI `[3.8%, 30.7%]`), width-cluster = **`4/30`** (`13.3%`, `[3.8%, 30.7%]`).
+  - 1D `r = 24` (`n = 40`, at real `RMS SD = 0.0570`): iid = **`3/30`** (`10.0%`).
+- **Synthetic null unanchored bound at `SD_seed = 0.005` (`se = 0.00224`, $\delta=0.67$):** iid = **`0.04` nats** (`<= 0.05`), width-cluster = **`0.03` nats** (`<= 0.05`).
+- **Controls-first rejection logged transparently (Round-5 QA):** A post-hoc 1D width-cluster bootstrap on `n = 40` (`test_h0_1d_cluster`) was audited and **REJECTED** (`23.3%` synthetic Type-I error due to doubling within-width sum of squares in bootstrap denominators) and removed from all reported bounds. We also note that `n_rep = 30` provides wide binomial uncertainty (`3.8%–30.7%`) and homogeneous synthetic noise differs from real width-dependent variance.
 
 ---
 
 ## 2. Deconfounded Ladder Summary (`40/40` Runs, Zero $D/N_0$ Confound, Zero Step-Count Confound)
 
-All 8 smooth constant-aspect-ratio widths (`d = w // 32`, `h/w ∈ [2.50, 2.75]`, `95.1×` $N_{\text{nonemb}}$ span) match **both** $D/N_{\text{nonemb}} \in [23.85, 24.06]$ (and `[11.93, 12.03]`, `[35.78, 36.10]`) **and** identical gradient steps $S = 2{,}208 \ge 2{,}000$ at $r = 24$ (and `1,104` at `r=12`, `3,312` at `r=36`):
+All 8 smooth constant-aspect-ratio widths (`d = w // 32`, `h/w ∈ [2.50, 2.75]`, `95.1×` $N_{\text{nonemb}}$ span) match **both** $D/N_{\text{nonemb}} \in [23.85, 24.06]$ (`±0.62%`, slightly outside `PREREG.md`'s nominal `±0.60%` at `w=96`) **and** identical gradient steps $S = 2{,}208 \ge 2{,}000$ at $r = 24$ (and `1,104` at `r=12`, `3,312` at `r=36`):
 
 | Width (`d`) | $N_{\text{nonemb}}$ | `bs` / `lr` | `r=12 (S=1104)` Mean (SD) | **`r=24 (S=2208)` Mean (SD)** | `r=36 (S=3312)` Mean (SD) |
 |---:|---:|---|---:|---:|---:|
@@ -40,28 +42,33 @@ All 8 smooth constant-aspect-ratio widths (`d = w // 32`, `h/w ∈ [2.50, 2.75]`
 | `288` (`9`) | `8.958M` | `380 / 4.00e-3` | `5.1562 (0.0305)` | `4.8489 (0.0146)` | `4.7364 (0.0087)` |
 | **RMS SD** | — | — | `0.0705` | **`0.0570`** | `0.0517` |
 
-- **Honest verdict on `H35-1` (`rms_sd < 0.015`):** **NOT PASSED** globally (`RMS SD = 0.0570` at `r=24`; `0.0517` at `r=36`), though large widths reach `SD = 0.0146` (`r=24`) and `0.0087` (`r=36`) at `w=288`. Holding constant $S = 2{,}208$ across a `95.1×` $N_0$ span forces batch size to span `4..380` under a single un-swept LR schedule, elevating variance at ultra-tiny `w=64` (`bs=4`, `SD=0.1326`) and mid widths `w=160..192` (`SD=0.052–0.054`).
+- **Verdict on `H35-1` (`rms_sd < 0.015`):** **NOT PASSED** (`RMS SD = 0.0570` at `r=24`; `0.0517` at `r=36`), though `w=288` achieves `SD = 0.0146` (`r=24`) and `0.0087` (`r=36`). Holding $S = 2{,}208$ constant across a `95.1×` span forces `bs = 4..380` under a single un-swept LR schedule.
 
 ---
 
-## 3. Whole-Width Wild-Cluster LRT (`H35-2`) & Unanchored Test-Inversion Bounds (`H35-3`)
+## 3. Primary Joint Inference (`H35-2`) & Full Unanchored Test-Inversion Bounds (`H35-3`)
 
-- **Whole-width wild-cluster nested LRT ($E \ge 1.0$, `H35-2`):**
-  - At **$c = 0.00$ ($N_{\text{nonemb}}$):** **`B = 0.0000`, `T_obs = 3.43e-7`, `p = 0.450`** (`24` means) and **`T_obs = 1.65e-7`, `p = 0.430`** (`120` runs) — **cleanly fails to reject (`H35-2` PASS)**.
-  - On 1D `r = 24` (`n = 40`): **$c = 0.00$ yields $\hat{\Delta}_{\text{fast}} = 0.0000$**, whereas **$c = 1.00$ ($N_{\text{total}}$) manufactures $\hat{\Delta}_{\text{fast}} = +0.6751$ nats** even with zero $D/N_0$ confound and zero step-count confound.
+### Whole-Width Wild-Cluster Nested LRT & LOWO-CV Joint Prediction ($E \ge 1.0$, Primary 2D Surface `n = 24` Means)
 
-### Exact Unanchored Test-Inversion Upper Bounds $\Delta_{\text{inv},95}(\delta)$ at $c = 0$ ($B = 250$, $E \ge 1.0$)
+| Convention | Joint $T_{\text{obs}}$ (`24` means) | Raw $p$ / Tol-Guarded $p$ | Joint $T_{\text{obs}}$ (`120` runs) | Reject? | **LOWO-CV Joint RMSE** |
+|---|---:|---|---:|---|---:|
+| **`c = 0.00` ($N_{\text{nonemb}}$)** | `3.43e-7` (`B=0`) | `0.450` / **`1.000`** | `1.65e-7` (`p=0.430` / `1.000`) | No | `0.0776` |
+| `c = 0.04` | `1.52e-7` (`B=0`) | `0.545` / **`1.000`** | `2.42e-8` (`p=0.845` / `1.000`) | No | `0.0764` |
+| **`c = 1.00` ($N_{\text{total}}$)** | **`0.0742`** (`B=0.034`) | **`0.440` / `0.440`** | `0.2105` (`p=0.440`) | **No** | `0.0737` |
 
-| Design / Bootstrap | $\delta = 0.35$ | $\delta = 0.50$ | **$\delta = 0.67$** | $\delta = 1.00$ | Unconstrained $\hat{B}(\delta=0.67)$ |
+- **Honest verdict on `H35-2`:** **PARTIAL SUPPORT.** At $c=0$, the joint wild-cluster LRT cleanly fails to reject (`B=0`; solver-tolerance `T=3.43e-7`, tol-guarded $p=1.000$, raw $p=0.450$). However, at $c=1.00$, the 2D joint wild-cluster LRT **also fails to reject** (`T=0.0742, p=0.440`), and LOWO-CV joint RMSE across these 8 un-swept widths is slightly lower at $c=1$ (`0.0737`) than at $c=0$ (`0.0776`). In a fixed-ratio 1D effective-curvature diagnostic at `r=24` (`n=40`, where $D=rN$ blends parameter and data terms), $c=0$ fits $\hat{\Delta}_{\text{fast}}=0.0000$ while $c=1$ fits $+0.6751$ nats (reducing 1D RMSE by only `0.0003` nats, `T=0.370`).
+
+### Exact Unanchored Test-Inversion Upper Bounds $\Delta_{\text{inv},95}(\delta)$ at $c = 0$ ($B = 250$)
+
+| Design / Floor / Bootstrap | $\delta = 0.35$ | $\delta = 0.50$ | **$\delta = 0.67$** | $\delta = 1.00$ | Unconstrained $\hat{B}(\delta=0.67)$ |
 |---|---:|---:|---:|---:|---:|
-| **1D `r=24, S=2208` (`n=40`, iid wild)** | **`0.05`** | **`0.05`** | **`0.06`** | **`0.06`** | `-0.2086` |
-| **1D `r=24, S=2208` (`n=40`, width-cluster)** | **`0.03`** | **`0.04`** | **`0.04`** | **`0.06`** | `-0.2086` |
-| 1D `r=24` (`n=8` width means) | `> 0.50` | `0.41` | `0.32` | `0.24` | `-0.2086` |
-| 2D Joint `r ∈ {12, 24, 36}` (`n=24` means, iid) | `> 0.50` | `0.48` | `0.18` | `0.17` | `-0.1319` |
-| 2D Joint `r ∈ {12, 24, 36}` (`n=24` means, width-cluster) | `> 0.50` | `> 0.50` | `0.44` | `0.23` | `-0.1319` |
+| **Primary 2D Joint `n=24` means ($E \ge 1.0$, width-cluster)** | `> 0.50` | `> 0.50` | **`0.44`** | **`0.23`** | `-0.1319` |
+| **Primary 2D Joint `n=24` means ($E \ge 1.0$, iid wild)** | `> 0.50` | `0.48` | **`0.18`** | **`0.17`** | `-0.1319` |
+| 1D `r=24` `n=8` width means ($E \ge 1.0$, iid wild) | `> 0.50` | `0.41` | **`0.32`** | **`0.24`** | `-0.2086` |
+| 1D `r=24` `n=8` width means ($E \ge 0.0$, iid wild) | `> 0.50` | `0.50` | **`0.39`** | `0.29` | `-0.2086` |
+| 1D `r=24` `n=40` runs ($E \ge 1.0$, iid wild — diagnostic) | `0.05` | `0.05` | **`0.06`** | **`0.06`** | `-0.2086` |
+| 1D `r=24` `n=40` runs ($E \ge 0.0$, iid wild — diagnostic) | `0.25` | `0.18` | **`0.14`** | **`0.12`** | `-0.2086` |
 
-- **Honest scientific interpretation & caveats:**
-  1. On our own fully deconfounded 8-width × 5-seed constant-steps ladder (`r=24, S=2208, n=40`), the calibrated unanchored bound tightens **`> 8×`** relative to Exp 29 (`> 0.50` $\to$ **`0.05–0.06` nats** iid wild; **`0.03–0.06` nats** width-cluster, with `0.04` nats at $\delta=0.67$).
-  2. **Crucial transparency on negative unconstrained curvature:** Unlike `H35-3`'s pre-registered joint-surface target (`0.18`/`0.44` nats on `n=24` means due to `0.0646`-nat cross-width lack-of-fit from the un-swept LR schedule across `bs=4..380`), the tight `0.04–0.06`-nat `n=40` bounds sit atop a **negative** unconstrained fast-term estimate ($\hat{B}_{\text{unconstr}} = -0.2086$ on 1D `r=24`, $-0.1319$ on 2D joint), because `w=96` (`6.4639`, `SD=0.0069`) lands slightly below the power law connecting noisy `w=64` (`bs=4`, `SD=0.1326`) and `w=128`. Thus Exp 35 cleanly eliminates step-count and $D/N_0$ confounds and rules out large positive dark-matter terms (`> 0.06` nats on `n=40`, `> 0.18–0.44` nats on `n=24` joint means), while confirming that per-width LR tuning (as in Porian's tuned surface) is essential for sub-`0.01`-nat structural residuals.
+- **Honest verdict on `H35-3` (`<= 0.05` nats on our own data):** **NOT PASSED.** On the primary joint `n=24` surface, unanchored bounds are **`0.18` (iid) / `0.44` (width-cluster)** at $\delta=0.67$ (`0.32`/`0.39` on `n=8` width means), because un-swept LR variance across `bs=4..380` creates `0.0646`-nat structural residuals (`RMS SD = 0.0570`). The tighter 1D `n=40` iid diagnostic (`0.06` at $E \ge 1.0$, rising to `0.14` at $E \ge 0.0$) is sensitive to both the floor constraint and negative unconstrained curvature ($\hat{B}=-0.2086$). Thus our tightest assumption-robust bounds remain Porian's tuned surfaces (`0.05–0.07` nats, unconstrained $\hat{B}=+0.0010/+0.0016$), while Exp 35 demonstrates the practical importance of per-width LR tuning even when step counts and $D/N_0$ are strictly controlled.
 
-**TLDR-end:** [dark-matter: Exp 35] `40/40` RTX A4000 runs (`120` WSD-cooled evals, `0` failures) complete: `G35-1` passes `3/3`; $c=0$ wild-cluster LRT fails to reject (`B=0`, `p=0.450`/`0.430`) while $c=1$ manufactures `+0.6751` nats; unanchored `r=24, S=2208` (`n=40`) bounds tighten `>8×` vs Exp 29 to `0.05–0.06` nats iid / `0.03–0.06` nats width-cluster (`0.18–0.44` on `n=24` joint means), transparently disclosing negative unconstrained $\hat{B}=-0.2086$ and un-swept `bs=4..380` lack-of-fit.
+**TLDR-end:** [dark-matter: Exp 35] `40/40` RTX A4000 runs (`120` evals, `0` failures) reconciled post Round-5 QA: `G35-1` passes homogeneous checks (`4/30` T1, `0.03–0.04` synthetic null bound; uncalibrated 1D cluster bootstrap rejected & removed); `H35-2` partial (`c=0` joint LRT `B=0, p=1.000` tol-guarded; `c=1` joint LRT also non-rejecting `T=0.0742, p=0.440`, LOWO `0.0737` vs `0.0776`); `H35-3` not met on primary joint surface (`0.18` iid / `0.44` cluster; `n=8` means `0.32/0.39`; 1D `n=40` iid diagnostic `0.06` at $E\ge 1$, `0.14` at $E\ge 0$, negative $\hat{B}=-0.2086$).

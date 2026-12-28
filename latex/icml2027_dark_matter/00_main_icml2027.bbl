@@ -7,57 +7,55 @@
 
 \bibitem[Besiroglu et~al.(2024)Besiroglu, Erdil, Barnett, and
   You]{besiroglu2024chinchilla}
-Tamay Besiroglu, Ege Erdil, Matthew Barnett, and Josh You.
+Besiroglu, T., Erdil, E., Barnett, M., and You, J.
 \newblock Chinchilla scaling: A replication attempt.
 \newblock \emph{arXiv preprint arXiv:2404.10102}, 2024.
 
 \bibitem[Biderman et~al.(2023)Biderman, Schoelkopf, Anthony, Bradley, O'Brien,
   Hallahan, Khan, Purohit, Prashanth, Raff, Skowron, Sutawika, and
   Wal]{biderman2023pythia}
-Stella Biderman, Hailey Schoelkopf, Quentin~Gregory Anthony, Herbie Bradley,
-  Kyle O'Brien, Eric Hallahan, Mohammad~Aflah Khan, Shivanshu Purohit,
-  USVSN~Sai Prashanth, Edward Raff, Aviya Skowron, Lintang Sutawika, and Oskar
-  van~der Wal.
+Biderman, S., Schoelkopf, H., Anthony, Q.~G., Bradley, H., O'Brien, K.,
+  Hallahan, E., Khan, M.~A., Purohit, S., Prashanth, U.~S., Raff, E., Skowron,
+  A., Sutawika, L., and Wal, O. v.~d.
 \newblock Pythia: A suite for analyzing large language models across training
   and scaling.
 \newblock In \emph{International Conference on Machine Learning (ICML)}, 2023.
 
 \bibitem[Brown et~al.(2020)Brown, Mann, Ryder, Subbiah, Kaplan, Dhariwal,
   Neelakantan, Shyam, Sastry, Askell, et~al.]{brown2020language}
-Tom Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared~D. Kaplan,
-  Prafulla Dhariwal, Arvind Neelakantan, Pranav Shyam, Girish Sastry, Amanda
-  Askell, et~al.
+Brown, T., Mann, B., Ryder, N., Subbiah, M., Kaplan, J.~D., Dhariwal, P.,
+  Neelakantan, A., Shyam, P., Sastry, G., Askell, A., et~al.
 \newblock Language models are few-shot learners.
 \newblock In \emph{Advances in Neural Information Processing Systems
   (NeurIPS)}, volume~33, 2020.
 
 \bibitem[Caballero et~al.(2023)Caballero, Gupta, Rish, and
   Krueger]{caballero2023broken}
-Ethan Caballero, Kshitij Gupta, Irina Rish, and David Krueger.
+Caballero, E., Gupta, K., Rish, I., and Krueger, D.
 \newblock Broken neural scaling laws.
 \newblock In \emph{International Conference on Learning Representations
   (ICLR)}, 2023.
 
 \bibitem[Cameron et~al.(2008)Cameron, Gelbach, and
   Miller]{cameron2008bootstrap}
-A.~Colin Cameron, Jonah~B. Gelbach, and Douglas~L. Miller.
+Cameron, A.~C., Gelbach, J.~B., and Miller, D.~L.
 \newblock Bootstrap-based improvements for inference with clustered errors.
 \newblock \emph{The Review of Economics and Statistics}, 90\penalty0
   (3):\penalty0 414--427, 2008.
 
 \bibitem[Choshen et~al.(2024)Choshen, Zhang, and Andreas]{hitchhikers2024}
-Leshem Choshen, Yang Zhang, and Jacob Andreas.
+Choshen, L., Zhang, Y., and Andreas, J.
 \newblock A hitchhiker's guide to scaling law estimation.
 \newblock \emph{arXiv preprint arXiv:2410.11840}, 2024.
 
-\bibitem[Davidson and Flachaire(2008)]{davidson2008wild}
-Russell Davidson and Emmanuel Flachaire.
+\bibitem[Davidson \& Flachaire(2008)Davidson and Flachaire]{davidson2008wild}
+Davidson, R. and Flachaire, E.
 \newblock The wild bootstrap, tamed at last.
 \newblock \emph{Journal of Econometrics}, 146\penalty0 (1):\penalty0 162--169,
   2008.
 
-\bibitem[Efron and Morris(1973)]{efron1973stein}
-Bradley Efron and Carl Morris.
+\bibitem[Efron \& Morris(1973)Efron and Morris]{efron1973stein}
+Efron, B. and Morris, C.
 \newblock Stein's estimation rule and its competitors---an empirical bayes
   approach.
 \newblock \emph{Journal of the American Statistical Association}, 68\penalty0
@@ -67,38 +65,37 @@ Bradley Efron and Carl Morris.
   Rutherford, Casas, Hendricks, Welbl, Clark, Hennigan, Noland, Millican,
   Driessche, Damoc, Guy, Osindero, Simonyan, Elsen, Rae, Vinyals, and
   Sifre]{hoffmann2022training}
-Jordan Hoffmann, Sebastian Borgeaud, Arthur Mensch, Elena Buchatskaya, Trevor
-  Cai, Eliza Rutherford, Diego de~Las Casas, Lisa~Anne Hendricks, Johannes
-  Welbl, Aidan Clark, Tom Hennigan, Eric Noland, Katie Millican, George van~den
-  Driessche, Bogdan Damoc, Aurelia Guy, Simon Osindero, Karen Simonyan, Erich
-  Elsen, Jack~W. Rae, Oriol Vinyals, and Laurent Sifre.
+Hoffmann, J., Borgeaud, S., Mensch, A., Buchatskaya, E., Cai, T., Rutherford,
+  E., Casas, D. d.~L., Hendricks, L.~A., Welbl, J., Clark, A., Hennigan, T.,
+  Noland, E., Millican, K., Driessche, G. v.~d., Damoc, B., Guy, A., Osindero,
+  S., Simonyan, K., Elsen, E., Rae, J.~W., Vinyals, O., and Sifre, L.
 \newblock Training compute-optimal large language models.
 \newblock In \emph{Advances in Neural Information Processing Systems
   (NeurIPS)}, volume~35, 2022.
 
 \bibitem[Kaplan et~al.(2020)Kaplan, McCandlish, Henighan, Brown, Chess, Child,
   Gray, Radford, Wu, and Amodei]{kaplan2020scaling}
-Jared Kaplan, Sam McCandlish, Tom Henighan, Tom~B. Brown, Benjamin Chess, Rewon
-  Child, Scott Gray, Alec Radford, Jeffrey Wu, and Dario Amodei.
+Kaplan, J., McCandlish, S., Henighan, T., Brown, T.~B., Chess, B., Child, R.,
+  Gray, S., Radford, A., Wu, J., and Amodei, D.
 \newblock Scaling laws for neural language models.
 \newblock \emph{arXiv preprint arXiv:2001.08361}, 2020.
 
 \bibitem[Muennighoff et~al.(2023)Muennighoff, Rush, Barak, Scao, Piktus, Tazi,
   Pyysalo, Wolf, and Raffel]{muennighoff2023scaling}
-Niklas Muennighoff, Alexander~M. Rush, Boaz Barak, Teven~Le Scao, Aleksandra
-  Piktus, Nouamane Tazi, Sampo Pyysalo, Thomas Wolf, and Colin Raffel.
+Muennighoff, N., Rush, A.~M., Barak, B., Scao, T.~L., Piktus, A., Tazi, N.,
+  Pyysalo, S., Wolf, T., and Raffel, C.
 \newblock Scaling data-constrained language models.
 \newblock \emph{Advances in Neural Information Processing Systems (NeurIPS)},
   36, 2023.
 
-\bibitem[Pearce and Song(2024)]{pearce2024reconciling}
-Tim Pearce and Jinyeop Song.
+\bibitem[Pearce \& Song(2024)Pearce and Song]{pearce2024reconciling}
+Pearce, T. and Song, J.
 \newblock Reconciling kaplan and chinchilla scaling laws.
 \newblock In \emph{Transactions on Machine Learning Research (TMLR)}, 2024.
 
 \bibitem[Porian et~al.(2024)Porian, Wortsman, Jitsev, Schmidt, and
   Carmon]{porian2024resolving}
-Tomer Porian, Mitchell Wortsman, Jenia Jitsev, Ludwig Schmidt, and Yair Carmon.
+Porian, T., Wortsman, M., Jitsev, J., Schmidt, L., and Carmon, Y.
 \newblock Resolving discrepancies in compute-optimal scaling of language
   models.
 \newblock In \emph{Advances in Neural Information Processing Systems
@@ -106,8 +103,8 @@ Tomer Porian, Mitchell Wortsman, Jenia Jitsev, Ludwig Schmidt, and Yair Carmon.
 
 \bibitem[Yang et~al.(2022)Yang, Hu, Babuschkin, Sidor, Liu, Farhi, Ryder,
   Pachocki, Chen, and Gao]{yang2022tensor}
-Greg Yang, Edward~J. Hu, Igor Babuschkin, Szymon Sidor, Xiaodong Liu, David
-  Farhi, Nick Ryder, Jakub Pachocki, Weizhu Chen, and Jianfeng Gao.
+Yang, G., Hu, E.~J., Babuschkin, I., Sidor, S., Liu, X., Farhi, D., Ryder, N.,
+  Pachocki, J., Chen, W., and Gao, J.
 \newblock Tensor programs v: Tuning large neural networks via zero-shot
   hyperparameter transfer.
 \newblock In \emph{International Conference on Learning Representations

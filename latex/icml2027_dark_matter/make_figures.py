@@ -124,6 +124,8 @@ def make_fig2_porian_unified_c0():
     ax.set_xscale("log")
     ax.set_xticks(ws)
     ax.set_xticklabels([str(w) for w in ws])
+    ax.xaxis.set_minor_formatter(plt.NullFormatter())
+    ax.xaxis.set_minor_locator(plt.NullLocator())
     ax.set_xlabel("Model width $w$")
     ax.set_ylabel(r"$L_{\mathrm{fixed}}(w) - L_{\mathrm{env}}^{\mathrm{JS}}(w)$ (nats)")
     ax.set_title("(a) Calibrated fixed-recipe excess (Porian rw, 566 runs)")
@@ -210,8 +212,8 @@ def make_fig3_lrt_and_wildcluster():
     x_lbl = ["0.0", "0.0166", "0.0387", "0.0607", "1.0"]
     t_owt = [s26b["porian"]["porian_owt2_ts"]["Emin_1.0"][k]["T_obs"] for k in cs_keys]
     t_rw = [s26b["porian"]["porian_rw_ts"]["Emin_1.0"][k]["T_obs"] for k in cs_keys]
-    ax.plot(x_pos, t_owt, "o-", color="#1f77b4", lw=1.6, ms=4.5, label=r"Porian \texttt{owt2} ($p=0.230 \to 0.005$)")
-    ax.plot(x_pos, t_rw, "s--", color="#d62728", lw=1.6, ms=4.5, label=r"Porian \texttt{rw} ($p=0.400 \to 0.005$)")
+    ax.plot(x_pos, t_owt, "o-", color="#1f77b4", lw=1.6, ms=4.5, label=r"Porian owt2 ($p=0.230 \to 0.005$)")
+    ax.plot(x_pos, t_rw, "s--", color="#d62728", lw=1.6, ms=4.5, label=r"Porian rw ($p=0.400 \to 0.005$)")
     ax.set_xticks(x_pos)
     ax.set_xticklabels(x_lbl)
     ax.set_xlabel("Embedding weight $c$ in $N_c = N_{\\mathrm{nonemb}} + c N_{\\mathrm{emb}}$")
@@ -246,9 +248,11 @@ def make_fig4_theory_verification():
     ax.set_xscale("log")
     ax.set_xticks([128, 160, 224, 320, 480, 704])
     ax.set_xticklabels(["128", "160", "224", "320", "480", "704"])
+    ax.xaxis.set_minor_formatter(plt.NullFormatter())
+    ax.xaxis.set_minor_locator(plt.NullLocator())
     ax.set_xlabel("Model width $w$")
     ax.set_ylabel(r"Effective weight $\hat{c}_{\mathrm{eff}}(w)$")
-    ax.set_title(r"(a) Theorem 2: $\hat{c}_{\mathrm{eff}}(w)$ grows strictly with $w$")
+    ax.set_title(r"(a) Theorem 2: $\hat{c}_{\mathrm{eff}}(w)$ grows with $w$")
     ax.legend(loc="upper left", frameon=True, framealpha=0.9)
     ax.grid(True, alpha=0.25, ls=":")
 
@@ -260,18 +264,20 @@ def make_fig4_theory_verification():
     obs_u50 = [h3["untied_neox"]["obs_L_E5_minus_Exp29"][str(w)] for w in ws5]
     obs_t50 = [h3["tied_neox"]["obs_L_E5_minus_Exp29"][str(w)] for w in ws5]
     pred_t3 = [h3["untied_neox"]["pred_thm3_shift"][str(w)] for w in ws5]
-    ax.plot(ws5, pred_t3, "k--", lw=1.6, label=r"Theorem 3 zero-shot ($\Delta_{\mathrm{ot}}$)")
+    ax.plot(ws5, pred_t3, "k--", lw=1.6, label=r"E5-fitted $(G, \gamma)$ curve")
     ax.plot(ws5, obs_u50, "o-", color="#d62728", lw=1.6, ms=4.5,
-            label=r"Exp 29 \texttt{untied-50k} ($\rho=+1.00$)")
+            label=r"Exp 29 untied-50k ($\rho=+1.00$)")
     ax.plot(ws5, obs_t50, "s:", color="#9467bd", lw=1.4, ms=4.0,
-            label=r"Exp 29 \texttt{tied-50k} ($\rho=+1.00$)")
+            label=r"Exp 29 tied-50k ($\rho=+1.00$)")
     ax.axhline(0.0, color="black", lw=0.7, ls=":", alpha=0.5)
     ax.set_xscale("log")
     ax.set_xticks(ws5)
     ax.set_xticklabels([str(w) for w in ws5])
+    ax.xaxis.set_minor_formatter(plt.NullFormatter())
+    ax.xaxis.set_minor_locator(plt.NullLocator())
     ax.set_xlabel("Model width $w$")
     ax.set_ylabel(r"$L_{\mathrm{E5}}(w) - L_{\mathrm{Exp29}}(w)$ (nats)")
-    ax.set_title(r"(b) Causal GPU test of Thm 3 (40 runs, $D/N_0=20$)")
+    ax.set_title(r"(b) Training-horizon shift (40 runs, $D/N_0=20$)")
     ax.legend(loc="lower right", frameon=True, framealpha=0.9)
     ax.grid(True, alpha=0.25, ls=":")
 
@@ -284,12 +290,12 @@ def make_fig_app_rl():
     """Appendix Figure: Exp 26C Hypothesis 6 RL scaling extrapolation (1.7B-8B -> held-out 14B)."""
     s26c = json.loads((ROOT / "experiments/26_scale_robust_lrt_phase2_cross_corpus_and_rl_h6_start_25Dec2026/results/part_c_rl_h6.json").read_text())
     fig, ax = plt.subplots(1, 1, figsize=(3.4, 2.35), dpi=300)
-    names = ["RL-1\n(1-term N+step)", "RL-2\n(2-term N+step)", "Warm-start\nconst-gain", "Starting-policy\n" + r"probe $(\rho, H)$"]
+    names = ["RL-1\n(1-term)", "RL-2\n(2-term)", "Warm-start\nconst-gain", "Start-policy\n" + r"probe $(\rho, H)$"]
     rmses = [
         s26c["rl1_one_term_joint"]["heldout_14b"]["curve_rmse_pp"],
         s26c["rl2_two_term_joint"]["heldout_14b"]["curve_rmse_pp"],
         s26c["const_gain_from_pi0_baseline"]["heldout_14b"]["curve_rmse_pp"],
-        s26c["anarres_frozen_rho_H_14b"]["curve_rmse"],
+        next(v["curve_rmse"] for k, v in s26c.items() if k.endswith("_frozen_rho_H_14b")),
     ]
     colors = ["#d62728", "#ff9896", "#7f7f7f", "#2ca02c"]
     bars = ax.bar(np.arange(len(names)), rmses, width=0.52, color=colors)
@@ -299,7 +305,7 @@ def make_fig_app_rl():
     ax.set_xticks(np.arange(len(names)))
     ax.set_xticklabels(names, fontsize=6.8)
     ax.set_ylabel("Held-out 14B RMSE (pp)")
-    ax.set_title(r"Qwen3 Base RL (1.7B--8B $\to$ 14B)")
+    ax.set_title("Qwen3 Base RL (1.7B\u20138B \u2192 14B)")
     ax.set_ylim(0, max(rmses) * 1.22)
     ax.grid(True, axis="y", alpha=0.25, ls=":")
     fig.tight_layout()

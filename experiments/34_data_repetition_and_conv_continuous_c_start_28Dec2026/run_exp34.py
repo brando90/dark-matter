@@ -180,6 +180,49 @@ def bootstrap_continuous_c(
     )
 
 
+def nested_lowo_crosstie_rmse(db: pd.DataFrame, E_fixed: float = 1.8) -> dict[str, Any]:
+    """Nested leave-one-width-out cross-tie RMSE (outer held-out width, inner c optimization) — zero selection leakage."""
+    widths = sorted(db["w"].unique().tolist())
+    errs = {"c_0.00": [], "c_0.04": [], "c_1.00": [], "c_nested_opt": []}
+    inner_cs = []
+    for w_out in widths:
+        tr = db[db["w"] != w_out]
+        te = db[db["w"] == w_out]
+        tr_t = tr[tr["tie"] == "tied"].sort_values(["w", "seed"])
+        tr_u = tr[tr["tie"] == "untied"].sort_values(["w", "seed"])
+        te_t = te[te["tie"] == "tied"].sort_values("seed")
+        te_u = te[te["tie"] == "untied"].sort_values("seed")
+
+        # Inner optimization of c strictly on training widths != w_out
+        r_in = minimize_scalar(
+            lambda cv: cross_tie_oos_rmse(
+                tr_t["N_nonemb"].values + cv * tr_t["N_emb"].values,
+                tr_t["y"].values,
+                tr_u["N_nonemb"].values + cv * tr_u["N_emb"].values,
+                tr_u["y"].values,
+                free_E=False,
+                E_fixed=E_fixed,
+            ),
+            bounds=(0.0, 1.0),
+            method="bounded",
+            options={"xatol": 1e-4},
+        )
+        c_in = float(r_in.x)
+        inner_cs.append(c_in)
+
+        for label, cv in [("c_0.00", 0.0), ("c_0.04", 0.04), ("c_1.00", 1.0), ("c_nested_opt", c_in)]:
+            ft = fit_1d_fixed_E(tr_t["N_nonemb"].values + cv * tr_t["N_emb"].values, tr_t["y"].values, E_fixed=E_fixed)
+            pred_u = E_fixed + ft["A"] * (((te_u["N_nonemb"].values + cv * te_u["N_emb"].values) / 1e6) ** (-ft["alpha"]))
+            fu = fit_1d_fixed_E(tr_u["N_nonemb"].values + cv * tr_u["N_emb"].values, tr_u["y"].values, E_fixed=E_fixed)
+            pred_t = E_fixed + fu["A"] * (((te_t["N_nonemb"].values + cv * te_t["N_emb"].values) / 1e6) ** (-fu["alpha"]))
+            errs[label].extend((te_u["y"].values - pred_u).tolist())
+            errs[label].extend((te_t["y"].values - pred_t).tolist())
+    return dict(
+        inner_c_hats=[float(x) for x in inner_cs],
+        rmse={k: math.sqrt(float(np.mean(np.square(v)))) for k, v in errs.items()},
+    )
+
+
 def main() -> None:
     rows = []
     for p in sorted(RAW.glob("*/result.json")):
@@ -273,6 +316,17 @@ def main() -> None:
     pooled_unique = paired_summary(np.array(all_d_unique))
     pooled_total = paired_summary(np.array(all_d_total))
     pooled_denom = abs(pooled_steps["mean"]) + abs(pooled_unique["mean"])
+    # Bootstrap 95% CI on pooled path-specific share (resampling the 20 width-seed pairs)
+    rng_sh = np.random.default_rng(3410)
+    ds_arr = np.array(all_d_steps)
+    du_arr = np.array(all_d_unique)
+    sh_steps_b, sh_uniq_b = [], []
+    for _ in range(2000):
+        idx = rng_sh.integers(0, len(ds_arr), size=len(ds_arr))
+        ms_b = abs(float(np.mean(ds_arr[idx])))
+        mu_b = abs(float(np.mean(du_arr[idx])))
+        sh_steps_b.append(ms_b / max(ms_b + mu_b, 1e-12))
+        sh_uniq_b.append(mu_b / max(ms_b + mu_b, 1e-12))
     part_34a = dict(
         n_runs=int(len(da)),
         widths=widths_a,
@@ -284,7 +338,9 @@ def main() -> None:
             delta_unique=pooled_unique,
             delta_total=pooled_total,
             frac_steps=float(abs(pooled_steps["mean"]) / max(pooled_denom, 1e-12)),
+            frac_steps_ci95=[float(np.percentile(sh_steps_b, 2.5)), float(np.percentile(sh_steps_b, 97.5))],
             frac_unique=float(abs(pooled_unique["mean"]) / max(pooled_denom, 1e-12)),
+            frac_unique_ci95=[float(np.percentile(sh_uniq_b, 2.5)), float(np.percentile(sh_uniq_b, 97.5))],
             pre_cool_delta_steps=paired_summary(np.array(all_d_steps_pre)),
             pre_cool_delta_unique=paired_summary(np.array(all_d_unique_pre)),
         ),
@@ -395,6 +451,11 @@ def main() -> None:
     ratio_c1_over_c0_oos_free = ref_c["c_1.00"]["oos_free_E_rmse"] / max(ref_c["c_0.00"]["oos_free_E_rmse"], 1e-12)
     ratio_c1_over_chat_oos_fix = ref_c["c_1.00"]["oos_fixed_E_rmse"] / max(float(r_oos_fix.fun), 1e-12)
 
+    # Nested leave-one-width-out cross-tie RMSE (zero selection leakage for continuous c)
+    nested_oos = nested_lowo_crosstie_rmse(db, E_fixed=1.8)
+    ratio_c1_over_c0_nested = nested_oos["rmse"]["c_1.00"] / max(nested_oos["rmse"]["c_0.00"], 1e-12)
+    ratio_c1_over_copt_nested = nested_oos["rmse"]["c_1.00"] / max(nested_oos["rmse"]["c_nested_opt"], 1e-12)
+
     part_34b = dict(
         n_runs=int(len(db)),
         widths=widths_b,
@@ -404,9 +465,10 @@ def main() -> None:
         continuous_optima=dict(
             pooled_free_E=dict(c_hat=float(best_pooled_free["c_hat"]), rmse=float(best_pooled_free["rmse"]), E=float(best_pooled_free["E"]), alpha=float(best_pooled_free["alpha"])),
             pooled_fixed_E=dict(c_hat=float(best_pooled_fix["c_hat"]), rmse=float(best_pooled_fix["rmse"]), alpha=float(best_pooled_fix["alpha"])),
-            oos_fixed_E=dict(c_hat=float(r_oos_fix.x), rmse=float(r_oos_fix.fun)),
-            oos_free_E=dict(c_hat=float(r_oos_free.x), rmse=float(r_oos_free.fun)),
+            oos_fixed_E_in_selection=dict(c_hat=float(r_oos_fix.x), rmse=float(r_oos_fix.fun)),
+            oos_free_E_in_selection=dict(c_hat=float(r_oos_free.x), rmse=float(r_oos_free.fun)),
         ),
+        nested_lowo_crosstie=nested_oos,
         bootstrap_B1000=dict(
             pooled_free_E_wild=boot_free_ind,
             pooled_fixed_E_wild=boot_fix_ind,
@@ -414,8 +476,9 @@ def main() -> None:
         ),
         ratio_c1_over_c0_oos_fixed_E=float(ratio_c1_over_c0_oos_fix),
         ratio_c1_over_c0_oos_free_E=float(ratio_c1_over_c0_oos_free),
-        ratio_c1_over_chat_oos_fixed_E=float(ratio_c1_over_chat_oos_fix),
-        H34B_1_c1_fails_ge_3x=bool(ratio_c1_over_c0_oos_fix >= 3.0),
+        ratio_c1_over_c0_nested=float(ratio_c1_over_c0_nested),
+        ratio_c1_over_copt_nested=float(ratio_c1_over_copt_nested),
+        H34B_1_c1_fails_ge_3x=bool(ratio_c1_over_c0_nested >= 3.0),
     )
 
     summary = dict(n_total_runs=int(len(df)), devices=devices, part_34A=part_34a, part_34B=part_34b)

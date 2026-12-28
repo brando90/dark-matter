@@ -16,7 +16,7 @@
 12 & 12-25-2026 & 26 & Wild-cluster LRT passes AR(1) rho=0.8 gate (2/20 null, 20/20 planted) and detects no 2nd term at c=0 on Porian owt2/rw (p=0.23/0.40) or clean Chinchilla (p=1.0); log-param LRT caps worst-cell size at 0.075; RL power laws get 9.52 vs 2.29 pp RMSE on 14B. \\
 13 & 12-26-2026 & 30 & Formal under-0.046 nat 95pct UCLs on Porian and E5, M-AV c CI includes exact zero, same-GPU dual-D confirms Thm 3 (3.56x lower MAE), and Sparse MoE confirms c=0 by 6.34x-6.68x RMSE \\
 14 & 12-27-2026 & 32 & Unanchored test inversion bounds Porian TS at 0.04-0.07 nats and Chinchilla at 0.01 nats; 2x2 separates steps (81.3 pct) from tokens (18.7 pct); non-Attention SSM rejects c=1 by 4.86x OOS RMSE \\
-15 & 12-28-2026 & 34 & Fixed-(bs,lr) data repetition isolates 98.3 pct of short-horizon shifts to steps (-0.7135 nats, 20/20); causal-conv continuous c=0.0576 [0.0402, 0.0749] (c=1 7.13x-15.32x worse OOS); 8-width constant-steps ladder c=0 LRT p=0.450 (c=1 +0.675 nats) with n=40 unanchored bound 0.04-0.06 nats \\
+15 & 12-28-2026 & 34 & Fixed-(bs,lr) data repetition shows 98.3 pct of 3x shift persists on repeated data (-0.7135 nats, 20/20); causal-conv nested OOS c=1 fails 6.44x-9.24x (profile c=0.0576); 8-width constant-steps ladder c=0 LRT p=1.000 tol-guarded (c=1 p=0.440, joint bound 0.18-0.44 nats) \\
 \bottomrule
 \end{longtable}
 
@@ -91,6 +91,6 @@
 \input{results/32_33_test_inversion_tokens_steps_ssm}
 
 \clearpage
-\section{Experiments 34 and 35 -- Multi-Width GPU Data-Repetition Arm, Continuous Causal-Conv c Profile, and Deconfounded Constant-Steps 8-Width Ladder}
-\ResultMeta{15}{34}{12-28-2026 17:00}{34_35_data_rep_conv_c_and_const_steps_ladder}
+\section{Experiments 34 and 35 -- Multi-Width GPU Data-Repetition Arm, Nested Causal-Conv c Profile, and Deconfounded Constant-Steps 8-Width Ladder}
+\ResultMeta{15}{34}{12-28-2026 17:30}{34_35_data_rep_conv_c_and_const_steps_ladder}
 \input{results/34_35_data_rep_conv_c_and_const_steps_ladder}
