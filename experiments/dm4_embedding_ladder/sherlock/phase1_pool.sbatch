@@ -9,7 +9,7 @@
 #SBATCH --array=0-19
 #SBATCH --requeue
 #SBATCH --mail-type=FAIL
-#SBATCH --mail-user=brandojazz@gmail.com,brando.science@gmail.com
+#SBATCH --mail-user=brando.science@gmail.com
 #SBATCH -o logs/p1pool-%A_%a.log
 # DM-4 phase 1 on Sherlock (E5, 2026-11-25): runs.csv phase 1, 92 const rows (each with its WSD cooldown branches), ~68 L40S GPU-h,
 # G1 passed after Amendment 2. The gpu QOS allows 100 submitted jobs per user, so this is a POOL of 20 array tasks, each

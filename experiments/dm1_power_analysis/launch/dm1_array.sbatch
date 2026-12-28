@@ -10,7 +10,7 @@
 #SBATCH --time=01:00:00
 #SBATCH --output=logs/dm1_%A_%a.out
 #SBATCH --mail-type=END,FAIL
-#SBATCH --mail-user=brandojazz@gmail.com,brando.science@gmail.com
+#SBATCH --mail-user=brando.science@gmail.com
 set -euo pipefail
 mkdir -p logs results
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1

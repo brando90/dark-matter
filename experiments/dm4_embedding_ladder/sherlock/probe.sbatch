@@ -7,7 +7,7 @@
 #SBATCH --mem=64G
 #SBATCH -t 00:45:00
 #SBATCH --mail-type=END,FAIL
-#SBATCH --mail-user=brandojazz@gmail.com,brando.science@gmail.com
+#SBATCH --mail-user=brando.science@gmail.com
 #SBATCH -o logs/probe-%j.log
 # Phase 0 throughput probe (<= 0.5 GPU-h): 50 steps per body x vocab (untied: the larger optimizer state), timed over
 # steps 20-50; a compiled repeat at two bodies; then Porian's own w128/w160 checkpoints on our validation slice.

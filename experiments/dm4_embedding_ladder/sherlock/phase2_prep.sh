@@ -7,7 +7,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 source "$HERE/env.sh"
 mkdir -p "$DM4/logs" "$DM4/phase2"
 cd "$DM4"
-M="--mail-type=FAIL --mail-user=brandojazz@gmail.com,brando.science@gmail.com"
+M="--mail-type=FAIL --mail-user=brando.science@gmail.com"
 f=$(sbatch --parsable --chdir="$DM4" -p normal -c 4 --mem=16G -t 04:00:00 -J dm4-p2fetch $M -o "$DM4/logs/p2fetch-%j.log" \
   --wrap "source $HERE/env.sh; cd $CODE; python prep.py --root $DM4 fetch --train-shards 32 && echo FETCH_OK")
 t1=$(sbatch --parsable --chdir="$DM4" -p normal -c 8 --mem=64G -t 12:00:00 -J dm4-p2tok-neox --dependency=afterok:$f $M -o "$DM4/logs/p2tok-neox-%j.log" \

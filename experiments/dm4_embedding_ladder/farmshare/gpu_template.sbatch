@@ -8,7 +8,7 @@
 #SBATCH -t 03:00:00
 #SBATCH --requeue
 #SBATCH --mail-type=END,FAIL
-#SBATCH --mail-user=brandojazz@gmail.com,brando.science@gmail.com
+#SBATCH --mail-user=brando.science@gmail.com
 #SBATCH -o logs/%x-%A_%a.log
 # DM-4 GPU job template for FarmShare (L40S). Runs the command given after the script in $CODE with the DM-4 env.
 # QOS gpu allows 4 running jobs and 32 submitted per user across ALL experiments: arrays at most %4, and check

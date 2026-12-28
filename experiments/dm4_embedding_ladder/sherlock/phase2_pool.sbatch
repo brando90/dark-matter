@@ -9,7 +9,7 @@
 #SBATCH --array=0-9
 #SBATCH --requeue
 #SBATCH --mail-type=FAIL
-#SBATCH --mail-user=brandojazz@gmail.com,brando.science@gmail.com
+#SBATCH --mail-user=brando.science@gmail.com
 #SBATCH -o logs/p2-%A_%a.log
 # DM-4 phase 2 on Sherlock (E5, 2026-11-30): runs.csv phase 2, 10 const rows (w384-704, each with its cool@20 branch), ~95 L40S GPU-h in total,
 # one array task per row, largest first (task 0 = w704 untied 50k, ~22 h with its cooldown). train.py resumes from $DM4/phase2/run<idx>/ckpt.pt, so a

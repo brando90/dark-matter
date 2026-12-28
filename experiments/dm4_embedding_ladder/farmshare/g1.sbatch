@@ -9,7 +9,7 @@
 #SBATCH --array=0-5%4
 #SBATCH --requeue
 #SBATCH --mail-type=END,FAIL
-#SBATCH --mail-user=brandojazz@gmail.com,brando.science@gmail.com
+#SBATCH --mail-user=brando.science@gmail.com
 #SBATCH -o logs/%x-%A_%a.log
 # G1 rerun after PREREG Amendment 2 (windows shuffled within 1,024-step chunks): untied-50k NeoX (Porian's exact config)
 # at w128 and w160, seeds 0-2, constant LR to D/N = 20, evaluated at D/N = 2.5, 5, 10, 20. Constant-LR leg only.

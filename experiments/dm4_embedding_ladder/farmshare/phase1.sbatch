@@ -9,7 +9,7 @@
 #SBATCH --array=0-91%4
 #SBATCH --requeue
 #SBATCH --mail-type=END,FAIL
-#SBATCH --mail-user=brandojazz@gmail.com,brando.science@gmail.com
+#SBATCH --mail-user=brando.science@gmail.com
 #SBATCH -o logs/%x-%A_%a.log
 # DM-4 phase 1 (runs.csv phase 1: 92 const rows, each with its WSD cooldown branches; ~68 L40S GPU-h, longest run ~1.7 h)
 # on FarmShare. Launch ONLY after G1 passes (PREREG Amendment 2). QOS gpu: 4 running / 32 submitted per user across all

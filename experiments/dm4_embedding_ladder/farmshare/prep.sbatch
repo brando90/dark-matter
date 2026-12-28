@@ -6,7 +6,7 @@
 #SBATCH -t 08:00:00
 #SBATCH --exclude=wheat-01
 #SBATCH --mail-type=END,FAIL
-#SBATCH --mail-user=brandojazz@gmail.com,brando.science@gmail.com
+#SBATCH --mail-user=brando.science@gmail.com
 #SBATCH -o logs/%x-%j.log
 # DM-4 CPU data prep on FarmShare, the same layout as Sherlock's $SCRATCH/dm4/data: venv, RefinedWeb shards 0-11
 # (sha256-checked), val = shard 0, BPE 50,432 (+ 8k/32k prefixes) from shards 1-3, uint16 memmaps of val + train

@@ -7,7 +7,7 @@
 #SBATCH --mem=64G
 #SBATCH -t 00:45:00
 #SBATCH --mail-type=END,FAIL
-#SBATCH --mail-user=brandojazz@gmail.com,brando.science@gmail.com
+#SBATCH --mail-user=brando.science@gmail.com
 #SBATCH -o logs/diag-g1-%j.log
 # G1 trainer-gap diagnostic (AT-669; one GPU, about 25 min on an L40S: 2 arms x 1,210 steps x 0.48 s + 4 full-slice evals).
 # Downloads Porian's w128 step-1211 and step-2421 checkpoints (cached in $DM4/porian_ckpts), trains arm A (our stream)
