@@ -28,8 +28,9 @@ for p in (ROOT, EXP26, EXP32):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-from part_b_crosscorpus import wild_cluster_lrt_joint  # noqa: E402
+from part_b_crosscorpus import wild_cluster_lrt  # noqa: E402
 from run_exp32 import (  # noqa: E402
+    fit_1d_constrained,
     fit_1d_free,
     fit_joint_free,
     invert_test_upper_bound,
@@ -85,8 +86,63 @@ def unconstrained_B_sign_joint(N: np.ndarray, D: np.ndarray, y: np.ndarray, delt
     )
 
 
-def run_control_g35_1(N8: np.ndarray) -> dict[str, Any]:
-    """Control Gate G35-1: Exact-margin Type-I error at Delta_true=0.05 on exact 8w x 3D joint surface."""
+def test_h0_1d_cluster(
+    N: np.ndarray,
+    y: np.ndarray,
+    clusters: np.ndarray,
+    delta: float,
+    delta0: float,
+    B: int = 250,
+    seed: int = 35,
+    E_min: float = 1.0,
+) -> dict[str, float]:
+    f0 = fit_1d_constrained(N, y, delta=delta, delta0=delta0, E_min=E_min)
+    ff = fit_1d_free(N, y, delta=delta, E_min=E_min)
+    n = len(y)
+    t_obs = float(n * math.log(max(f0["rss"], 1e-15) / max(ff["rss"], 1e-15))) if ff["delta_hat"] < delta0 else 0.0
+    t_obs = max(0.0, t_obs)
+    res_free = y - ff["yhat"]
+    uniq = np.unique(clusters)
+    scale = math.sqrt(len(uniq) / max(len(uniq) - 4, 1))
+    rng = np.random.default_rng(seed)
+    ge = 0
+    for _ in range(B):
+        w = np.ones(n, dtype=float)
+        for u in uniq:
+            w[clusters == u] = rng.choice([-1.0, 1.0])
+        yb = f0["yhat"] + res_free * scale * w
+        b0 = fit_1d_constrained(N, yb, delta=delta, delta0=delta0, E_min=E_min)
+        bf = fit_1d_free(N, yb, delta=delta, E_min=E_min)
+        tb = float(n * math.log(max(b0["rss"], 1e-15) / max(bf["rss"], 1e-15))) if bf["delta_hat"] < delta0 else 0.0
+        if tb >= t_obs - 1e-12:
+            ge += 1
+    p_val = float((ge + 1) / (B + 1))
+    return dict(delta0=delta0, delta_hat=ff["delta_hat"], t_obs=t_obs, p_val=p_val, reject_h0=bool(p_val < 0.05))
+
+
+def unconstrained_B_sign_1d(N: np.ndarray, y: np.ndarray, delta: float = 0.67, E_min: float = 1.0) -> dict[str, float]:
+    from scipy.optimize import minimize_scalar
+
+    Nr = np.asarray(N, dtype=float) / float(np.min(N))
+    yv = np.asarray(y, dtype=float)
+    ones = np.ones_like(Nr)
+
+    def solve_ols(al: float):
+        X = np.column_stack([ones, Nr ** (-al), Nr ** (-(al + delta))])
+        coef, *_ = np.linalg.lstsq(X, yv, rcond=None)
+        if coef[0] < E_min:
+            X2 = np.column_stack([Nr ** (-al), Nr ** (-(al + delta))])
+            c2, *_ = np.linalg.lstsq(X2, yv - E_min, rcond=None)
+            coef = np.array([E_min, c2[0], c2[1]])
+        return float(np.sum((yv - X @ coef) ** 2)), coef
+
+    r = minimize_scalar(lambda al: solve_ols(float(al))[0], bounds=(0.02, 1.5), method="bounded")
+    rss, coef = solve_ols(float(r.x))
+    return dict(alpha=float(r.x), E=float(coef[0]), A=float(coef[1]), delta_fast_unconstrained=float(coef[2]), rmse=math.sqrt(rss / len(yv)))
+
+
+def run_control_g35_1(N8: np.ndarray, sd_1d_real: float) -> dict[str, Any]:
+    """Control Gate G35-1: Exact-margin Type-I error at Delta_true=0.05 on exact 8w x 3D joint & 1D n=40 designs."""
     N24 = np.repeat(N8, 3)
     D24 = np.concatenate([n * np.array([12.0, 24.0, 36.0]) for n in N8])
     Nr = N24 / float(np.min(N8))
@@ -94,8 +150,12 @@ def run_control_g35_1(N8: np.ndarray) -> dict[str, Any]:
     delta = 0.67
     y_margin = y_base + 0.05 * (Nr ** (-(0.25 + delta)))
 
+    N40 = np.repeat(N8, 5)
+    Nr40 = N40 / float(np.min(N8))
+    y_margin_40 = 1.8 + 3.2 * (Nr40 ** (-0.25)) + 0.05 * (Nr40 ** (-(0.25 + delta)))
+
     rng = np.random.default_rng(20261235)
-    t1_iid, t1_cl = 0, 0
+    t1_iid, t1_cl, t1_1d40 = 0, 0, 0
     n_rep = 30
     se = 0.003
     for i in range(n_rep):
@@ -106,13 +166,20 @@ def run_control_g35_1(N8: np.ndarray) -> dict[str, Any]:
             t1_iid += 1
         if r_cl["reject_h0"]:
             t1_cl += 1
+        y40_sim = y_margin_40 + rng.normal(0.0, sd_1d_real, size=len(N40))
+        r_40 = test_h0_1d(N40, y40_sim, delta=delta, delta0=0.05, B=150, seed=3000 + i, E_min=1.0)
+        if r_40["reject_h0"]:
+            t1_1d40 += 1
     return dict(
         n_rep=n_rep,
         margin_delta0=0.05,
         se=se,
+        sd_1d_real=float(sd_1d_real),
         t1_iid=int(t1_iid),
         t1_width_cluster=int(t1_cl),
-        pass_g35_1=bool(t1_iid <= 4 and t1_cl <= 4),
+        t1_1d40_real_sd=int(t1_1d40),
+        pass_g35_1_iid=bool(t1_iid <= 4 and t1_1d40 <= 4),
+        pass_g35_1_width_cluster=bool(t1_cl <= 4),
     )
 
 
@@ -154,10 +221,7 @@ def main() -> None:
     assert len(widths) == 8
     N8 = np.array([df[df["w"] == w]["N_nonemb"].iloc[0] for w in widths], dtype=float)
 
-    # 1. Control gate G35-1
-    g35_1 = run_control_g35_1(N8)
-
-    # 2. Seed-SD & budget fidelity audit
+    # 1. Seed-SD & budget fidelity audit (needed to calibrate G35-1 at real SD)
     seed_audit = {}
     for col, rcol in [("y_r12_cool", "ratio_r12"), ("y_r24_cool", "ratio_r24"), ("y_r36_cool", "ratio_r36")]:
         sds = [float(df[df["w"] == w][col].std(ddof=1)) for w in widths]
@@ -171,6 +235,9 @@ def main() -> None:
             ratio_min=float(df[rcol].min()),
             ratio_max=float(df[rcol].max()),
         )
+
+    # 2. Control gate G35-1
+    g35_1 = run_control_g35_1(N8, sd_1d_real=seed_audit["y_r24_cool"]["rms_sd"])
 
     # Build long-form 2D tables: n=120 individual runs AND n=24 cell means
     long_rows = []
@@ -197,19 +264,19 @@ def main() -> None:
     lrt_results = {}
     for c_val in (0.0, 0.04, 1.0):
         Nc24 = df24["N_nonemb"].values + c_val * df24["N_emb"].values
-        lrt24 = wild_cluster_lrt_joint(
-            Nc24, df24["D"].values, df24["y"].values, df24["w"].values, B=200, seed=350 + int(100 * c_val), E_min=1.0
+        lrt24 = wild_cluster_lrt(
+            Nc24, df24["D"].values, df24["y"].values, df24["w"].values, E_min=1.0, B=199, seed=350 + int(100 * c_val)
         )
         Nc120 = df120["N_nonemb"].values + c_val * df120["N_emb"].values
-        lrt120 = wild_cluster_lrt_joint(
-            Nc120, df120["D"].values, df120["y"].values, df120["w"].values, B=200, seed=450 + int(100 * c_val), E_min=1.0
+        lrt120 = wild_cluster_lrt(
+            Nc120, df120["D"].values, df120["y"].values, df120["w"].values, E_min=1.0, B=199, seed=450 + int(100 * c_val)
         )
         lrt_results[f"c_{c_val:.2f}"] = dict(means_24=lrt24, runs_120=lrt120)
 
     # 4. Exact Unanchored Bootstrap Profile-LRT Test-Inversion Bounds Delta_inv,95(delta) at c=0 (E >= 1.0, B=250)
     grid = [round(0.01 * k, 2) for k in range(1, 51)]
     deltas = [0.35, 0.50, 0.67, 1.00]
-    inv_bounds = dict(joint24_width_cluster={}, joint24_iid={}, oned_r24_n40={}, oned_r24_n8={})
+    inv_bounds = dict(joint24_width_cluster={}, joint24_iid={}, oned_r24_n40={}, oned_r24_n40_width_cluster={}, oned_r24_n8={})
 
     N24 = df24["N_nonemb"].values
     D24 = df24["D"].values
@@ -218,6 +285,7 @@ def main() -> None:
 
     N40 = df["N_nonemb"].values
     y40 = df["y_r24_cool"].values
+    w40 = df["w"].values
     df8 = df.groupby("w", as_index=False).agg(N_nonemb=("N_nonemb", "first"), y=("y_r24_cool", "mean")).sort_values("w")
 
     for dl in deltas:
@@ -231,16 +299,21 @@ def main() -> None:
         inv_bounds["oned_r24_n40"][key] = invert_test_upper_bound(
             lambda d0, dl=dl: test_h0_1d(N40, y40, delta=dl, delta0=d0, B=250, seed=3503, E_min=1.0), grid
         )
+        inv_bounds["oned_r24_n40_width_cluster"][key] = invert_test_upper_bound(
+            lambda d0, dl=dl: test_h0_1d_cluster(N40, y40, clusters=w40, delta=dl, delta0=d0, B=250, seed=3505, E_min=1.0), grid
+        )
         inv_bounds["oned_r24_n8"][key] = invert_test_upper_bound(
             lambda d0, dl=dl: test_h0_1d(df8["N_nonemb"].values, df8["y"].values, delta=dl, delta0=d0, B=250, seed=3504, E_min=1.0), grid
         )
 
     # Also check unconstrained-sign B diagnostic & c=0 vs c=1 1D/2D fit RMSE
-    unconstrained_diag = {
-        f"delta_{dl:.2f}": unconstrained_B_sign_joint(N24, D24, y24, delta=dl, E_min=1.0) for dl in deltas
-    }
+    unconstrained_diag = dict(
+        joint24={f"delta_{dl:.2f}": unconstrained_B_sign_joint(N24, D24, y24, delta=dl, E_min=1.0) for dl in deltas},
+        oned40={f"delta_{dl:.2f}": unconstrained_B_sign_1d(N40, y40, delta=dl, E_min=1.0) for dl in deltas},
+    )
     fit_c0_j24 = fit_joint_free(N24, D24, y24, delta=0.67, E_min=1.0)
     fit_c0_1d40 = fit_1d_free(N40, y40, delta=0.67, E_min=1.0)
+    fit_c1_1d40 = fit_1d_free(N40 + df["N_emb"].values, y40, delta=0.67, E_min=1.0)
 
     b_j24_cl_67 = inv_bounds["joint24_width_cluster"]["delta_0.67"].get("delta_inv95", float("nan"))
     b_j24_iid_67 = inv_bounds["joint24_iid"]["delta_0.67"].get("delta_inv95", float("nan"))
@@ -265,6 +338,8 @@ def main() -> None:
             joint24_E=float(fit_c0_j24["E"]),
             oned40_delta_hat=float(fit_c0_1d40["delta_hat"]),
             oned40_rmse=math.sqrt(fit_c0_1d40["rss"] / len(y40)),
+            oned40_c1_delta_hat=float(fit_c1_1d40["delta_hat"]),
+            oned40_c1_rmse=math.sqrt(fit_c1_1d40["rss"] / len(y40)),
         ),
         hypotheses=dict(
             H35_1_rms_sd_r24_lt_0015=bool(seed_audit["y_r24_cool"]["rms_sd"] < 0.015),
