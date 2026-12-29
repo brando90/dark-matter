@@ -1,0 +1,53 @@
+{
+  "spec": {
+    "family_id": "c1_w128_s1",
+    "w": 128,
+    "d": 4,
+    "nh": 4,
+    "h": 352,
+    "bs": 32,
+    "s0": 1176,
+    "lr": 0.006,
+    "seed": 1
+  },
+  "counts": {
+    "N_nonemb": 802816,
+    "N_emb": 2097152
+  },
+  "device": "AMD-EPYC-9565-AVX512-bfloat16",
+  "ctx": 256,
+  "bpt_scale": 1.2042118904986452,
+  "val_epoch1_shared_trunk_ref_nats": 6.50384207519165,
+  "arms": {
+    "A_short_shared": {
+      "steps": 1176,
+      "warmup_steps": 100,
+      "cooldown_steps": 120,
+      "D_seen_tokens": 9633792,
+      "U_unique_tokens": 9633792,
+      "val_pre_cool_ref_nats": 6.523973171045259,
+      "val_y_ref_nats": 6.411884522861936
+    },
+    "B_rep_shared": {
+      "steps": 3528,
+      "warmup_steps": 100,
+      "cooldown_steps": 120,
+      "D_seen_tokens": 28901376,
+      "U_unique_tokens": 9633792,
+      "val_epoch1_shared_trunk_ref_nats": 6.50384207519165,
+      "val_pre_cool_ref_nats": 6.064207602728201,
+      "val_y_ref_nats": 5.960726177366027
+    },
+    "C_fresh_shared": {
+      "steps": 3528,
+      "warmup_steps": 100,
+      "cooldown_steps": 120,
+      "D_seen_tokens": 28901376,
+      "U_unique_tokens": 28901376,
+      "val_epoch1_shared_trunk_ref_nats": 6.50384207519165,
+      "val_pre_cool_ref_nats": 6.03174475925124,
+      "val_y_ref_nats": 5.936243975511088
+    }
+  },
+  "wall_s": 5000.636181354523
+}

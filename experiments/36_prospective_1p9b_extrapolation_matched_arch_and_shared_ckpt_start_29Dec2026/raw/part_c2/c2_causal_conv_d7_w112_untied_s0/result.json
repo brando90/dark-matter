@@ -1,0 +1,30 @@
+{
+  "job": {
+    "job_id": "c2_causal_conv_d7_w112_untied_s0",
+    "arch": "causal_conv",
+    "d": 7,
+    "w": 112,
+    "nh": 7,
+    "h": 336,
+    "tie": "untied",
+    "bs": 134,
+    "lr": 0.006414,
+    "steps": 800,
+    "warmup": 80,
+    "cool_steps": 120,
+    "ctx": 128,
+    "seed": 0,
+    "split": "test_unseen_large"
+  },
+  "counts": {
+    "N_nonemb": 1157968,
+    "N_emb": 1835008
+  },
+  "device": "AMD-EPYC-9565-AVX512-bfloat16",
+  "D_tokens": 13721600,
+  "D_over_N0": 11.849722962983433,
+  "bpt_scale": 1.2042118904986452,
+  "val_pre_cool_ref_nats": 5.916682707081617,
+  "val_y_ref_nats": 5.744150979894809,
+  "wall_s": 4121.948332309723
+}

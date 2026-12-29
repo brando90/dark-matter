@@ -1,0 +1,7 @@
+{
+  "device": "AMD-EPYC-9565-AVX512-bfloat16",
+  "n_c1_trunks": 12,
+  "n_c1_endpoints": 36,
+  "n_c2_jobs": 84,
+  "num_shards": 1
+}

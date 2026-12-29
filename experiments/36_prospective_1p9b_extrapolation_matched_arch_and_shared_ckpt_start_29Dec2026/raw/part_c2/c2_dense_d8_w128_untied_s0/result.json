@@ -1,0 +1,30 @@
+{
+  "job": {
+    "job_id": "c2_dense_d8_w128_untied_s0",
+    "arch": "dense",
+    "d": 8,
+    "w": 128,
+    "nh": 8,
+    "h": 384,
+    "tie": "untied",
+    "bs": 200,
+    "lr": 0.006,
+    "steps": 800,
+    "warmup": 80,
+    "cool_steps": 120,
+    "ctx": 128,
+    "seed": 0,
+    "split": "test_unseen_large"
+  },
+  "counts": {
+    "N_nonemb": 1703936,
+    "N_emb": 2097152
+  },
+  "device": "AMD-EPYC-9565-AVX512-bfloat16",
+  "D_tokens": 20480000,
+  "D_over_N0": 12.01923076923077,
+  "bpt_scale": 1.2042118904986452,
+  "val_pre_cool_ref_nats": 6.114590319665818,
+  "val_y_ref_nats": 5.921175177139912,
+  "wall_s": 5628.8857316970825
+}
