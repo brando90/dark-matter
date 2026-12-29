@@ -1,7 +1,7 @@
 # Experiment 36 Live Results: Realistic Correlated-Branch Calibration (`n_rep=200`), Prospective Billion-Scale (`1.40B` / `1.90B`) Extrapolation, Shared-Checkpoint Fixed-Warmup Data Repetition (`36` Endpoints), and Matched `7`-Width Dense-vs-Causal-Conv Interaction (`84` Runs)
 
 **Status:** RUNNING (started 12-29-2026 13:42 CST; `PREREG.md` frozen on `origin/main` at commit `18b935f` prior to execution)
-**Last updated:** 12-29-2026 15:24 CST
+**Last updated:** 12-29-2026 15:40 CST
 **Preregistration:** [PREREG.md](PREREG.md) (`18b935f`)
 
 ## Phase Table
@@ -11,8 +11,8 @@
 | 0. Pre-registration | Commit & push `PREREG.md` (with OSF/AsPredicted draft & ICML 2027 form answer) before execution | 1 / 1 (`18b935f`) | DONE |
 | 1. Pillar 36A | Realistic heteroskedastic + $3\times 3$ correlated-branch calibration (`DGP-35` & `DGP-Porian`) | 200 / 200 replicates | DONE (`out/part_a_b.json`) |
 | 2. Pillar 36B | Prospective unseen-scale extrapolation: OpenLM `1.40B` (`3` corpora, `98` ckpts), StripedHyena `1.90B` (`26` runs, `14` scales), `E5` P1$\to$P2, Porian `w<=480 -> tuned/large` | 4 / 4 sub-studies | DONE (`out/part_a_b.json`) |
-| 3. Pillar 36C-1 | Shared-checkpoint, fixed-`100`-warmup, matched-`120`-cooldown data-repetition uniform `bfloat16` runs (`skampere3` `AMD-EPYC-9565-AVX512-bfloat16`) | 4 / 12 trunks (`12 / 36` endpoints; `w=64` 4/4 DONE; `w=96,128` 8 trunks in final branch) | IN PROGRESS (`w=64` 4/4: $\bar{\Delta}_{\mathrm{steps}} = -0.4617$, $\bar{\Delta}_{\mathrm{uniq}} = -0.0202$, `95.8%` step share) |
-| 4. Pillar 36C-2 | Matched `7`-width exact-cubic (`w=32..128`, $G=7$, $128$ states) `dense` vs. `causal_conv` $\times$ `{tied, untied}` $\times$ `3` paired seeds (`AMD-EPYC-9565-AVX512-bfloat16`) | 72 / 84 runs done (`100%` of `d=2,3,4,5,6,7` DONE; final `12/12` `d=8` runs in final steps) | IN PROGRESS |
+| 3. Pillar 36C-1 | Shared-checkpoint, fixed-`100`-warmup, matched-`120`-cooldown data-repetition uniform `bfloat16` runs (`skampere3` `AMD-EPYC-9565-AVX512-bfloat16`) | 6 / 12 trunks (`18 / 36` endpoints; `w=64` 4/4 + `w=96` 2/4 DONE; remaining `6` trunks in closing steps) | IN PROGRESS (`6/6`: $\bar{\Delta}_{\mathrm{steps}} = -0.4014$, $\bar{\Delta}_{\mathrm{uniq}} = -0.0206$) |
+| 4. Pillar 36C-2 | Matched `7`-width exact-cubic (`w=32..128`, $G=7$, $128$ states) `dense` vs. `causal_conv` $\times$ `{tied, untied}` $\times$ `3` paired seeds (`AMD-EPYC-9565-AVX512-bfloat16`) | 80 / 84 runs done (`100%` of `d=2..7` + `8/12` of `d=8` DONE; final `4` `d=8 s0` runs finishing) | IN PROGRESS |
 | 5. Verification & QA | `pytest` (`test_exp36.py`), ICML 2027 `<=8p` PDF, `mega_tech_report.pdf`, Ranked `README.md`, Companion Google Doc, Dual-Family QA | All gates | PENDING |
 
 ## Verified Milestone Results Landed So Far (Pillars 36A & 36B — `out/part_a_b.json`)
