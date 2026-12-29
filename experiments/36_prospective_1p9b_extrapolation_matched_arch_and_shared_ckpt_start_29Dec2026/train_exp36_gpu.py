@@ -277,6 +277,7 @@ def run_part_c1_trunk_family(
     out_root: Path,
     dev: torch.device,
     dev_label: str,
+    compile_model: bool = False,
 ) -> None:
     fid = spec["family_id"]
     res_p = out_root / fid / "result.json"
@@ -298,6 +299,8 @@ def run_part_c1_trunk_family(
     np.random.seed(36100 + seed * 97 + w)
     model = FlexLanguageModel("dense", w, d, nh, h, V=V_BPE8K, tied=False).to(dev)
     counts = model.counts()
+    if compile_model:
+        model.compile()
 
     n_win_12 = s0 * bs
     n_win_36 = s3 * bs
@@ -338,6 +341,8 @@ def run_part_c1_trunk_family(
 
     # Branch A_short_shared: 120-step linear cooldown from step s0 - 120 to s0 on win_ep1
     m_a, opt_a = restore_branch("dense", w, d, nh, h, False, lr, wd, ms_pre_a, os_pre_a, dev)
+    if compile_model:
+        m_a.compile()
     for idx_c, step in enumerate(range(a_cool_start, s0)):
         frac = (cool_steps - idx_c) / float(cool_steps)
         lr_cur = lr * max(0.0, frac)
@@ -365,6 +370,8 @@ def run_part_c1_trunk_family(
         ("C_fresh_shared", win_fresh_dev, int(n_win_36 * ctx)),
     ]:
         mb, optb = restore_branch("dense", w, d, nh, h, False, lr, wd, ms_s0, os_s0, dev)
+        if compile_model:
+            mb.compile()
         val_pre = None
         for e_step in range(ext_len):
             if e_step == ext_cool_start:
@@ -402,7 +409,9 @@ def run_part_c1_trunk_family(
         arms=arm_results,
         wall_s=float(wall_s),
     )
-    res_p.write_text(json.dumps(rec, indent=2))
+    tmp_p = out_root / fid / f"result.json.tmp.{os.getpid()}"
+    tmp_p.write_text(json.dumps(rec, indent=2))
+    os.replace(tmp_p, res_p)
     d_steps = arm_results["B_rep_shared"]["val_y_ref_nats"] - arm_results["A_short_shared"]["val_y_ref_nats"]
     d_uniq = arm_results["C_fresh_shared"]["val_y_ref_nats"] - arm_results["B_rep_shared"]["val_y_ref_nats"]
     print(
@@ -567,6 +576,8 @@ def main() -> None:
     ap.add_argument("--cpu-threads", type=int, default=0)
     ap.add_argument("--device-label", type=str, default="")
     ap.add_argument("--claim-unstarted-c2", action="store_true")
+    ap.add_argument("--only-c1-family", type=str, default="")
+    ap.add_argument("--compile-model", action="store_true")
     args = ap.parse_args()
     assert 0 <= args.shard_idx < args.num_shards
 
@@ -594,7 +605,11 @@ def main() -> None:
 
     c1_specs_all = build_c1_specs()
     c2_jobs_all = build_c2_jobs()
-    if args.claim_unstarted_c2:
+    if args.only_c1_family:
+        c1_specs = [sp for sp in c1_specs_all if sp["family_id"] == args.only_c1_family]
+        assert len(c1_specs) == 1, f"Unknown family_id {args.only_c1_family}"
+        c2_jobs = []
+    elif args.claim_unstarted_c2:
         c1_specs = []
         # Process largest d first (Longest-Processing-Time-First scheduling!) so no heavy d=8 job starts late
         c2_jobs = sorted(c2_jobs_all, key=lambda j: (-int(j["d"]), int(j["seed"]), str(j["arch"]), str(j["tie"])))
@@ -624,7 +639,16 @@ def main() -> None:
     t_start = time.time()
     print("=== STARTING PILLAR 36C-1: SHARED-CHECKPOINT FIXED-WARMUP DATA REPETITION (12 TRUNKS / 36 ENDPOINTS) ===", flush=True)
     for sp in c1_specs:
-        run_part_c1_trunk_family(sp, pool, val_toks_dev, bpt_scale, args.raw_dir / "part_c1", dev, dev_label)
+        run_part_c1_trunk_family(
+            sp,
+            pool,
+            val_toks_dev,
+            bpt_scale,
+            args.raw_dir / "part_c1",
+            dev,
+            dev_label,
+            compile_model=args.compile_model,
+        )
 
     print("=== STARTING PILLAR 36C-2: MATCHED 7-WIDTH EXACT-CUBIC DENSE-VS-CAUSAL-CONV (84 RUNS) ===", flush=True)
     for jb in c2_jobs:
