@@ -550,17 +550,25 @@ def main() -> None:
         type=Path,
         default=Path(__file__).resolve().parent / "raw",
     )
+    ap.add_argument("--shard-idx", type=int, default=0)
+    ap.add_argument("--num-shards", type=int, default=1)
+    ap.add_argument("--cpu-threads", type=int, default=0)
+    ap.add_argument("--device-label", type=str, default="")
     args = ap.parse_args()
+    assert 0 <= args.shard_idx < args.num_shards
+
+    if args.cpu_threads > 0:
+        torch.set_num_threads(args.cpu_threads)
 
     if torch.cuda.is_available():
         dev = torch.device("cuda")
-        dev_label = torch.cuda.get_device_name(0)
+        dev_label = args.device_label or torch.cuda.get_device_name(0)
     elif torch.backends.mps.is_available():
         dev = torch.device("mps")
-        dev_label = "Apple-Silicon-MPS-bfloat16"
+        dev_label = args.device_label or "Apple-Silicon-MPS-bfloat16"
     else:
         dev = torch.device("cpu")
-        dev_label = "cpu"
+        dev_label = args.device_label or "cpu"
 
     bpt = json.loads((args.data_root / "data" / "bpt.json").read_text())
     bpt_scale = float(bpt["neox"]["train_first"]["bytes_per_token"] / bpt["bpe8k"]["val"]["bytes_per_token"])
@@ -571,15 +579,27 @@ def main() -> None:
     val_np = np.asarray(np.memmap(tok_dir / "val-00000.u16", dtype=np.uint16, mode="r"), dtype=np.int32)
     val_toks_dev = torch.from_numpy(val_np).to(dev)
 
-    c1_specs = build_c1_specs()
-    c2_jobs = build_c2_jobs()
+    c1_specs_all = build_c1_specs()
+    c2_jobs_all = build_c2_jobs()
+    c1_specs = [sp for idx, sp in enumerate(c1_specs_all) if idx % args.num_shards == args.shard_idx]
+    c2_jobs = [jb for idx, jb in enumerate(c2_jobs_all) if idx % args.num_shards == args.shard_idx]
     args.raw_dir.mkdir(parents=True, exist_ok=True)
-    (args.raw_dir / "manifest.json").write_text(
-        json.dumps(dict(device=dev_label, n_c1_trunks=len(c1_specs), n_c1_endpoints=3 * len(c1_specs), n_c2_jobs=len(c2_jobs)), indent=2)
-    )
+    if args.shard_idx == 0:
+        (args.raw_dir / "manifest.json").write_text(
+            json.dumps(
+                dict(
+                    device=dev_label,
+                    n_c1_trunks=len(c1_specs_all),
+                    n_c1_endpoints=3 * len(c1_specs_all),
+                    n_c2_jobs=len(c2_jobs_all),
+                    num_shards=args.num_shards,
+                ),
+                indent=2,
+            )
+        )
     print(
-        f"Exp 36 GPU trainer dev={dev_label} pool_tokens={pool.total:,} "
-        f"c1_trunks={len(c1_specs)} (36 endpoints) c2_jobs={len(c2_jobs)} bpt_scale={bpt_scale:.5f}",
+        f"Exp 36 trainer shard={args.shard_idx}/{args.num_shards} dev={dev_label} pool_tokens={pool.total:,} "
+        f"c1_trunks={len(c1_specs)}/{len(c1_specs_all)} c2_jobs={len(c2_jobs)}/{len(c2_jobs_all)} bpt_scale={bpt_scale:.5f}",
         flush=True,
     )
 

@@ -699,9 +699,10 @@ def eval_e5_and_porian_prospective(raw_porian: pd.DataFrame) -> dict[str, Any]:
 
 def main() -> None:
     t0 = time.time()
+    n_workers = int(os.environ.get("EXP36_WORKERS", "4"))
     raw_porian = load_xz_pickle(PORIAN)
 
-    p36a = run_pillar_36a(raw_porian, n_rep=200, max_workers=4)
+    p36a = run_pillar_36a(raw_porian, n_rep=200, max_workers=n_workers)
     print("[Pillar 36A DONE]", json.dumps(p36a, indent=2), flush=True)
 
     print("[Pillar 36B-1] Evaluating OpenLM 11M->1.40B across RefinedWeb, C4, RedPajama...", flush=True)
