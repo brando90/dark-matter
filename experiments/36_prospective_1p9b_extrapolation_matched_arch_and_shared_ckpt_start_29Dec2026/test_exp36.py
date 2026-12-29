@@ -35,7 +35,7 @@ def test_summary_and_device_uniformity() -> None:
     assert set(b1["per_corpus"].keys()) == {"RefinedWeb", "C4", "RedPajama"}
     assert b1["N0_span"] > 1300.0
     b2 = s["pillar_36B"]["striped_hyena_1p9B"]
-    assert b2["n_runs"] == 26 and b2["n_scales"] == 13
+    assert b2["n_runs"] == 26 and b2["n_scales"] == 14
     assert b2["min_D_over_N"] >= 1.0
     assert abs(b2["param_max_B"] - 1.904207616) < 1e-4
 
