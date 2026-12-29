@@ -14,6 +14,10 @@ Preregistration frozen on origin/main at commit 18b935f prior to execution.
 """
 from __future__ import annotations
 
+import os
+for _env_k in ("OMP_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+    os.environ[_env_k] = "1"
+
 from concurrent.futures import ProcessPoolExecutor
 import json
 import math
@@ -248,9 +252,16 @@ def run_pillar_36a(raw_porian: pd.DataFrame, n_rep: int = 200, max_workers: int 
     fast_p = Npr ** (-(f1_rw["alpha"] + 0.67))
 
     print(f"[Pillar 36A] Launching n_rep={n_rep} parallel calibration on DGP-35 & DGP-Porian (workers={max_workers})...", flush=True)
+    res35, resp = [], []
     with ProcessPoolExecutor(max_workers=max_workers) as ex:
-        res35 = list(ex.map(_worker_dgp35_rep, [(r, N24, D24, w24, mu_null_35, fast_35, cov_blocks) for r in range(n_rep)]))
-        resp = list(ex.map(_worker_porian_rep, [(r, Np, Dp, wp, mu_null_p, fast_p, sigma_by_w) for r in range(n_rep)]))
+        for i, r in enumerate(ex.map(_worker_dgp35_rep, [(r, N24, D24, w24, mu_null_35, fast_35, cov_blocks) for r in range(n_rep)]), 1):
+            res35.append(r)
+            if i % 40 == 0:
+                print(f"  [36A DGP-35] {i}/{n_rep} done", flush=True)
+        for i, r in enumerate(ex.map(_worker_porian_rep, [(r, Np, Dp, wp, mu_null_p, fast_p, sigma_by_w) for r in range(n_rep)]), 1):
+            resp.append(r)
+            if i % 40 == 0:
+                print(f"  [36A DGP-Porian] {i}/{n_rep} done", flush=True)
 
     def summarize_rate(flags: list[bool]) -> dict[str, Any]:
         k = int(sum(flags))
@@ -492,7 +503,7 @@ def eval_striped_hyena() -> dict[str, Any]:
     # Prospective small-to-billion extrapolation: Train <= 0.66B (18 runs, 9 scales) -> Test >= 0.75B (8 runs: 0.76B, 1.03B, 1.16B, 1.90B)
     tr = fin[fin["num_params"] <= 0.66e9]
     te = fin[fin["num_params"] > 0.66e9]
-    f1_tr = fit_joint1(tr["num_params"].values, tr["tokens_seen"].values, tr["y_loss"].values if "y_loss" in tr else tr["loss"].values, E_min=1.0, fast=False)
+    f1_tr = fit_joint1(tr["num_params"].values, tr["tokens_seen"].values, tr["loss"].values, E_min=1.0, fast=False)
     f2_tr = fit_joint2(tr["num_params"].values, tr["tokens_seen"].values, tr["loss"].values, f1_tr, E_min=1.0, fast=False)
     e1 = te["loss"].values - pred_joint1(f1_tr, te["num_params"].values, te["tokens_seen"].values)
     e2 = te["loss"].values - pred_joint2(f2_tr, te["num_params"].values, te["tokens_seen"].values)
@@ -690,7 +701,7 @@ def main() -> None:
     t0 = time.time()
     raw_porian = load_xz_pickle(PORIAN)
 
-    p36a = run_pillar_36a(raw_porian, n_rep=200, max_workers=6)
+    p36a = run_pillar_36a(raw_porian, n_rep=200, max_workers=4)
     print("[Pillar 36A DONE]", json.dumps(p36a, indent=2), flush=True)
 
     print("[Pillar 36B-1] Evaluating OpenLM 11M->1.40B across RefinedWeb, C4, RedPajama...", flush=True)

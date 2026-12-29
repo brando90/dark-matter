@@ -154,11 +154,11 @@ class FastTokenPool:
         self.dev = dev
         self._offsets_cache: dict[int, torch.Tensor] = {}
 
-    def get_batch_xy(self, win_ids: np.ndarray, ctx: int) -> tuple[torch.Tensor, torch.Tensor]:
+    def get_batch_xy(self, win_ids: np.ndarray | torch.Tensor, ctx: int) -> tuple[torch.Tensor, torch.Tensor]:
         if ctx not in self._offsets_cache:
             self._offsets_cache[ctx] = torch.arange(ctx + 1, device=self.dev, dtype=torch.int64)
         offs = self._offsets_cache[ctx]
-        starts = torch.as_tensor(win_ids, device=self.dev, dtype=torch.int64) * ctx
+        starts = (win_ids if isinstance(win_ids, torch.Tensor) else torch.as_tensor(win_ids, device=self.dev, dtype=torch.int64)) * ctx
         chunk = self.toks[starts[:, None] + offs[None, :]].long()
         return chunk[:, :-1], chunk[:, 1:]
 
@@ -187,7 +187,10 @@ def evaluate_val(
             ce = F.cross_entropy(logits.reshape(-1, logits.size(-1)), y.reshape(-1))
         losses.append(float(ce.item()))
     model.train()
-    return float(np.mean(losses) * bpt_scale)
+    out_val = float(np.mean(losses) * bpt_scale)
+    if not math.isfinite(out_val):
+        raise RuntimeError(f"Non-finite validation loss: {out_val}")
+    return out_val
 
 
 def step_once(
@@ -199,13 +202,14 @@ def step_once(
     max_micro: int,
     pool: FastTokenPool,
     dev: torch.device,
-) -> float:
+    check_finite: bool = False,
+) -> None:
     for pg in opt.param_groups:
         pg["lr"] = lr_cur
     opt.zero_grad(set_to_none=True)
     bs = len(wids)
     ac_type = "cuda" if dev.type == "cuda" else ("mps" if dev.type == "mps" else "cpu")
-    ce_sum = 0.0
+    last_ce = None
     for s_i in range(0, bs, max_micro):
         sub_wids = wids[s_i : s_i + max_micro]
         w_frac = float(len(sub_wids)) / float(bs)
@@ -217,12 +221,13 @@ def step_once(
             lse = torch.logsumexp(flat_logits.float(), dim=-1)
             loss = ce + 1e-4 * (lse * lse).mean()
         (loss * w_frac).backward()
-        ce_sum += float(ce.detach().item()) * w_frac
+        last_ce = ce.detach()
     torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
     opt.step()
-    if not math.isfinite(ce_sum):
-        raise RuntimeError(f"Non-finite training loss: {ce_sum}")
-    return ce_sum
+    if check_finite and last_ce is not None:
+        v = float(last_ce.item())
+        if not math.isfinite(v):
+            raise RuntimeError(f"Non-finite training loss: {v}")
 
 
 def sync_dev(dev: torch.device) -> None:
@@ -310,6 +315,10 @@ def run_part_c1_trunk_family(
     max_micro = 32
     a_cool_start = s0 - cool_steps
 
+    win_ep1_dev = torch.as_tensor(win_ep1, device=dev, dtype=torch.int64)
+    win_rep_dev = torch.as_tensor(win_rep_2_3, device=dev, dtype=torch.int64)
+    win_fresh_dev = torch.as_tensor(win_fresh_2_3, device=dev, dtype=torch.int64)
+
     t0 = time.time()
     ms_pre_a, os_pre_a = None, None
     val_pre_cool_a = None
@@ -318,7 +327,7 @@ def run_part_c1_trunk_family(
             val_pre_cool_a = evaluate_val(model, val_toks_dev, bpt_scale, ctx, dev)
             ms_pre_a, os_pre_a = clone_state(model, opt)
         lr_cur = lr * (step + 1) / warmup if step < warmup else lr
-        wids = win_ep1[step * bs : (step + 1) * bs]
+        wids = win_ep1_dev[step * bs : (step + 1) * bs]
         step_once(model, opt, lr_cur, wids, ctx, max_micro, pool, dev)
 
     val_epoch1_end = evaluate_val(model, val_toks_dev, bpt_scale, ctx, dev)
@@ -330,7 +339,7 @@ def run_part_c1_trunk_family(
     for idx_c, step in enumerate(range(a_cool_start, s0)):
         frac = (cool_steps - idx_c) / float(cool_steps)
         lr_cur = lr * max(0.0, frac)
-        wids = win_ep1[step * bs : (step + 1) * bs]
+        wids = win_ep1_dev[step * bs : (step + 1) * bs]
         step_once(m_a, opt_a, lr_cur, wids, ctx, max_micro, pool, dev)
     val_a_cooled = evaluate_val(m_a, val_toks_dev, bpt_scale, ctx, dev)
     del m_a, opt_a, ms_pre_a, os_pre_a
@@ -349,9 +358,9 @@ def run_part_c1_trunk_family(
     }
     ext_len = 2 * s0
     ext_cool_start = ext_len - cool_steps
-    for arm_name, ext_wins, u_tok in [
-        ("B_rep_shared", win_rep_2_3, int(n_win_12 * ctx)),
-        ("C_fresh_shared", win_fresh_2_3, int(n_win_36 * ctx)),
+    for arm_name, ext_wins_dev, u_tok in [
+        ("B_rep_shared", win_rep_dev, int(n_win_12 * ctx)),
+        ("C_fresh_shared", win_fresh_dev, int(n_win_36 * ctx)),
     ]:
         mb, optb = restore_branch("dense", w, d, nh, h, False, lr, wd, ms_s0, os_s0, dev)
         val_pre = None
@@ -363,7 +372,7 @@ def run_part_c1_trunk_family(
                 lr_cur = lr * max(0.0, (cool_steps - idx_c) / float(cool_steps))
             else:
                 lr_cur = lr
-            wids = ext_wins[e_step * bs : (e_step + 1) * bs]
+            wids = ext_wins_dev[e_step * bs : (e_step + 1) * bs]
             step_once(mb, optb, lr_cur, wids, ctx, max_micro, pool, dev)
         val_end = evaluate_val(mb, val_toks_dev, bpt_scale, ctx, dev)
         arm_results[arm_name] = dict(
@@ -441,6 +450,7 @@ def run_part_c2_job(
     max_micro = 64
     cool_start = steps - cool_steps
 
+    win_schedule_dev = torch.as_tensor(win_schedule, device=dev, dtype=torch.int64)
     t0 = time.time()
     val_pre_cool = None
     for step in range(steps):
@@ -452,7 +462,7 @@ def run_part_c2_job(
             lr_cur = lr * max(0.0, (steps - step) / float(cool_steps))
         else:
             lr_cur = lr
-        wids = win_schedule[step * bs : (step + 1) * bs]
+        wids = win_schedule_dev[step * bs : (step + 1) * bs]
         step_once(model, opt, lr_cur, wids, ctx, max_micro, pool, dev)
 
     val_cooled = evaluate_val(model, val_toks_dev, bpt_scale, ctx, dev)
