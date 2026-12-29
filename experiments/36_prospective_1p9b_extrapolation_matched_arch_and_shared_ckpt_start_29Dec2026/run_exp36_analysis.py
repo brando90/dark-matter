@@ -16,6 +16,11 @@ Computes:
 """
 from __future__ import annotations
 
+import os
+for _env_k in ("OMP_NUM_THREADS", "VECLIB_MAXIMUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
+    os.environ[_env_k] = "1"
+
+from concurrent.futures import ProcessPoolExecutor
 import json
 import math
 from pathlib import Path
@@ -163,6 +168,13 @@ def fit_continuous_c(N0: np.ndarray, Nemb: np.ndarray, y: np.ndarray, free_E: bo
     f = fit_1d_power(N0 + c_best * Nemb, y, free_E=free_E, E_min=E_min, E_fixed=E_fixed)
     f["c_hat"] = float(c_best)
     return f
+
+
+def _fit_pair_worker(args: tuple) -> tuple[float, float, float]:
+    n0_d, ne_d, yd_b, n0_c, ne_c, yc_b, free_E = args
+    cd_b = fit_continuous_c(n0_d, ne_d, yd_b, free_E=free_E, E_min=1.0, E_fixed=1.8)["c_hat"]
+    cc_b = fit_continuous_c(n0_c, ne_c, yc_b, free_E=free_E, E_min=1.0, E_fixed=1.8)["c_hat"]
+    return cd_b, cc_b, cc_b - cd_b
 
 
 def cross_tie_rmse_at_c(df_arch: pd.DataFrame, cv: float, E_fixed: float = 1.8) -> float:
@@ -398,67 +410,71 @@ def analyze_c2() -> tuple[dict[str, Any], set[str]]:
     assert np.array_equal(df_dense["tie"].values, df_conv["tie"].values)
     assert np.array_equal(df_dense["seed"].values, df_conv["seed"].values)
 
+    n_boot_workers = max(1, min(32, int(os.environ.get("EXP36_WORKERS", str(os.cpu_count() or 4)))))
     paired_c_results = {}
-    for mode_lbl, free_E in [("free_E_ge_1", True), ("fixed_E_1p8", False)]:
-        fd = fit_continuous_c(df_dense["N_nonemb"].values, df_dense["N_emb"].values, df_dense["y"].values, free_E=free_E, E_min=1.0, E_fixed=1.8)
-        fc = fit_continuous_c(df_conv["N_nonemb"].values, df_conv["N_emb"].values, df_conv["y"].values, free_E=free_E, E_min=1.0, E_fixed=1.8)
-        delta_c_obs = float(fc["c_hat"] - fd["c_hat"])
+    with ProcessPoolExecutor(max_workers=n_boot_workers) as pool_ex:
+        for mode_lbl, free_E in [("free_E_ge_1", True), ("fixed_E_1p8", False)]:
+            fd = fit_continuous_c(df_dense["N_nonemb"].values, df_dense["N_emb"].values, df_dense["y"].values, free_E=free_E, E_min=1.0, E_fixed=1.8)
+            fc = fit_continuous_c(df_conv["N_nonemb"].values, df_conv["N_emb"].values, df_conv["y"].values, free_E=free_E, E_min=1.0, E_fixed=1.8)
+            delta_c_obs = float(fc["c_hat"] - fd["c_hat"])
 
-        n = len(df_dense)  # 42
-        k = 4 if free_E else 3
-        res_d = df_dense["y"].values - fd["yhat"]
-        res_c = df_conv["y"].values - fc["yhat"]
+            n = len(df_dense)  # 42
+            k = 4 if free_E else 3
+            res_d = df_dense["y"].values - fd["yhat"]
+            res_c = df_conv["y"].values - fc["yhat"]
+            n0_d, ne_d = df_dense["N_nonemb"].values, df_dense["N_emb"].values
+            n0_c, ne_c = df_conv["N_nonemb"].values, df_conv["N_emb"].values
 
-        # (a) Paired B=1000 wild bootstrap
-        scale_ind = math.sqrt(n / max(n - k, 1))
-        rng = np.random.default_rng(36362 + (0 if free_E else 10))
-        cd_wild, cc_wild, dc_wild = np.empty(1000), np.empty(1000), np.empty(1000)
-        for b in range(1000):
-            sgn = rng.choice([-1.0, 1.0], size=n)
-            yd_b = fd["yhat"] + res_d * scale_ind * sgn
-            yc_b = fc["yhat"] + res_c * scale_ind * sgn
-            cd_b = fit_continuous_c(df_dense["N_nonemb"].values, df_dense["N_emb"].values, yd_b, free_E=free_E, E_min=1.0, E_fixed=1.8)["c_hat"]
-            cc_b = fit_continuous_c(df_conv["N_nonemb"].values, df_conv["N_emb"].values, yc_b, free_E=free_E, E_min=1.0, E_fixed=1.8)["c_hat"]
-            cd_wild[b], cc_wild[b], dc_wild[b] = cd_b, cc_b, cc_b - cd_b
+            # (a) Paired B=1000 wild bootstrap (exact deterministic rng sequence)
+            scale_ind = math.sqrt(n / max(n - k, 1))
+            rng = np.random.default_rng(36362 + (0 if free_E else 10))
+            wild_tasks = []
+            for _ in range(1000):
+                sgn = rng.choice([-1.0, 1.0], size=n)
+                wild_tasks.append((n0_d, ne_d, fd["yhat"] + res_d * scale_ind * sgn, n0_c, ne_c, fc["yhat"] + res_c * scale_ind * sgn, free_E))
+            wild_res = list(pool_ex.map(_fit_pair_worker, wild_tasks, chunksize=16))
+            cd_wild = np.array([x[0] for x in wild_res])
+            cc_wild = np.array([x[1] for x in wild_res])
+            dc_wild = np.array([x[2] for x in wild_res])
 
-        # (b) Exact 2^7 = 128-state paired width-cluster Rademacher enumeration (G=7, G-level DOF scale sqrt(7/(7-k)))
-        uniq_d = sorted(df_dense["d"].unique().tolist())
-        G = len(uniq_d)  # 7
-        scale_cl = math.sqrt(G / max(G - k, 1))
-        cd_cl, cc_cl, dc_cl = np.empty(1 << G), np.empty(1 << G), np.empty(1 << G)
-        d_vec = df_dense["d"].values
-        for mask in range(1 << G):
-            sgn = np.ones(n, dtype=float)
-            for j, dv in enumerate(uniq_d):
-                sgn[d_vec == dv] = 1.0 if ((mask >> j) & 1) else -1.0
-            yd_b = fd["yhat"] + res_d * scale_cl * sgn
-            yc_b = fc["yhat"] + res_c * scale_cl * sgn
-            cd_b = fit_continuous_c(df_dense["N_nonemb"].values, df_dense["N_emb"].values, yd_b, free_E=free_E, E_min=1.0, E_fixed=1.8)["c_hat"]
-            cc_b = fit_continuous_c(df_conv["N_nonemb"].values, df_conv["N_emb"].values, yc_b, free_E=free_E, E_min=1.0, E_fixed=1.8)["c_hat"]
-            cd_cl[mask], cc_cl[mask], dc_cl[mask] = cd_b, cc_b, cc_b - cd_b
+            # (b) Exact 2^7 = 128-state paired width-cluster Rademacher enumeration (G=7, G-level DOF scale sqrt(7/(7-k)))
+            uniq_d = sorted(df_dense["d"].unique().tolist())
+            G = len(uniq_d)  # 7
+            scale_cl = math.sqrt(G / max(G - k, 1))
+            d_vec = df_dense["d"].values
+            cl_tasks = []
+            for mask in range(1 << G):
+                sgn = np.ones(n, dtype=float)
+                for j, dv in enumerate(uniq_d):
+                    sgn[d_vec == dv] = 1.0 if ((mask >> j) & 1) else -1.0
+                cl_tasks.append((n0_d, ne_d, fd["yhat"] + res_d * scale_cl * sgn, n0_c, ne_c, fc["yhat"] + res_c * scale_cl * sgn, free_E))
+            cl_res = list(pool_ex.map(_fit_pair_worker, cl_tasks, chunksize=4))
+            cd_cl = np.array([x[0] for x in cl_res])
+            cc_cl = np.array([x[1] for x in cl_res])
+            dc_cl = np.array([x[2] for x in cl_res])
 
-        paired_c_results[mode_lbl] = dict(
-            c_hat_dense=float(fd["c_hat"]),
-            rmse_dense=float(fd["rmse"]),
-            c_hat_conv=float(fc["c_hat"]),
-            rmse_conv=float(fc["rmse"]),
-            delta_c_conv_minus_dense=delta_c_obs,
-            paired_wild_B1000=dict(
-                c_dense_ci95=[float(np.percentile(cd_wild, 2.5)), float(np.percentile(cd_wild, 97.5))],
-                c_conv_ci95=[float(np.percentile(cc_wild, 2.5)), float(np.percentile(cc_wild, 97.5))],
-                delta_c_ci95=[float(np.percentile(dc_wild, 2.5)), float(np.percentile(dc_wild, 97.5))],
-                frac_delta_c_le_zero=float(np.mean(dc_wild <= 0.0)),
-            ),
-            exact_128state_paired_width_cluster_G7=dict(
-                G=G,
-                n_states=int(1 << G),
-                dof_scale_G=float(scale_cl),
-                c_dense_ci95=[float(np.percentile(cd_cl, 2.5)), float(np.percentile(cd_cl, 97.5))],
-                c_conv_ci95=[float(np.percentile(cc_cl, 2.5)), float(np.percentile(cc_cl, 97.5))],
-                delta_c_ci95=[float(np.percentile(dc_cl, 2.5)), float(np.percentile(dc_cl, 97.5))],
-                frac_delta_c_le_zero=float(np.mean(dc_cl <= 0.0)),
-            ),
-        )
+            paired_c_results[mode_lbl] = dict(
+                c_hat_dense=float(fd["c_hat"]),
+                rmse_dense=float(fd["rmse"]),
+                c_hat_conv=float(fc["c_hat"]),
+                rmse_conv=float(fc["rmse"]),
+                delta_c_conv_minus_dense=delta_c_obs,
+                paired_wild_B1000=dict(
+                    c_dense_ci95=[float(np.percentile(cd_wild, 2.5)), float(np.percentile(cd_wild, 97.5))],
+                    c_conv_ci95=[float(np.percentile(cc_wild, 2.5)), float(np.percentile(cc_wild, 97.5))],
+                    delta_c_ci95=[float(np.percentile(dc_wild, 2.5)), float(np.percentile(dc_wild, 97.5))],
+                    frac_delta_c_le_zero=float(np.mean(dc_wild <= 0.0)),
+                ),
+                exact_128state_paired_width_cluster_G7=dict(
+                    G=G,
+                    n_states=int(1 << G),
+                    dof_scale_G=float(scale_cl),
+                    c_dense_ci95=[float(np.percentile(cd_cl, 2.5)), float(np.percentile(cd_cl, 97.5))],
+                    c_conv_ci95=[float(np.percentile(cc_cl, 2.5)), float(np.percentile(cc_cl, 97.5))],
+                    delta_c_ci95=[float(np.percentile(dc_cl, 2.5)), float(np.percentile(dc_cl, 97.5))],
+                    frac_delta_c_le_zero=float(np.mean(dc_cl <= 0.0)),
+                ),
+            )
 
     # 3. Strictly nested LOWO cross-tie OOS RMSE (across all 7 widths) AND
     #    Prospective Unseen-Width Extrapolation (Train d in {2..6} [60 runs] -> Unseen Held-Out d in {7, 8} [24 runs])
