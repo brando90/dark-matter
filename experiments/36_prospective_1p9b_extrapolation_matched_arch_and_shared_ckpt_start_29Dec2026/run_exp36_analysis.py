@@ -506,11 +506,11 @@ def analyze_c2() -> tuple[dict[str, Any], set[str]]:
             n_test=int(len(te)),
             c_hat_train_freeE=float(c_tr_free),
             c_hat_train_fixedE=float(c_tr_fix),
-            pooled_prospective_rmse=dict(
-                c_0.00=math.sqrt(float(np.mean(e0 ** 2))),
-                c_train_hat=math.sqrt(float(np.mean(ec ** 2))),
-                c_1.00=math.sqrt(float(np.mean(e1 ** 2))),
-            ),
+            pooled_prospective_rmse={
+                "c_0.00": math.sqrt(float(np.mean(e0 ** 2))),
+                "c_train_hat": math.sqrt(float(np.mean(ec ** 2))),
+                "c_1.00": math.sqrt(float(np.mean(e1 ** 2))),
+            },
             crosstie_prospective_rmse_fixedE=ct_rmses,
             p_signflip_sqerr_c0_vs_c1=exact_sign_flip_p((e0 ** 2) - (e1 ** 2)),
         )
