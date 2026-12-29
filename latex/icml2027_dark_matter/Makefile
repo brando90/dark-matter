@@ -1,5 +1,6 @@
-TEXBIN := /usr/local/texlive/2024/bin/universal-darwin
-LATEXMK := $(TEXBIN)/latexmk
+TEXBIN ?= /usr/local/texlive/2024/bin/universal-darwin
+LATEXMK ?= $(shell command -v latexmk || echo $(TEXBIN)/latexmk)
+PYTHON ?= python3
 
 .PHONY: all clean figures verify
 
@@ -11,10 +12,10 @@ all: 00_main_icml2027.pdf
 	cp _build/00_main_icml2027.pdf 00_main_icml2027.pdf
 
 figures:
-	/Users/brandomiranda/uv_envs/dark-matter2/bin/python make_figures.py
+	$(PYTHON) make_figures.py
 
 verify:
-	/Users/brandomiranda/uv_envs/dark-matter2/bin/python verify_paper_numbers.py
+	$(PYTHON) verify_paper_numbers.py
 
 clean:
 	rm -rf _build

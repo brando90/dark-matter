@@ -14,6 +14,7 @@ import argparse
 import copy
 import json
 import math
+import os
 import time
 from pathlib import Path
 from typing import Any
@@ -217,9 +218,10 @@ def step_once(
         with torch.amp.autocast(ac_type, dtype=torch.bfloat16):
             logits = model(x)
             flat_logits = logits.reshape(-1, V_BPE8K)
-            ce = F.cross_entropy(flat_logits, y.reshape(-1))
-            lse = torch.logsumexp(flat_logits.float(), dim=-1)
-            loss = ce + 1e-4 * (lse * lse).mean()
+        fl_f = flat_logits.float()
+        lse = torch.logsumexp(fl_f, dim=-1)
+        ce = (lse - fl_f.gather(1, y.reshape(-1, 1)).squeeze(1)).mean()
+        loss = ce + 1e-4 * (lse * lse).mean()
         (loss * w_frac).backward()
         last_ce = ce.detach()
     torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -419,12 +421,20 @@ def run_part_c2_job(
     out_root: Path,
     dev: torch.device,
     dev_label: str,
+    atomic_claim: bool = False,
 ) -> None:
     jid = job["job_id"]
     res_p = out_root / jid / "result.json"
     if res_p.exists():
         return
-    (out_root / jid).mkdir(parents=True, exist_ok=True)
+    if atomic_claim:
+        out_root.mkdir(parents=True, exist_ok=True)
+        try:
+            os.mkdir(out_root / jid)
+        except FileExistsError:
+            return
+    else:
+        (out_root / jid).mkdir(parents=True, exist_ok=True)
 
     arch = str(job["arch"])
     w, d, nh, h = int(job["w"]), int(job["d"]), int(job["nh"]), int(job["h"])
@@ -480,7 +490,9 @@ def run_part_c2_job(
         val_y_ref_nats=float(val_cooled),
         wall_s=float(wall_s),
     )
-    res_p.write_text(json.dumps(rec, indent=2))
+    tmp_p = out_root / jid / f"result.json.tmp.{os.getpid()}"
+    tmp_p.write_text(json.dumps(rec, indent=2))
+    os.replace(tmp_p, res_p)
     print(f"[36C-2 DONE] {jid:28s} N0={counts['N_nonemb']/1e6:5.3f}M val={val_cooled:.4f} wall={wall_s:.1f}s", flush=True)
 
 
@@ -554,6 +566,7 @@ def main() -> None:
     ap.add_argument("--num-shards", type=int, default=1)
     ap.add_argument("--cpu-threads", type=int, default=0)
     ap.add_argument("--device-label", type=str, default="")
+    ap.add_argument("--claim-unstarted-c2", action="store_true")
     args = ap.parse_args()
     assert 0 <= args.shard_idx < args.num_shards
 
@@ -581,8 +594,13 @@ def main() -> None:
 
     c1_specs_all = build_c1_specs()
     c2_jobs_all = build_c2_jobs()
-    c1_specs = [sp for idx, sp in enumerate(c1_specs_all) if idx % args.num_shards == args.shard_idx]
-    c2_jobs = [jb for idx, jb in enumerate(c2_jobs_all) if idx % args.num_shards == args.shard_idx]
+    if args.claim_unstarted_c2:
+        c1_specs = []
+        # Process largest d first (Longest-Processing-Time-First scheduling!) so no heavy d=8 job starts late
+        c2_jobs = sorted(c2_jobs_all, key=lambda j: (-int(j["d"]), int(j["seed"]), str(j["arch"]), str(j["tie"])))
+    else:
+        c1_specs = [sp for idx, sp in enumerate(c1_specs_all) if idx % args.num_shards == args.shard_idx]
+        c2_jobs = [jb for idx, jb in enumerate(c2_jobs_all) if idx % args.num_shards == args.shard_idx]
     args.raw_dir.mkdir(parents=True, exist_ok=True)
     if args.shard_idx == 0:
         (args.raw_dir / "manifest.json").write_text(
@@ -610,7 +628,16 @@ def main() -> None:
 
     print("=== STARTING PILLAR 36C-2: MATCHED 7-WIDTH EXACT-CUBIC DENSE-VS-CAUSAL-CONV (84 RUNS) ===", flush=True)
     for jb in c2_jobs:
-        run_part_c2_job(jb, pool, val_toks_dev, bpt_scale, args.raw_dir / "part_c2", dev, dev_label)
+        run_part_c2_job(
+            jb,
+            pool,
+            val_toks_dev,
+            bpt_scale,
+            args.raw_dir / "part_c2",
+            dev,
+            dev_label,
+            atomic_claim=args.claim_unstarted_c2,
+        )
 
     print(f"=== EXP 36 ALL 120 GPU ENDPOINTS COMPLETE in {(time.time() - t_start)/60.0:.2f} min ===", flush=True)
 
