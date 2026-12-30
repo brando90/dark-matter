@@ -56,6 +56,7 @@ s34 = json.loads((ROOT / "experiments/34_data_repetition_and_conv_continuous_c_s
 s35 = json.loads((ROOT / "experiments/35_deconfounded_matched_dn_const_steps_ladder_start_28Dec2026/out/summary.json").read_text())
 s36 = json.loads((ROOT / "experiments/36_prospective_1p9b_extrapolation_matched_arch_and_shared_ckpt_start_29Dec2026/out/summary.json").read_text())
 s37 = json.loads((ROOT / "experiments/37_full_grid_inversion_audit_start_30Dec2026/out/summary.json").read_text())
+s38 = json.loads((ROOT / "experiments/38_test_inversion_coverage_diagnosis_and_repair_start_30Dec2026/out/summary.json").read_text())
 
 required_tokens = [
     # Exp 24
@@ -196,6 +197,14 @@ required_tokens = [
     f"{s37['n_evaluations']}",
     f"{s37['cases']['porian_rw']['n_margins']}",
     f"{len(s37['cases'])}/3",
+    # Exp 38 (smallest-width leverage diagnosis & restricted-Webb wild-cluster trade-off)
+    f"{100 * s38['h38_1_leverage_shrinkage']['pooled_frac_free_lt_res0']:.1f}",
+    f"{100 * s38['h38_3_paired_mcnemar_400']['arm0_false_rej_rate']:.2f}",
+    f"{100 * s38['h38_3_paired_mcnemar_400']['arm3_false_rej_rate']:.2f}",
+    f"{100 * s38['coverage_cells']['dgp_porian_d0_0.05']['arm3']['coverage_95']:.1f}",
+    f"{100 * s38['h38_2_calibration_gate']['power_d0_015_rate']:.1f}",
+    f"{s38['real_surfaces_restricted_webb_wc']['porian_rw_ts_c0']['binary_bound_cal']:.2f}",
+    f"{s38['real_surfaces_restricted_webb_wc']['porian_owt2_ts_c0']['binary_bound_cal']:.2f}",
 ]
 
 missing = [tok for tok in required_tokens if tok not in TEX]

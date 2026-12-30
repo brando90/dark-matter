@@ -45,6 +45,8 @@ This is the constraint in `fit_two_term_N_only` and `py_src/conjecture_fits.py` 
 
 `MEGA_QA_11-27-2026.md` records the independent review of folders 16 to 19 (two failed reviewer passes, every finding fixed or rejected with evidence, and the one gate that is unmet). `RESULTS.md` summarizes the numbered CPU experiments. The early numbered CPU experiments record their procedure in each README without a preregistration committed before the fits. E2 and E4 have separate preregistrations committed and pushed (2026-11-25, 21:57 PST) before any of their fit outputs were committed (2026-11-26, 07:08 PST); fit start times were not logged.
 
-## 12-30-2026 numerical inversion audit
+## 12-30-2026 numerical inversion and coverage-mechanism audits
 
-- [37_full_grid_inversion_audit_start_30Dec2026](37_full_grid_inversion_audit_start_30Dec2026/README.md): COMPLETE; 153/153 evaluations, binary search matches all 3 complete-grid boundaries; statistical coverage remains unvalidated.
+- [36_prospective_1p9b_extrapolation_matched_arch_and_shared_ckpt_start_29Dec2026](36_prospective_1p9b_extrapolation_matched_arch_and_shared_ckpt_start_29Dec2026/README.md): COMPLETE (`18b935f` -> `c0f16b7`); `120/120` uniform `bfloat16` endpoints + `400` correlated-branch calibration surfaces + prospective `1.40B` OpenLM / `1.90B` StripedHyena extrapolation (`3/3` pytest PASS).
+- [37_full_grid_inversion_audit_start_30Dec2026](37_full_grid_inversion_audit_start_30Dec2026/README.md): COMPLETE (`88e97f1`); 153/153 evaluations, binary search matches all 3 complete-grid boundaries; statistical coverage remains unvalidated.
+- [38_test_inversion_coverage_diagnosis_and_repair_start_30Dec2026](38_test_inversion_coverage_diagnosis_and_repair_start_30Dec2026/README.md): COMPLETE (`78efc4b`); 4-arm factorial (`400` surfaces + `306` real-grid cells, `3/3` pytest PASS) isolates smallest-width unrestricted leverage shrinkage (`H38-1` $p_{\mathrm{Holm}}=1.25\times 10^{-18}$), restores `96.0%` $G=16$ Porian coverage (`H38-3` McNemar $p_{\mathrm{Holm}}=1.21\times 10^{-4}`), and documents the $G=8$ / $H_1$-power trade-off (`H38-2` NOT_CONFIRMED, `72.0%` power at $\Delta_0=0.15$).

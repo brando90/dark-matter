@@ -19,6 +19,7 @@
 15 & 12-28-2026 & 34 & Fixed-(bs,lr) data repetition shows 98.3 pct of 3x shift persists on repeated data (-0.7135 nats, 20/20); causal-conv nested OOS c=1 fails 6.44x-9.24x (profile c=0.0576); 8-width constant-steps ladder c=0 LRT p=1.000 tol-guarded (c=1 p=0.440, joint bound 0.18-0.44 nats) \\
 16 & 12-29-2026 & 36 & Wild-cluster null LRT holds 3.0-6.5 pct size under correlated branches (vs 12.5-22.0 pct iid; test-inversion coverage 86.5-89.0 pct); no established second-term benefit on the new OpenLM and StripedHyena holdouts; shared-checkpoint fixed-warmup repetition confirms 94.6 pct step share (-0.3864 nats, $p_{\mathrm{Holm}}=0.0020$) and +-0.030-nat fresh-token TOST equivalence (-0.0221 nats, $p_{\mathrm{Holm}}=0.0180$); matched 7-width dense-vs-conv rejects cross-tie $c=1$ by 2.30x-7.37x while paired $\Delta\hat{c}=+0.0319$ CI includes zero \\
 17 & 12-30-2026 & 37 & All 153 margins evaluated; 3/3 binary-search results match full-grid boundaries, with no decision reversals; statistical coverage remains unvalidated \\
+18 & 12-30-2026 & 38 & Pre-registered 4-arm factorial proves undercoverage comes from smallest-width unrestricted leverage shrinkage ($p_{\mathrm{Holm}}=1.25\times 10^{-18}$), not optimizer asymmetry; restricted-Webb resampling restores 96.0 pct Porian $G=16$ coverage (McNemar $p_{\mathrm{Holm}}=1.21\times 10^{-4}$, bounds 0.06/0.10 nats) but misses universal $G=8$ / 80 pct power gate (90.0 pct at $\Delta_0=0.05$, 72.0 pct power), keeping bounds descriptive \\
 \bottomrule
 \end{longtable}
 
@@ -106,3 +107,8 @@
 \section{Experiment 37 -- Complete-Grid Numerical Inversion Audit (12-30-2026)}
 \ResultMeta{17}{37}{12-30-2026 12:25}{37_full_grid_inversion_audit_start_30Dec2026}
 \input{results/37_full_grid_inversion_audit}
+
+\clearpage
+\section{Experiment 38 -- Smallest-Width Leverage Diagnosis and Restricted-Null Wild-Cluster Trade-Off Audit for Profile-LRT Test Inversion (12-30-2026)}
+\ResultMeta{18}{38}{12-30-2026 14:08}{38_test_inversion_coverage_diagnosis_and_repair_start_30Dec2026}
+\input{results/38_test_inversion_coverage_diagnosis_and_repair}
