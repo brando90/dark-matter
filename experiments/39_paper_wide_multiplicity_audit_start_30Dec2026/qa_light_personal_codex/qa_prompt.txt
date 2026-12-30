@@ -1,0 +1,11 @@
+Light QA (1 model, 1 stage, opposite family) for brando90/dark-matter commits bdd2b0c..a75bae7. Read-only review. Be concise and adversarial.
+
+Scope:
+1. experiments/39_paper_wide_multiplicity_audit_start_30Dec2026/: PREREG.md (committed at bdd2b0c before code), run_exp39.py, posthoc_sensitivity.py, verify_exp39.py, test_exp39.py, out/*.json|csv, results.md, README.md.
+   - Does run_exp39.py implement the frozen PREREG extraction rule exactly (main body = abstract to before Impact Statement of the 22ee157 blob; '=' and '\approx' only; dedup by (subscript class, value))? Any p-values in the main body that the regex misses or mis-parses (other than the list continuations already disclosed)? Any false matches?
+   - Are Holm and Benjamini-Yekutieli implemented correctly? Are the verdicts H39-1 NOT SUPPORTED and H39-2 SUPPORTED correct per the PREREG wording?
+   - Is the post-hoc sensitivity clearly labeled and does it avoid changing pre-registered verdicts?
+2. latex/icml2027_dark_matter/00_main_icml2027.tex: the new Limitations sentence (search "pre-registered audit of all 40") and the Appendix A ledger row 39. Is every number and every named survivor/failure correct against out/summary.json and out/pvalues.csv? Overclaims? Is "permutation" a fair label for the line-179 test?
+3. README.md "Ranked Experiment-Impact Guide" table and "Falsifiable readiness verdict": check numbers against experiments/*/results.md and the PW markers against out/pvalues.csv; flag any unsupported number. Is the 5/10 ICML / TMLR / Award NO verdict and #1 blocker honest and consistent with docs/PROJECT_STATE_AND_ICML2027_ASSESSMENT_12-30-2026.md?
+
+Output: a numbered list of findings, each tagged CRITICAL / MAJOR / MINOR with file:line and a concrete fix, then a one-line verdict PASS, PASS_WITH_FIXES, or FAIL.

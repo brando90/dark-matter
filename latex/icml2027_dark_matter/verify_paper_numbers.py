@@ -187,8 +187,8 @@ def verify_tex_content(tex_raw: str, s_all: dict) -> int:
         f"{s37['cases']['porian_rw']['n_margins']}",
         f"{e37_passed}/{e37_total}",
         # Exp 39 (paper-wide multiplicity audit)
-        f"all {s39['primary']['M']} distinct main-text",
-        f"{s39['primary']['S_survive_holm']} of the {s39['primary']['S']} below 0.05",
+        f"the {s39['primary']['M']} distinct main-text $p$-value entries that match a fixed syntax",
+        f"{s39['primary']['S_survive_holm']} of the {s39['primary']['S']} entries below 0.05",
         f"{s39['primary']['S_survive_by']}/{s39['primary']['S']} under Benjamini",
         f"${s39['primary']['S_survive_holm']}/{s39['primary']['S']}$ below $0.05$ survive paper-wide Holm ($"
         f"{s39['primary']['S_survive_by']}/{s39['primary']['S']}$",

@@ -29,6 +29,14 @@ SAME_TEST_ADJUSTED = [
     ("holm", 0.0180),        # p_TOST=0.0060, Exp 36C-1 fresh-token equivalence
     ("holm", 0.0614),        # raw p=0.0307, untying difference-in-differences
 ]
+# Not merged: StripedHyena sign-flip p=0.750 / p_Holm=1.000 (line 167), because the
+# (holm, 1.000) key also stands for a different test at line 288.
+
+# Found by the Light QA pass (Codex, 12-30-2026): table p-values outside the frozen syntax.
+#   line 157 "$p\!=\!.750$" and line 158 "$p_{18}\!=\!7.6\mathrm{e}{-6}$" repeat tests already in
+#   the family (0.750 and 7.63e-6), so they are not added.
+#   Table 4 lines 332-333 report untagged p-values in the c ~ 0.04 column: owt2 .020, rw .015.
+UNTAGGED_TABLE = [(332, 0.020), (333, 0.015)]
 
 
 def main() -> None:
@@ -55,13 +63,15 @@ def main() -> None:
     for cls, val in SAME_TEST_ADJUSTED:
         key = next(k for k in fam if k[0] == cls and abs(k[1] - val) < 1e-12)
         del fam[key]
-    entries = list(fam.values()) + cont
+    entries = list(fam.values()) + cont + [
+        {"line": ln, "subscript_class": "raw(untagged table)", "value": v} for ln, v in UNTAGGED_TABLE]
     p = [e["value"] for e in entries]
     h, b = holm(p), by(p)
     S = [(e, hr, br) for e, hr, br in zip(entries, h, b) if e["value"] < 0.05]
     out = {
         "label": "POST-HOC exploratory sensitivity (not pre-registered)",
         "continuations_found": [(c["line"], c["value"]) for c in cont],
+        "untagged_table_values_added": UNTAGGED_TABLE,
         "M": len(entries),
         "S": len(S),
         "S_survive_holm": sum(hr for _, hr, _ in S),

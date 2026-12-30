@@ -12,7 +12,7 @@ The paper corrects for multiple comparisons only inside each experiment. A revie
 
 ## Result
 
-**7/18** claimed-significant entries survive paper-wide Holm over 40 distinct p-values (8/18 BY). `H39-1` NOT SUPPORTED: the pre-registered target, the within-family `p_Holm = 0.0020`, fails, although the same test's raw `p = 0.000488` survives. `H39-2` SUPPORTED (11/18 fail, including the TOST equivalence). The post-hoc sensitivity gives the same seven survivors (7/17). Full tables: [`results.md`](results.md).
+**7/18** entries below 0.05 survive paper-wide Holm over the 40 distinct entries matching the pre-registered syntax (8/18 BY). `H39-1` NOT SUPPORTED: the pre-registered target, the within-family `p_Holm = 0.0020`, fails, although the same test's raw `p = 0.000488` survives. `H39-2` SUPPORTED (11/18 fail, including the TOST equivalence). The post-hoc sensitivity, expanded after Light QA, gives the same seven survivors (7/19). Full tables: [`results.md`](results.md).
 
 ## Files
 

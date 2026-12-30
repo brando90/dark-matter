@@ -146,14 +146,19 @@ def run_family(entries: list[dict]) -> dict:
     }
 
 
+def norm_key(cls: str, val: float) -> tuple[str, str]:
+    """Exact normalized key: subscript class plus the value at 12 significant digits."""
+    return cls, f"{val:.12g}"
+
+
 def lookup(entries, cls, val):
-    for e in entries:
-        if e["subscript_class"] == cls and abs(e["value"] - val) <= 1e-12 * max(1.0, abs(val)):
-            return e
-    return None
+    hits = [e for e in entries if norm_key(e["subscript_class"], e["value"]) == norm_key(cls, val)]
+    assert len(hits) <= 1, f"ambiguous key {cls} {val}"
+    return hits[0] if hits else None
 
 
-def main() -> None:
+def compute() -> tuple[dict, list[dict], list[dict]]:
+    """Recompute everything from the frozen blob. Returns (summary, primary entries, thresholds)."""
     tex = subprocess.run(["git", "-C", str(REPO), "show", f"{FROZEN_COMMIT}:{TEX_PATH}"],
                          check=True, capture_output=True, text=True).stdout
     blob = subprocess.run(["git", "-C", str(REPO), "rev-parse", f"{FROZEN_COMMIT}:{TEX_PATH}"],
@@ -201,6 +206,13 @@ def main() -> None:
                   "equivalence_0p0180_found": eq is not None,
                   "equivalence_0p0180_fails_holm": (eq is not None and not eq["holm_reject"])},
     }
+    return summary, primary, thresholds
+
+
+def main() -> None:
+    summary, primary, thresholds = compute()
+    fam_primary, fam_all = summary["primary"], summary["no_dedup_sensitivity"]
+    h1_missing = summary["H39_1"]["missing"]
     OUT.mkdir(exist_ok=True)
     (OUT / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
     cols = ["line", "occurrences", "subscript_class", "relation", "value", "paperwide_holm_adjusted",

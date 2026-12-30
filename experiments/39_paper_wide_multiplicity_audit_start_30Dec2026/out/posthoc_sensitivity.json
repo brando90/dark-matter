@@ -18,8 +18,18 @@
       0.095
     ]
   ],
-  "M": 41,
-  "S": 17,
+  "untagged_table_values_added": [
+    [
+      332,
+      0.02
+    ],
+    [
+      333,
+      0.015
+    ]
+  ],
+  "M": 43,
+  "S": 19,
   "S_survive_holm": 7,
   "S_survive_by": 7,
   "S_survivors_holm": [
@@ -109,6 +119,16 @@
       "raw(continuation)",
       0.01,
       184
+    ],
+    [
+      "raw(untagged table)",
+      0.015,
+      333
+    ],
+    [
+      "raw(untagged table)",
+      0.02,
+      332
     ]
   ],
   "repeated_step_raw_0p000488_survives_holm": true
