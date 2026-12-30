@@ -24,8 +24,11 @@ def verify(rows, summary):
             assert row["delta0"] == row["margin"]
         accepted = [r["margin"] for r in rr if not r["reject_h0"]]
         rejected = [r["margin"] for r in rr if r["reject_h0"]]
-        assert case["largest_nonrejected"] == max(accepted, default=None)
+        max_acc = max(accepted, default=None)
+        assert case["largest_nonrejected"] == max_acc
         assert case["first_rejected"] == min(rejected, default=None)
+        expected_suffix = next((k / 100 for k in range(51) if max_acc is None or k / 100 > max_acc), None)
+        assert case["rejection_suffix_start"] == expected_suffix
         bound = case["binary_bound"]
         missing = [x for x in accepted if bound is not None and x > bound + 1e-12]
         assert case["accepted_above_binary"] == missing

@@ -1,6 +1,6 @@
 {
-  "created_utc": "2026-12-30T18:23:32.146213+00:00",
-  "commit": "88e97f1916b170773b7f95e10487d76d8ee6cb42",
+  "created_utc": "2026-12-30T20:36:11.882184+00:00",
+  "commit": "eacf82883fe81f6b6640406d3711566d15505369",
   "python": "3.11.6",
   "numpy": "2.2.6",
   "scipy": "1.16.3",
@@ -9,8 +9,10 @@
   "bootstrap_draws": 199,
   "sources": {
     "experiments/37_full_grid_inversion_audit_start_30Dec2026/PREREG.md": "2cfdddae02bc944d20922740d3bee6b833436c3b3705ceddf25fadff1b5c8e22",
-    "experiments/37_full_grid_inversion_audit_start_30Dec2026/run_audit.py": "aff9fb20b93ddadd6baad7cdd5ef387e87acc12984529900e3d68eab02cea83b",
+    "experiments/37_full_grid_inversion_audit_start_30Dec2026/run_audit.py": "58337216220fe14e37945f20c4014a6691ccf009faa99e9ecf5a73114d17f101",
     "experiments/32_unanchored_test_inversion_equivalence_start_27Dec2026/run_exp32.py": "1de67a1a0bf95ca7b4e1527cdeb2bb655940fd56d754eaef84b411b9beec3053",
+    "experiments/26_scale_robust_lrt_phase2_cross_corpus_and_rl_h6_start_25Dec2026/part_b_crosscorpus.py": "314dd2b289c057c40027627d65776984f3ca40d9f2bbd3a609aac682224c1e47",
+    "py_src/safe_pickle.py": "e6109f0c9f96e031326af850c51b8a0b3d01bbbe360663e1228811e57a60cec1",
     "data/data_resolving_discrepancies/experiment_results.pickle.xz": "eae02848c22e72f90d1a08fb4d3f9782941563fd70636a33ce30692ec709bc34",
     "experiments/35_deconfounded_matched_dn_const_steps_ladder_start_28Dec2026/raw/p35_w128_s0/result.json": "33b54628d386c11cbb7dfe2a9f8cf147dcaa616d2d4b13d9c56be6ebfd615a02",
     "experiments/35_deconfounded_matched_dn_const_steps_ladder_start_28Dec2026/raw/p35_w128_s1/result.json": "3e2097584c30215ba8454e533f54f7c68d9d8d251180417ec5fbe2e9fd041d40",
@@ -51,6 +53,9 @@
     "experiments/35_deconfounded_matched_dn_const_steps_ladder_start_28Dec2026/raw/p35_w96_s1/result.json": "136a5761edb73233cefd267334acc5e04ed9e162b3abd2abe1a54a54a56f8a6a",
     "experiments/35_deconfounded_matched_dn_const_steps_ladder_start_28Dec2026/raw/p35_w96_s2/result.json": "10e7a89c176921e2c4654249b76ad21bb9bcd9e36493071126d062d6a9aef718",
     "experiments/35_deconfounded_matched_dn_const_steps_ladder_start_28Dec2026/raw/p35_w96_s3/result.json": "07a9ee4549be9694738bc4dc9e7dcc4f4025463503a60d24b7c8561fe8c784d8",
-    "experiments/35_deconfounded_matched_dn_const_steps_ladder_start_28Dec2026/raw/p35_w96_s4/result.json": "a0f35585bf3cd03fafdbf1b62668d37a6c68fc96d5c45c681c6a017aca0c08ca"
+    "experiments/35_deconfounded_matched_dn_const_steps_ladder_start_28Dec2026/raw/p35_w96_s4/result.json": "a0f35585bf3cd03fafdbf1b62668d37a6c68fc96d5c45c681c6a017aca0c08ca",
+    "experiments/37_full_grid_inversion_audit_start_30Dec2026/out/porian_rw_inputs.npz": "c9585936e81981f7ca094ab87b1eb7885fc8d0621cd114af335ffa2c13508e3e",
+    "experiments/37_full_grid_inversion_audit_start_30Dec2026/out/porian_owt2_inputs.npz": "fa3fd047abb2faa5be7e3229063a4e3becd1be2aedfbad428759359f9e32d408",
+    "experiments/37_full_grid_inversion_audit_start_30Dec2026/out/exp35_joint_means_inputs.npz": "53408b402dee012b6d0572c3e9e130c3c8c961980bdce594784455e5bcb54d51"
   }
 }

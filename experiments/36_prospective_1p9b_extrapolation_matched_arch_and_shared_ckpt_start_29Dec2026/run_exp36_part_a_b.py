@@ -45,6 +45,10 @@ for p in (ROOT, EXP24, EXP25, EXP26, EXP27, EXP32):
 from lib24 import (  # noqa: E402
     PHASE1_WIDTHS,
     PHASE2_WIDTHS,
+    N_SCALE,
+    _nnls_solve,
+    _unpack_cells,
+    _vocab_onehot,
     aggregate_cells,
     fit_joint_m1,
     fit_joint_m2,
@@ -361,6 +365,66 @@ def pred_joint2(f: dict[str, Any], N: np.ndarray, D: np.ndarray) -> np.ndarray:
     return f["E"] + f["A"] * (n ** (-f["alpha"])) + f["B"] * (n ** (-(f["alpha"] + f["delta"]))) + f["G"] * ((D / 1e9) ** (-f["gamma"]))
 
 
+def _sanitize_inv(d: dict[str, Any]) -> dict[str, Any]:
+    out = dict(d)
+    if "delta_inv95" in out and (out["delta_inv95"] is None or not math.isfinite(float(out["delta_inv95"]))):
+        out["delta_inv95"] = None
+    return out
+
+
+def fit_m_base_huber(df: pd.DataFrame, count_col: str, f_scale: float = 0.05) -> dict[str, Any]:
+    """Common-Huber 3-parameter M_base comparator matching M_asym's Huber loss (f_scale=0.05)."""
+    from scipy.optimize import least_squares
+    N = df[count_col].values / 1e6
+    yv = df["y"].values.astype(float)
+
+    def resid(p):
+        E, A, alpha = p
+        return (E + A * (N ** (-alpha))) - yv
+
+    best = None
+    for x0 in ([1.8, 3.0, 0.25], [2.2, 2.5, 0.15], [1.0, 4.0, 0.10]):
+        r = least_squares(resid, x0=x0, bounds=([0.0, 0.0, 0.02], [10.0, 50.0, 2.0]), loss="huber", f_scale=f_scale, max_nfev=3000)
+        if best is None or r.cost < best.cost:
+            best = r
+    E, A, alpha = [float(x) for x in best.x]
+    yhat = E + A * (N ** (-alpha))
+    rmse = math.sqrt(float(np.mean((yv - yhat) ** 2)))
+    return dict(E=E, A=A, alpha=alpha, rmse=rmse, count_col=count_col, loss="huber", f_scale=f_scale, k=3)
+
+
+def fit_m2_1d_e5(cells: list[dict[str, Any]], c: float = 1.0) -> dict[str, Any]:
+    """1D two-term comparator M2(c): L = E_V + A * N_c^(-alpha) + B * N_c^(-(alpha+delta))."""
+    from scipy.optimize import minimize
+    nonemb, emb, _, Vs, _, y = _unpack_cells(cells)
+    Vmat, uV = _vocab_onehot(Vs)
+    N = (nonemb + c * emb) / N_SCALE
+
+    def eval_ad(al: float, dl: float) -> float:
+        if not (0.015 <= al <= 2.5 and 0.15 <= dl <= 4.0):
+            return 1e18
+        X = np.column_stack([Vmat, N ** (-al), N ** (-(al + dl))])
+        _, rss, _ = _nnls_solve(X, y)
+        return rss
+
+    cand = sorted([(eval_ad(a, d), a, d) for a in (0.05, 0.15, 0.30, 0.55) for d in (0.35, 0.8, 1.8, 3.5)], key=lambda t: t[0])
+    best_r, best_a, best_d = cand[0]
+    for _, a0, d0 in cand[:3]:
+        res = minimize(lambda p: eval_ad(float(p[0]), float(p[1])), [a0, d0], method="Nelder-Mead", options={"xatol": 1e-4, "fatol": 1e-9, "maxiter": 400})
+        if res.fun < best_r:
+            best_r, best_a, best_d = float(res.fun), float(res.x[0]), float(res.x[1])
+    X = np.column_stack([Vmat, N ** (-best_a), N ** (-(best_a + best_d))])
+    coef, rss, yhat = _nnls_solve(X, y)
+    return dict(c=float(c), alpha=best_a, delta=best_d, beta=best_a + best_d, E={v: float(coef[i]) for i, v in enumerate(uV)}, A=float(coef[-2]), B=float(coef[-1]), rss=rss, rmse=math.sqrt(rss / len(y)), yhat=yhat)
+
+
+def predict_m2_1d_e5(fit: dict[str, Any], cells: list[dict[str, Any]]) -> np.ndarray:
+    nonemb, emb, _, Vs, _, _ = _unpack_cells(cells)
+    N = (nonemb + fit["c"] * emb) / N_SCALE
+    E = np.array([fit["E"][int(v)] for v in Vs])
+    return E + fit["A"] * (N ** (-fit["alpha"])) + fit["B"] * (N ** (-fit["beta"]))
+
+
 def eval_openlm_extrapolation(df_all: pd.DataFrame) -> dict[str, Any]:
     grid_inv = [round(0.01 * k, 2) for k in range(1, 51)]
     per_corpus: dict[str, Any] = {}
@@ -372,16 +436,18 @@ def eval_openlm_extrapolation(df_all: pd.DataFrame) -> dict[str, Any]:
         # 1. Whole-scale wild-cluster LRT & unanchored test-inversion bound at c=0 vs c=1 (G=5 scales)
         lrt_c0 = wild_cluster_lrt(sub["N_nonemb"].values, sub["D"].values, sub["y"].values, sub["width"].values, E_min=1.0, B=299, seed=3610)
         lrt_c0["p_val_tol_guarded"] = 1.0 if (lrt_c0["T_obs"] < 1e-6 and lrt_c0["f2"]["B"] <= 1e-12) else lrt_c0["p_val"]
+        lrt_c0_e0 = wild_cluster_lrt(sub["N_nonemb"].values, sub["D"].values, sub["y"].values, sub["width"].values, E_min=0.0, B=299, seed=3613)
+        lrt_c0_e0["p_val_tol_guarded"] = 1.0 if (lrt_c0_e0["T_obs"] < 1e-6 and lrt_c0_e0["f2"]["B"] <= 1e-12) else lrt_c0_e0["p_val"]
         lrt_c1 = wild_cluster_lrt(sub["N_total_exact"].values, sub["D"].values, sub["y"].values, sub["width"].values, E_min=1.0, B=299, seed=3611)
         lrt_rep = wild_cluster_lrt(sub["N_reported"].values, sub["D"].values, sub["y"].values, sub["width"].values, E_min=1.0, B=299, seed=3612)
-        inv_c0_cl = invert_test_upper_bound(
+        inv_c0_cl = _sanitize_inv(invert_test_upper_bound(
             lambda d0, sub=sub: test_h0_joint(sub["N_nonemb"].values, sub["D"].values, sub["y"].values, clusters=sub["width"].values, delta=0.67, delta0=d0, B=250, seed=3615, E_min=1.0),
             grid_inv,
-        )
-        inv_c0_iid = invert_test_upper_bound(
+        ))
+        inv_c0_iid = _sanitize_inv(invert_test_upper_bound(
             lambda d0, sub=sub: test_h0_joint(sub["N_nonemb"].values, sub["D"].values, sub["y"].values, clusters=None, delta=0.67, delta0=d0, B=250, seed=3616, E_min=1.0),
             grid_inv,
-        )
+        ))
 
         # 2. Split A: Train <= 154M (11M, 79M, 154M) -> Predict Unseen 411M + 1.40B
         splits_out = {}
@@ -411,6 +477,11 @@ def eval_openlm_extrapolation(df_all: pd.DataFrame) -> dict[str, Any]:
                 split_b_err_c1_2t.extend(e_2c1.tolist())
                 split_b_err_rep.extend(e_1rep.tolist())
 
+            f1_c0_e0 = fit_joint1(tr["N_nonemb"].values, tr["D"].values, tr["y"].values, E_min=0.0, fast=False)
+            f1_c1_e0 = fit_joint1(tr["N_total_exact"].values, tr["D"].values, tr["y"].values, E_min=0.0, fast=False)
+            e_1c0_e0 = te["y"].values - pred_joint1(f1_c0_e0, te["N_nonemb"].values, te["D"].values)
+            e_1c1_e0 = te["y"].values - pred_joint1(f1_c1_e0, te["N_total_exact"].values, te["D"].values)
+
             splits_out[sname] = dict(
                 n_train=int(len(tr)),
                 n_test=int(len(te)),
@@ -419,6 +490,8 @@ def eval_openlm_extrapolation(df_all: pd.DataFrame) -> dict[str, Any]:
                 rmse_1term_c1_exact=math.sqrt(float(np.mean(e_1c1 ** 2))),
                 rmse_2term_c1_exact=math.sqrt(float(np.mean(e_2c1 ** 2))),
                 rmse_1term_c1_reported=math.sqrt(float(np.mean(e_1rep ** 2))),
+                rmse_1term_c0_Emin0=math.sqrt(float(np.mean(e_1c0_e0 ** 2))),
+                rmse_1term_c1_exact_Emin0=math.sqrt(float(np.mean(e_1c1_e0 ** 2))),
                 mean_bias_1term_c0=float(np.mean(e_1c0)),
                 mean_bias_1term_c1_exact=float(np.mean(e_1c1)),
                 ratio_c1_over_c0_rmse=math.sqrt(float(np.mean(e_1c1 ** 2))) / max(math.sqrt(float(np.mean(e_1c0 ** 2))), 1e-12),
@@ -428,6 +501,7 @@ def eval_openlm_extrapolation(df_all: pd.DataFrame) -> dict[str, Any]:
             n_checkpoints=int(len(sub)),
             n_scales=int(sub["width"].nunique()),
             lrt_c0=dict(T_obs=lrt_c0["T_obs"], p_raw=lrt_c0["p_val"], p_tol=lrt_c0["p_val_tol_guarded"], B2=lrt_c0["f2"]["B"]),
+            lrt_c0_Emin0=dict(T_obs=lrt_c0_e0["T_obs"], p_raw=lrt_c0_e0["p_val"], p_tol=lrt_c0_e0["p_val_tol_guarded"], B2=lrt_c0_e0["f2"]["B"]),
             lrt_c1_exact=dict(T_obs=lrt_c1["T_obs"], p_val=lrt_c1["p_val"], B2=lrt_c1["f2"]["B"]),
             lrt_c1_reported=dict(T_obs=lrt_rep["T_obs"], p_val=lrt_rep["p_val"], B2=lrt_rep["f2"]["B"]),
             unanchored_bound_c0_delta067=dict(width_cluster=inv_c0_cl, iid=inv_c0_iid),
@@ -491,14 +565,18 @@ def eval_striped_hyena() -> dict[str, Any]:
     lrt_e0["p_val_tol_guarded"] = 1.0 if (lrt_e0["T_obs"] < 1e-6 and lrt_e0["f2"]["B"] <= 1e-12) else lrt_e0["p_val"]
 
     grid_inv = [round(0.01 * k, 2) for k in range(1, 51)]
-    inv_cl = invert_test_upper_bound(
+    inv_cl = _sanitize_inv(invert_test_upper_bound(
         lambda d0: test_h0_joint(N, D, y, clusters=cl, delta=0.67, delta0=d0, B=250, seed=3622, E_min=1.0),
         grid_inv,
-    )
-    inv_iid = invert_test_upper_bound(
+    ))
+    inv_iid = _sanitize_inv(invert_test_upper_bound(
         lambda d0: test_h0_joint(N, D, y, clusters=None, delta=0.67, delta0=d0, B=250, seed=3623, E_min=1.0),
         grid_inv,
-    )
+    ))
+    inv_cl_e0 = _sanitize_inv(invert_test_upper_bound(
+        lambda d0: test_h0_joint(N, D, y, clusters=cl, delta=0.67, delta0=d0, B=250, seed=3624, E_min=0.0),
+        grid_inv,
+    ))
 
     # Prospective small-to-billion extrapolation: Train <= 0.66B (18 runs, 9 scales) -> Test >= 0.75B (8 runs: 0.76B, 1.03B, 1.16B, 1.90B)
     tr = fin[fin["num_params"] <= 0.66e9]
@@ -508,6 +586,11 @@ def eval_striped_hyena() -> dict[str, Any]:
     e1 = te["loss"].values - pred_joint1(f1_tr, te["num_params"].values, te["tokens_seen"].values)
     e2 = te["loss"].values - pred_joint2(f2_tr, te["num_params"].values, te["tokens_seen"].values)
     p_1vs2 = exact_sign_flip_p((e1 ** 2) - (e2 ** 2))
+
+    f1_tr_e0 = fit_joint1(tr["num_params"].values, tr["tokens_seen"].values, tr["loss"].values, E_min=0.0, fast=False)
+    f2_tr_e0 = fit_joint2(tr["num_params"].values, tr["tokens_seen"].values, tr["loss"].values, f1_tr_e0, E_min=0.0, fast=False)
+    e1_e0 = te["loss"].values - pred_joint1(f1_tr_e0, te["num_params"].values, te["tokens_seen"].values)
+    e2_e0 = te["loss"].values - pred_joint2(f2_tr_e0, te["num_params"].values, te["tokens_seen"].values)
 
     return dict(
         n_runs=int(len(fin)),
@@ -525,11 +608,14 @@ def eval_striped_hyena() -> dict[str, Any]:
             T_obs=lrt_e0["T_obs"], p_raw=lrt_e0["p_val"], p_tol=lrt_e0["p_val_tol_guarded"], B2=lrt_e0["f2"]["B"]
         ),
         unanchored_bound_delta067_Emin1=dict(scale_cluster=inv_cl, iid=inv_iid),
+        unanchored_bound_delta067_Emin0=dict(scale_cluster=inv_cl_e0),
         prospective_le066B_to_076B_190B=dict(
             n_train=int(len(tr)),
             n_test=int(len(te)),
             rmse_1term=math.sqrt(float(np.mean(e1 ** 2))),
             rmse_2term=math.sqrt(float(np.mean(e2 ** 2))),
+            rmse_1term_Emin0=math.sqrt(float(np.mean(e1_e0 ** 2))),
+            rmse_2term_Emin0=math.sqrt(float(np.mean(e2_e0 ** 2))),
             mean_bias_1term=float(np.mean(e1)),
             mean_bias_2term=float(np.mean(e2)),
             train_B2_hat=float(f2_tr["B"]),
@@ -543,33 +629,55 @@ def eval_e5_and_porian_prospective(raw_porian: pd.DataFrame) -> dict[str, Any]:
     rows_e5 = load_e5_evals()
     e5_out: dict[str, Any] = {}
     for label, kinds, tpps in [("cool20", ["cool@20"], [20.0]), ("const20", ["const"], [20.0])]:
+        # Registered 4-arm (V in {8192, 50432}, 20 -> 10 cells) + 1D 2-term M2(c=1) comparator
+        tr_20 = aggregate_cells(rows_e5, kinds=kinds, tpps=tpps, widths=PHASE1_WIDTHS, vocabs=(8192, 50432))
+        te_10 = aggregate_cells(rows_e5, kinds=kinds, tpps=tpps, widths=PHASE2_WIDTHS, vocabs=(8192, 50432))
+        assert len(tr_20) == 20 and len(te_10) == 10, f"Expected 20->10 registered E5 cells, got {len(tr_20)}->{len(te_10)}"
+        y_te10 = np.array([c["y"] for c in te_10], dtype=float)
+        f20_mav = fit_m_av_1d(tr_20)
+        f20_c0 = fit_m1_1d(tr_20, 0.0)
+        f20_cp = profile_m1_1d(tr_20)
+        f20_c1 = fit_m1_1d(tr_20, 1.0)
+        f20_m2_c1 = fit_m2_1d_e5(tr_20, 1.0)
+
+        # Exploratory 6-arm Phase-1 (all 3 vocabs, 30 -> 10 cells)
         tr_cells = aggregate_cells(rows_e5, kinds=kinds, tpps=tpps, widths=PHASE1_WIDTHS)
         te_cells = aggregate_cells(rows_e5, kinds=kinds, tpps=tpps, widths=PHASE2_WIDTHS)
+        assert len(tr_cells) == 30 and len(te_cells) == 10
         y_te = np.array([c["y"] for c in te_cells], dtype=float)
-
         f_mav = fit_m_av_1d(tr_cells)
         f_m1_c0 = fit_m1_1d(tr_cells, 0.0)
         f_m1_cp = profile_m1_1d(tr_cells)
         f_m1_c1 = fit_m1_1d(tr_cells, 1.0)
-
-        e_mav = y_te - predict_m_av_1d(f_mav, te_cells)
-        e_c0 = y_te - predict_m1_1d(f_m1_c0, te_cells)
-        e_cp = y_te - predict_m1_1d(f_m1_cp, te_cells)
-        e_c1 = y_te - predict_m1_1d(f_m1_c1, te_cells)
+        f_m2_c1 = fit_m2_1d_e5(tr_cells, 1.0)
 
         e5_out[label] = dict(
-            n_train_cells=len(tr_cells),
-            n_test_cells=len(te_cells),
-            c_hat_phase1=float(f_m1_cp["c"]),
-            rmse_M_AV_c0=math.sqrt(float(np.mean(e_mav ** 2))),
-            rmse_M1_c0=math.sqrt(float(np.mean(e_c0 ** 2))),
-            rmse_M1_c_phase1=math.sqrt(float(np.mean(e_cp ** 2))),
-            rmse_M1_c1=math.sqrt(float(np.mean(e_c1 ** 2))),
+            registered_4arm_20_to_10=dict(
+                n_train_cells=len(tr_20),
+                n_test_cells=len(te_10),
+                c_hat_phase1=float(f20_cp["c"]),
+                rmse_M_AV_c0=math.sqrt(float(np.mean((y_te10 - predict_m_av_1d(f20_mav, te_10)) ** 2))),
+                rmse_M1_c0=math.sqrt(float(np.mean((y_te10 - predict_m1_1d(f20_c0, te_10)) ** 2))),
+                rmse_M1_c_phase1=math.sqrt(float(np.mean((y_te10 - predict_m1_1d(f20_cp, te_10)) ** 2))),
+                rmse_M1_c1=math.sqrt(float(np.mean((y_te10 - predict_m1_1d(f20_c1, te_10)) ** 2))),
+                rmse_M2_c1=math.sqrt(float(np.mean((y_te10 - predict_m2_1d_e5(f20_m2_c1, te_10)) ** 2))),
+            ),
+            exploratory_6arm_30_to_10=dict(
+                n_train_cells=len(tr_cells),
+                n_test_cells=len(te_cells),
+                c_hat_phase1=float(f_m1_cp["c"]),
+                rmse_M_AV_c0=math.sqrt(float(np.mean((y_te - predict_m_av_1d(f_mav, te_cells)) ** 2))),
+                rmse_M1_c0=math.sqrt(float(np.mean((y_te - predict_m1_1d(f_m1_c0, te_cells)) ** 2))),
+                rmse_M1_c_phase1=math.sqrt(float(np.mean((y_te - predict_m1_1d(f_m1_cp, te_cells)) ** 2))),
+                rmse_M1_c1=math.sqrt(float(np.mean((y_te - predict_m1_1d(f_m1_c1, te_cells)) ** 2))),
+                rmse_M2_c1=math.sqrt(float(np.mean((y_te - predict_m2_1d_e5(f_m2_c1, te_cells)) ** 2))),
+            ),
         )
 
-    # Joint multi-budget Phase-1 (90 cells) -> Phase-2 (30 cells) annealed surface
-    tr_j = aggregate_cells(rows_e5, kinds=["cool@10", "cool@20", "cool@35"], widths=PHASE1_WIDTHS)
-    te_j = aggregate_cells(rows_e5, kinds=["cool@10", "cool@20", "cool@35"], widths=PHASE2_WIDTHS)
+    # Joint multi-budget Phase-1 (cool@10 & cool@20 = 60 cells; cool@35 absent in E5) -> Phase-2 (20 cells across 10 models, 5 widths)
+    tr_j = aggregate_cells(rows_e5, kinds=["cool@10", "cool@20"], widths=PHASE1_WIDTHS)
+    te_j = aggregate_cells(rows_e5, kinds=["cool@10", "cool@20"], widths=PHASE2_WIDTHS)
+    assert len(tr_j) == 60 and len(te_j) == 20, f"Expected 60->20 E5 cool@10,20 cells, got {len(tr_j)}->{len(te_j)}"
     yj_te = np.array([c["y"] for c in te_j], dtype=float)
     fj_mav = fit_joint_m_av(tr_j)
     fj_c0 = fit_joint_m1(tr_j, 0.0)
@@ -584,17 +692,32 @@ def eval_e5_and_porian_prospective(raw_porian: pd.DataFrame) -> dict[str, Any]:
         + fj_m2_c1["B"] * (((np.array([c["nonemb"] + c["emb"] for c in te_j]) / 1e6)) ** (-fj_m2_c1["beta"]))
         + fj_m2_c1["G"] * ((np.array([c["D_ref"] for c in te_j]) / 1e9) ** (-fj_m2_c1["gamma"]))
     )
-    e5_out["joint_multibudget_P1_90_to_P2_30"] = dict(
+    df_ej = pd.DataFrame(dict(
+        width=[int(c["width"]) for c in te_j],
+        V=[int(c["V"]) for c in te_j],
+        tie=[str(c["tie"]) for c in te_j],
+        sq_diff=(ej_mav ** 2) - (ej_c1 ** 2),
+    ))
+    by_10models = df_ej.groupby(["width", "V", "tie"], as_index=False)["sq_diff"].mean()["sq_diff"].to_numpy(float)
+    by_5widths = df_ej.groupby("width", as_index=False)["sq_diff"].mean()["sq_diff"].to_numpy(float)
+    assert len(by_10models) == 10 and len(by_5widths) == 5
+    e5_out["joint_cool10_20_P1_60_to_P2_20"] = dict(
         n_train_cells=len(tr_j),
         n_test_cells=len(te_j),
+        n_test_models=10,
+        n_test_widths=5,
         rmse_joint_M_AV_c0=math.sqrt(float(np.mean(ej_mav ** 2))),
         rmse_joint_M1_c0=math.sqrt(float(np.mean(ej_c0 ** 2))),
         rmse_joint_M1_c1=math.sqrt(float(np.mean(ej_c1 ** 2))),
         rmse_joint_M2_c1=math.sqrt(float(np.mean(ej_2c1 ** 2))),
-        p_signflip_sqerr_MAVc0_vs_M1c1=exact_sign_flip_p((ej_mav ** 2) - (ej_c1 ** 2)),
+        p_signflip_10models_MAVc0_vs_M1c1=exact_sign_flip_p(by_10models),
+        p_signflip_5widths_MAVc0_vs_M1c1=exact_sign_flip_p(by_5widths),
+        p_signflip_unclustered_20cells=exact_sign_flip_p((ej_mav ** 2) - (ej_c1 ** 2)),
     )
 
-    # 2. Porian rw sweep (w <= 480, 359 sweep runs) -> disjoint tuned/short/const large runs AND large sweep runs (w in {640, 832})
+    # 2. Porian rw sweep (w <= 480, 359 sweep runs):
+    #    (a) Registered H36B-3: disjoint tuned w in {640, 832} (n=2 runs) with common Huber loss!
+    #    (b) Exploratory: all 8 disjoint tuned w > 480 (576..1504) + 207 large sweep runs
     T_sw, _, _ = load_sweep_and_meta()
     tuned_by_w, sw_ids, ts_ids = load_disjoint_tuned_baseline(T_sw)
     assert len(sw_ids & ts_ids) == 0
@@ -602,14 +725,16 @@ def eval_e5_and_porian_prospective(raw_porian: pd.DataFrame) -> dict[str, Any]:
     te_sw = T_sw[T_sw["width"] > 480].reset_index(drop=True)  # 207 runs at w in {640, 832}
 
     fa_c0 = fit_m_asym(tr_sw, "N_nonemb", diagonal=False, loss="huber")
-    fb_c0 = fit_m_base(tr_sw, "N_nonemb")
-    fb_c1 = fit_m_base(tr_sw, "N_tied")
+    fb_c0_huber = fit_m_base_huber(tr_sw, "N_nonemb", f_scale=0.05)
+    fb_c1_huber = fit_m_base_huber(tr_sw, "N_tied", f_scale=0.05)
+    fb_c0_l2 = fit_m_base(tr_sw, "N_nonemb")
+    fb_c1_l2 = fit_m_base(tr_sw, "N_tied")
 
     ea_sw = te_sw["y"].values - predict_m_asym(fa_c0, te_sw)[0]
-    eb0_sw = te_sw["y"].values - predict_m_base(fb_c0, te_sw)
-    eb1_sw = te_sw["y"].values - predict_m_base(fb_c1, te_sw)
+    eb0_sw_huber = te_sw["y"].values - predict_m_base(fb_c0_huber, te_sw)
+    eb0_sw = te_sw["y"].values - predict_m_base(fb_c0_l2, te_sw)
+    eb1_sw = te_sw["y"].values - predict_m_base(fb_c1_l2, te_sw)
 
-    # Disjoint tuned large runs (extract exact (lr, bs, beta2) of Porian tuned/short/const rw runs at w > 480)
     ts_rw_full = raw_porian[
         (raw_porian.hparams == "tuned") & (raw_porian.warmup == "short") & (raw_porian.decay == "const") & (raw_porian.dataset == "rw")
     ].copy()
@@ -632,50 +757,82 @@ def eval_e5_and_porian_prospective(raw_porian: pd.DataFrame) -> dict[str, Any]:
             y=float(v.values[-1]),
         ))
     df_ts_large = pd.DataFrame(ts_rows).sort_values("width").reset_index(drop=True)
-    # Note: M_asym predicts at the run's actual (lr, bs, beta2) AND its predicted optimal envelope E + A N^-alpha (Q=0, beta2=0.99)!
-    pred_asym_at_hparams, pred_asym_opt_curve, _ = predict_m_asym(fa_c0, df_ts_large)
-    pred_base_c0 = predict_m_base(fb_c0, df_ts_large)
-    pred_base_c1 = predict_m_base(fb_c1, df_ts_large)
+    df_ts_640_832 = df_ts_large[df_ts_large["width"].isin([640.0, 832.0])].reset_index(drop=True)
+    assert len(df_ts_640_832) == 2
 
+    # Registered 2-width {640, 832} common-Huber evaluation
+    p2_asym_hp, p2_asym_opt, _ = predict_m_asym(fa_c0, df_ts_640_832)
+    e2_asym_hp = df_ts_640_832["y"].values - p2_asym_hp
+    e2_asym_opt = df_ts_640_832["y"].values - p2_asym_opt
+    e2_b0_huber = df_ts_640_832["y"].values - predict_m_base(fb_c0_huber, df_ts_640_832)
+    e2_b1_huber = df_ts_640_832["y"].values - predict_m_base(fb_c1_huber, df_ts_640_832)
+    p_h36b3_registered_hp = exact_sign_flip_p((e2_asym_hp ** 2) - (e2_b0_huber ** 2))
+    p_h36b3_registered_opt = exact_sign_flip_p((e2_asym_opt ** 2) - (e2_b0_huber ** 2))
+
+    # Exploratory 8-width (576..1504) evaluation
+    pred_asym_at_hparams, pred_asym_opt_curve, _ = predict_m_asym(fa_c0, df_ts_large)
     e_ts_asym_hp = df_ts_large["y"].values - pred_asym_at_hparams
     e_ts_asym_opt = df_ts_large["y"].values - pred_asym_opt_curve
-    e_ts_b0 = df_ts_large["y"].values - pred_base_c0
-    e_ts_b1 = df_ts_large["y"].values - pred_base_c1
+    e_ts_b0_huber = df_ts_large["y"].values - predict_m_base(fb_c0_huber, df_ts_large)
+    e_ts_b1_huber = df_ts_large["y"].values - predict_m_base(fb_c1_huber, df_ts_large)
+    e_ts_b0 = df_ts_large["y"].values - predict_m_base(fb_c0_l2, df_ts_large)
+    e_ts_b1 = df_ts_large["y"].values - predict_m_base(fb_c1_l2, df_ts_large)
 
-    # Also Porian TS (owt2 & rw) 2D joint prospective small/med (w <= 384) -> unseen large (w > 384, up to w=832 ~901M)
+    # Exploratory Porian TS (owt2 & rw) 2D joint prospective small/med (w <= 384) -> unseen large (w > 384: 74 budget obs across 18 trajectories, 9 widths)
     porian_ts_2d = {}
-    all_e_ts2d_c0, all_e_ts2d_c1, all_e_ts2d_2c1 = [], [], []
+    ts2d_rows = []
+    train_n0_min, train_n0_max = 1e18, 0.0
+    test_ntied_max, test_nuntied_max = 0.0, 0.0
     for ds in ("rw", "owt2"):
         dfp = load_porian_ts(raw_porian, ds)
         tr_p = dfp[dfp["width"] <= 384].reset_index(drop=True)
         te_p = dfp[dfp["width"] > 384].reset_index(drop=True)
+        train_n0_min = min(train_n0_min, float(tr_p["N_nonemb"].min()))
+        train_n0_max = max(train_n0_max, float(tr_p["N_nonemb"].max()))
+        test_ntied_max = max(test_ntied_max, float((te_p["N_nonemb"] + 0.5 * te_p["N_emb"]).max()))
+        test_nuntied_max = max(test_nuntied_max, float((te_p["N_nonemb"] + te_p["N_emb"]).max()))
         f1_0 = fit_joint1(tr_p["N_nonemb"].values, tr_p["D"].values, tr_p["y"].values, E_min=1.0, fast=False)
         f1_1 = fit_joint1((tr_p["N_nonemb"] + tr_p["N_emb"]).values, tr_p["D"].values, tr_p["y"].values, E_min=1.0, fast=False)
         f2_1 = fit_joint2((tr_p["N_nonemb"] + tr_p["N_emb"]).values, tr_p["D"].values, tr_p["y"].values, f1_1, E_min=1.0, fast=False)
         e0 = te_p["y"].values - pred_joint1(f1_0, te_p["N_nonemb"].values, te_p["D"].values)
         e1 = te_p["y"].values - pred_joint1(f1_1, (te_p["N_nonemb"] + te_p["N_emb"]).values, te_p["D"].values)
         e21 = te_p["y"].values - pred_joint2(f2_1, (te_p["N_nonemb"] + te_p["N_emb"]).values, te_p["D"].values)
-        all_e_ts2d_c0.extend(e0.tolist())
-        all_e_ts2d_c1.extend(e1.tolist())
-        all_e_ts2d_2c1.extend(e21.tolist())
+        for wv, ee0, ee1, ee21 in zip(te_p["width"].values, e0, e1, e21):
+            ts2d_rows.append(dict(dataset=ds, width=float(wv), e0=float(ee0), e1=float(ee1), e21=float(ee21), sq_diff=float(ee0 ** 2 - ee1 ** 2)))
         porian_ts_2d[ds] = dict(
             n_train=int(len(tr_p)),
             n_test=int(len(te_p)),
+            n_test_trajectories=int(te_p["width"].nunique()),
             test_widths=sorted(te_p["width"].unique().tolist()),
             rmse_1term_c0=math.sqrt(float(np.mean(e0 ** 2))),
             rmse_1term_c1=math.sqrt(float(np.mean(e1 ** 2))),
             rmse_2term_c1=math.sqrt(float(np.mean(e21 ** 2))),
         )
 
+    df_ts2d = pd.DataFrame(ts2d_rows)
+    by_18traj = df_ts2d.groupby(["dataset", "width"], as_index=False)["sq_diff"].mean()["sq_diff"].to_numpy(float)
+    by_9widths = df_ts2d.groupby("width", as_index=False)["sq_diff"].mean()["sq_diff"].to_numpy(float)
+    assert len(by_18traj) == 18 and len(by_9widths) == 9
     p_porian_sw = exact_sign_flip_p((ea_sw ** 2) - (eb0_sw ** 2))
-    p_porian_ts2d = exact_sign_flip_p((np.array(all_e_ts2d_c0) ** 2) - (np.array(all_e_ts2d_c1) ** 2))
 
     return dict(
         e5_phase1_to_phase2=e5_out,
+        registered_H36B3_porian_disjoint_tuned_w640_832_huber=dict(
+            n_train_sweep=int(len(tr_sw)),
+            n_test_disjoint_tuned=2,
+            test_widths=[640.0, 832.0],
+            rmse_M_asym_c0_at_hparams=math.sqrt(float(np.mean(e2_asym_hp ** 2))),
+            rmse_M_asym_c0_opt_envelope=math.sqrt(float(np.mean(e2_asym_opt ** 2))),
+            rmse_M_base_c0_huber=math.sqrt(float(np.mean(e2_b0_huber ** 2))),
+            rmse_M_base_c1_tied_huber=math.sqrt(float(np.mean(e2_b1_huber ** 2))),
+            p_signflip_2runs_at_hparams_vs_Mbase_c0_huber=p_h36b3_registered_hp,
+            p_signflip_2runs_opt_env_vs_Mbase_c0_huber=p_h36b3_registered_opt,
+        ),
         porian_sweep_w_le_480_to_unseen_large=dict(
             n_train_sweep=int(len(tr_sw)),
             n_test_sweep_w640_832=int(len(te_sw)),
             sweep_large_rmse_M_asym_c0_huber=math.sqrt(float(np.mean(ea_sw ** 2))),
+            sweep_large_rmse_M_base_c0_huber=math.sqrt(float(np.mean(eb0_sw_huber ** 2))),
             sweep_large_rmse_M_base_c0=math.sqrt(float(np.mean(eb0_sw ** 2))),
             sweep_large_rmse_M_base_c1_tied=math.sqrt(float(np.mean(eb1_sw ** 2))),
             p_signflip_sqerr_Masym_vs_Mbase_c0_on_207_large_sweep=p_porian_sw,
@@ -683,16 +840,27 @@ def eval_e5_and_porian_prospective(raw_porian: pd.DataFrame) -> dict[str, Any]:
             n_disjoint_tuned_large=int(len(df_ts_large)),
             disjoint_tuned_large_rmse_M_asym_at_hparams=math.sqrt(float(np.mean(e_ts_asym_hp ** 2))),
             disjoint_tuned_large_rmse_M_asym_opt_envelope=math.sqrt(float(np.mean(e_ts_asym_opt ** 2))),
+            disjoint_tuned_large_rmse_M_base_c0_huber=math.sqrt(float(np.mean(e_ts_b0_huber ** 2))),
+            disjoint_tuned_large_rmse_M_base_c1_huber=math.sqrt(float(np.mean(e_ts_b1_huber ** 2))),
             disjoint_tuned_large_rmse_uncalibrated_M_base_c0=math.sqrt(float(np.mean(e_ts_b0 ** 2))),
             disjoint_tuned_large_rmse_uncalibrated_M_base_c1=math.sqrt(float(np.mean(e_ts_b1 ** 2))),
         ),
         porian_ts_2d_w_le_384_to_w_gt_384=dict(
+            exploratory=True,
+            train_N_nonemb_min=train_n0_min,
+            train_N_nonemb_max=train_n0_max,
+            test_N_tied_max=test_ntied_max,
+            test_N_untied_max=test_nuntied_max,
             per_dataset=porian_ts_2d,
-            pooled_n_test=len(all_e_ts2d_c0),
-            pooled_rmse_1term_c0=math.sqrt(float(np.mean(np.square(all_e_ts2d_c0)))),
-            pooled_rmse_1term_c1=math.sqrt(float(np.mean(np.square(all_e_ts2d_c1)))),
-            pooled_rmse_2term_c1=math.sqrt(float(np.mean(np.square(all_e_ts2d_2c1)))),
-            p_signflip_sqerr_c0_vs_c1=p_porian_ts2d,
+            pooled_n_test_budget_obs=int(len(df_ts2d)),
+            pooled_n_test_trajectories=18,
+            pooled_n_test_widths=9,
+            pooled_rmse_1term_c0=math.sqrt(float(np.mean(df_ts2d["e0"].values ** 2))),
+            pooled_rmse_1term_c1=math.sqrt(float(np.mean(df_ts2d["e1"].values ** 2))),
+            pooled_rmse_2term_c1=math.sqrt(float(np.mean(df_ts2d["e21"].values ** 2))),
+            p_signflip_18trajectories_c0_vs_c1=exact_sign_flip_p(by_18traj),
+            p_signflip_9widths_c0_vs_c1=exact_sign_flip_p(by_9widths),
+            p_signflip_unclustered_74obs_c0_vs_c1=exact_sign_flip_p(df_ts2d["sq_diff"].values),
         ),
     )
 
@@ -702,8 +870,12 @@ def main() -> None:
     n_workers = int(os.environ.get("EXP36_WORKERS", "4"))
     raw_porian = load_xz_pickle(PORIAN)
 
-    p36a = run_pillar_36a(raw_porian, n_rep=200, max_workers=n_workers)
-    print("[Pillar 36A DONE]", json.dumps(p36a, indent=2), flush=True)
+    if "--recompute-36b-only" in sys.argv and (OUT / "part_a_b.json").exists():
+        p36a = json.loads((OUT / "part_a_b.json").read_text())["pillar_36A"]
+        print("[Pillar 36A] Reusing saved n_rep=200 Monte Carlo results (--recompute-36b-only).", flush=True)
+    else:
+        p36a = run_pillar_36a(raw_porian, n_rep=200, max_workers=n_workers)
+        print("[Pillar 36A DONE]", json.dumps(p36a, indent=2), flush=True)
 
     print("[Pillar 36B-1] Evaluating OpenLM 11M->1.40B across RefinedWeb, C4, RedPajama...", flush=True)
     df_openlm = load_openlm_multi_corpus()
@@ -715,12 +887,12 @@ def main() -> None:
     print("[Pillar 36B-3] Evaluating E5 Phase1->Phase2 & Porian small->large prospective extrapolation...", flush=True)
     b3 = eval_e5_and_porian_prospective(raw_porian)
 
-    # Holm-Bonferroni correction across the 4 primary Pillar 36B prospective extrapolation hypothesis tests
+    # Frozen 4-test Holm-Bonferroni family from PREREG.md (OpenLM Split A, OpenLM Split B, StripedHyena, Porian H36B-3 w in {640,832} Huber)
     raw_p_36b = dict(
         openlm_splitA_c0_vs_c1=b1["pooled_3corpora_splitA_le154M_to_411M_1p4B"]["p_signflip_sqerr_c0_vs_c1"],
         openlm_splitB_c0_vs_c1=b1["pooled_3corpora_splitB_le411M_to_1p4B"]["p_signflip_sqerr_c0_vs_c1"],
         striped_hyena_1term_vs_2term=b2["prospective_le066B_to_076B_190B"]["p_signflip_sqerr_1_vs_2"],
-        porian_ts2d_c0_vs_c1=b3["porian_ts_2d_w_le_384_to_w_gt_384"]["p_signflip_sqerr_c0_vs_c1"],
+        porian_H36B3_disjoint_tuned_w640_832_huber=b3["registered_H36B3_porian_disjoint_tuned_w640_832_huber"]["p_signflip_2runs_at_hparams_vs_Mbase_c0_huber"],
     )
     holm_p_36b = holm_adjust(raw_p_36b)
 
@@ -736,7 +908,7 @@ def main() -> None:
             primary_pvals_holm=holm_p_36b,
         ),
     )
-    (OUT / "part_a_b.json").write_text(json.dumps(out, indent=2))
+    (OUT / "part_a_b.json").write_text(json.dumps(out, indent=2, allow_nan=False) + "\n")
     print(f"=== PILLARS 36A & 36B COMPLETE in {time.time() - t0:.1f}s -> {OUT / 'part_a_b.json'} ===", flush=True)
 
 

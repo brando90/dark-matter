@@ -1,10 +1,12 @@
 {
   "experiment": "38_test_inversion_coverage_diagnosis_and_repair_start_30Dec2026",
   "prereg_commit": "78efc4b",
+  "execution_commit": "eacf828",
   "prereg_sha256": "cb3c438aeab86a50dd0b6841a7681034f5b6a814fbeb2851ae8720b51ccabb70",
+  "dgp_input_sha256": "09b0db93d4767596a56ea526930845ed89ebd755a77df8160bebc1d6cdd6f303",
   "kkt_fast_path_max_rss_diff": 3.5388358909926865e-16,
-  "created_utc": "2026-12-30T20:07:37.584642+00:00",
-  "elapsed_seconds": 701.1526971249841,
+  "created_utc": "2026-12-30T20:36:19.147950+00:00",
+  "elapsed_seconds": 6.262351833051071,
   "environment": {
     "python": "3.11.6",
     "numpy": "2.2.6",
@@ -48,10 +50,16 @@
         "rejections": 20,
         "n_rep": 200,
         "rate": 0.1,
+        "pointwise_acceptance_95": 0.9,
         "coverage_95": 0.9,
-        "binom_ci95": [
-          0.06726140110022293,
-          1.0
+        "binom_lower95_one_sided": 0.06726140110022293,
+        "binom_ci95_rej_two_sided": [
+          0.06215936625406615,
+          0.15021278786775585
+        ],
+        "binom_ci95_acceptance_two_sided": [
+          0.8497872121322442,
+          0.937840633745934
         ],
         "p_binom": 0.0026645795498294435,
         "pass_le_0085": false
@@ -60,10 +68,16 @@
         "rejections": 24,
         "n_rep": 200,
         "rate": 0.12,
+        "pointwise_acceptance_95": 0.88,
         "coverage_95": 0.88,
-        "binom_ci95": [
-          0.08414012287613964,
-          1.0
+        "binom_lower95_one_sided": 0.08414012287613964,
+        "binom_ci95_rej_two_sided": [
+          0.07842024799664717,
+          0.17327235116421055
+        ],
+        "binom_ci95_acceptance_two_sided": [
+          0.8267276488357894,
+          0.9215797520033524
         ],
         "p_binom": 7.202594019101348e-05,
         "pass_le_0085": false
@@ -72,10 +86,16 @@
         "rejections": 9,
         "n_rep": 200,
         "rate": 0.045,
+        "pointwise_acceptance_95": 0.955,
         "coverage_95": 0.955,
-        "binom_ci95": [
-          0.02367357615651067,
-          1.0
+        "binom_lower95_one_sided": 0.02367357615651067,
+        "binom_ci95_rej_two_sided": [
+          0.020780422227004356,
+          0.08370268807585404
+        ],
+        "binom_ci95_acceptance_two_sided": [
+          0.916297311924146,
+          0.9792195777729956
         ],
         "p_binom": 0.6729755365865497,
         "pass_le_0085": true
@@ -84,10 +104,16 @@
         "rejections": 8,
         "n_rep": 200,
         "rate": 0.04,
+        "pointwise_acceptance_95": 0.96,
         "coverage_95": 0.96,
-        "binom_ci95": [
-          0.020056759589509348,
-          1.0
+        "binom_lower95_one_sided": 0.020056759589509348,
+        "binom_ci95_rej_two_sided": [
+          0.01742480899482101,
+          0.07729196822601603
+        ],
+        "binom_ci95_acceptance_two_sided": [
+          0.922708031773984,
+          0.982575191005179
         ],
         "p_binom": 0.786695297215297,
         "pass_le_0085": true
@@ -98,10 +124,16 @@
         "rejections": 27,
         "n_rep": 200,
         "rate": 0.135,
+        "pointwise_acceptance_95": 0.865,
         "coverage_95": 0.865,
-        "binom_ci95": [
-          0.09702824556141773,
-          1.0
+        "binom_lower95_one_sided": 0.09702824556141773,
+        "binom_ci95_rej_two_sided": [
+          0.09088710175486889,
+          0.1903091726833983
+        ],
+        "binom_ci95_acceptance_two_sided": [
+          0.8096908273166016,
+          0.9091128982451311
         ],
         "p_binom": 3.0062617630434263e-06,
         "pass_le_0085": false
@@ -110,10 +142,16 @@
         "rejections": 31,
         "n_rep": 200,
         "rate": 0.155,
+        "pointwise_acceptance_95": 0.845,
         "coverage_95": 0.845,
-        "binom_ci95": [
-          0.11446547318068781,
-          1.0
+        "binom_lower95_one_sided": 0.11446547318068781,
+        "binom_ci95_rej_two_sided": [
+          0.10780940010409006,
+          0.2127376432157059
+        ],
+        "binom_ci95_acceptance_two_sided": [
+          0.7872623567842941,
+          0.8921905998959099
         ],
         "p_binom": 2.4782444268131243e-08,
         "pass_le_0085": false
@@ -122,10 +160,16 @@
         "rejections": 20,
         "n_rep": 200,
         "rate": 0.1,
+        "pointwise_acceptance_95": 0.9,
         "coverage_95": 0.9,
-        "binom_ci95": [
-          0.06726140110022293,
-          1.0
+        "binom_lower95_one_sided": 0.06726140110022293,
+        "binom_ci95_rej_two_sided": [
+          0.06215936625406615,
+          0.15021278786775585
+        ],
+        "binom_ci95_acceptance_two_sided": [
+          0.8497872121322442,
+          0.937840633745934
         ],
         "p_binom": 0.0026645795498294435,
         "pass_le_0085": false
@@ -134,10 +178,16 @@
         "rejections": 20,
         "n_rep": 200,
         "rate": 0.1,
+        "pointwise_acceptance_95": 0.9,
         "coverage_95": 0.9,
-        "binom_ci95": [
-          0.06726140110022293,
-          1.0
+        "binom_lower95_one_sided": 0.06726140110022293,
+        "binom_ci95_rej_two_sided": [
+          0.06215936625406615,
+          0.15021278786775585
+        ],
+        "binom_ci95_acceptance_two_sided": [
+          0.8497872121322442,
+          0.937840633745934
         ],
         "p_binom": 0.0026645795498294435,
         "pass_le_0085": false
@@ -148,10 +198,16 @@
         "rejections": 23,
         "n_rep": 200,
         "rate": 0.115,
+        "pointwise_acceptance_95": 0.885,
         "coverage_95": 0.885,
-        "binom_ci95": [
-          0.07988524507356479,
-          1.0
+        "binom_lower95_one_sided": 0.07988524507356479,
+        "binom_ci95_rej_two_sided": [
+          0.07431337369227893,
+          0.16754694448225504
+        ],
+        "binom_ci95_acceptance_two_sided": [
+          0.8324530555177448,
+          0.9256866263077211
         ],
         "p_binom": 0.00019042726479439413,
         "pass_le_0085": false
@@ -160,10 +216,16 @@
         "rejections": 24,
         "n_rep": 200,
         "rate": 0.12,
+        "pointwise_acceptance_95": 0.88,
         "coverage_95": 0.88,
-        "binom_ci95": [
-          0.08414012287613964,
-          1.0
+        "binom_lower95_one_sided": 0.08414012287613964,
+        "binom_ci95_rej_two_sided": [
+          0.07842024799664717,
+          0.17327235116421055
+        ],
+        "binom_ci95_acceptance_two_sided": [
+          0.8267276488357894,
+          0.9215797520033524
         ],
         "p_binom": 7.202594019101348e-05,
         "pass_le_0085": false
@@ -172,10 +234,16 @@
         "rejections": 15,
         "n_rep": 200,
         "rate": 0.075,
+        "pointwise_acceptance_95": 0.925,
         "coverage_95": 0.925,
-        "binom_ci95": [
-          0.04679701651463328,
-          1.0
+        "binom_lower95_one_sided": 0.04679701651463328,
+        "binom_ci95_rej_two_sided": [
+          0.042582803737036705,
+          0.12068422539966135
+        ],
+        "binom_ci95_acceptance_two_sided": [
+          0.8793157746003387,
+          0.9574171962629633
         ],
         "p_binom": 0.07813441567325624,
         "pass_le_0085": true
@@ -184,10 +252,16 @@
         "rejections": 17,
         "n_rep": 200,
         "rate": 0.085,
+        "pointwise_acceptance_95": 0.915,
         "coverage_95": 0.915,
-        "binom_ci95": [
-          0.05488327785186641,
-          1.0
+        "binom_lower95_one_sided": 0.05488327785186641,
+        "binom_ci95_rej_two_sided": [
+          0.05029591863024178,
+          0.1326051658295526
+        ],
+        "binom_ci95_acceptance_two_sided": [
+          0.8673948341704475,
+          0.9497040813697583
         ],
         "p_binom": 0.023799459747172767,
         "pass_le_0085": true
@@ -198,10 +272,16 @@
         "rejections": 25,
         "n_rep": 200,
         "rate": 0.125,
+        "pointwise_acceptance_95": 0.875,
         "coverage_95": 0.875,
-        "binom_ci95": [
-          0.0884163012285198,
-          1.0
+        "binom_lower95_one_sided": 0.0884163012285198,
+        "binom_ci95_rej_two_sided": [
+          0.08255234182858906,
+          0.17897375007879943
+        ],
+        "binom_ci95_acceptance_two_sided": [
+          0.8210262499212005,
+          0.9174476581714114
         ],
         "p_binom": 2.606753129891225e-05,
         "pass_le_0085": false
@@ -210,10 +290,16 @@
         "rejections": 26,
         "n_rep": 200,
         "rate": 0.13,
+        "pointwise_acceptance_95": 0.87,
         "coverage_95": 0.87,
-        "binom_ci95": [
-          0.09271267536317516,
-          1.0
+        "binom_lower95_one_sided": 0.09271267536317516,
+        "binom_ci95_rej_two_sided": [
+          0.08670835276857532,
+          0.18465233052341248
+        ],
+        "binom_ci95_acceptance_two_sided": [
+          0.8153476694765874,
+          0.9132916472314248
         ],
         "p_binom": 9.038731372575633e-06,
         "pass_le_0085": false
@@ -222,10 +308,16 @@
         "rejections": 12,
         "n_rep": 200,
         "rate": 0.06,
+        "pointwise_acceptance_95": 0.94,
         "coverage_95": 0.94,
-        "binom_ci95": [
-          0.034982132125530294,
-          1.0
+        "binom_lower95_one_sided": 0.034982132125530294,
+        "binom_ci95_rej_two_sided": [
+          0.031383953893482114,
+          0.10246183130833159
+        ],
+        "binom_ci95_acceptance_two_sided": [
+          0.8975381686916685,
+          0.9686160461065179
         ],
         "p_binom": 0.3002442966457814,
         "pass_le_0085": true
@@ -234,10 +326,16 @@
         "rejections": 14,
         "n_rep": 200,
         "rate": 0.07,
+        "pointwise_acceptance_95": 0.9299999999999999,
         "coverage_95": 0.9299999999999999,
-        "binom_ci95": [
-          0.04281264801947951,
-          1.0
+        "binom_lower95_one_sided": 0.04281264801947951,
+        "binom_ci95_rej_two_sided": [
+          0.03879557042956299,
+          0.11465973353712218
+        ],
+        "binom_ci95_acceptance_two_sided": [
+          0.8853402664628779,
+          0.9612044295704371
         ],
         "p_binom": 0.1298922337069422,
         "pass_le_0085": true
@@ -250,49 +348,45 @@
         "rejections": 152,
         "n_rep": 200,
         "rate": 0.76,
-        "coverage_95": 0.24,
-        "binom_ci95": [
-          0.7050998074123761,
-          1.0
+        "binom_lower95_one_sided": 0.7050998074123761,
+        "binom_ci95_two_sided": [
+          0.694693714352811,
+          0.8174280961075293
         ],
-        "p_binom": 4.3692175184126037e-14,
-        "pass_le_0085": false
+        "p_binom": 4.3692175184126037e-14
       },
       "arm1": {
         "rejections": 150,
         "n_rep": 200,
         "rate": 0.75,
-        "coverage_95": 0.25,
-        "binom_ci95": [
-          0.6945326433508062,
-          1.0
+        "binom_lower95_one_sided": 0.6945326433508062,
+        "binom_ci95_two_sided": [
+          0.6840371666702043,
+          0.8083928303774427
         ],
-        "p_binom": 4.1965104378023867e-13,
-        "pass_le_0085": false
+        "p_binom": 4.1965104378023867e-13
       },
       "arm2": {
         "rejections": 97,
         "n_rep": 200,
         "rate": 0.485,
-        "coverage_95": 0.515,
-        "binom_ci95": [
-          0.4248348694416409,
-          1.0
+        "binom_lower95_one_sided": 0.4248348694416409,
+        "binom_ci95_two_sided": [
+          0.41391482961502735,
+          0.5565363642508129
         ],
-        "p_binom": 0.6896355359515843,
-        "pass_le_0085": false
+        "p_binom": 0.6896355359515843
       },
       "arm3": {
         "rejections": 89,
         "n_rep": 200,
         "rate": 0.445,
-        "coverage_95": 0.5549999999999999,
-        "binom_ci95": [
-          0.38560637086847477,
-          1.0
+        "binom_lower95_one_sided": 0.38560637086847477,
+        "binom_ci95_two_sided": [
+          0.3749010947185092,
+          0.5167536888074264
         ],
-        "p_binom": 0.9481804807810712,
-        "pass_le_0085": false
+        "p_binom": 0.9481804807810712
       }
     },
     "dgp_porian_null_vs_d0_0.15": {
@@ -300,49 +394,45 @@
         "rejections": 183,
         "n_rep": 200,
         "rate": 0.915,
-        "coverage_95": 0.08499999999999996,
-        "binom_ci95": [
-          0.8752288668076718,
-          1.0
+        "binom_lower95_one_sided": 0.8752288668076718,
+        "binom_ci95_two_sided": [
+          0.8673948341704475,
+          0.9497040813697583
         ],
-        "p_binom": 1.2544883834122797e-36,
-        "pass_le_0085": false
+        "p_binom": 1.2544883834122797e-36
       },
       "arm1": {
         "rejections": 182,
         "n_rep": 200,
         "rate": 0.91,
-        "coverage_95": 0.08999999999999997,
-        "binom_ci95": [
-          0.8694609520255056,
-          1.0
+        "binom_lower95_one_sided": 0.8694609520255056,
+        "binom_ci95_two_sided": [
+          0.861491791526204,
+          0.9457857455439397
         ],
-        "p_binom": 1.283764955620863e-35,
-        "pass_le_0085": false
+        "p_binom": 1.283764955620863e-35
       },
       "arm2": {
         "rejections": 149,
         "n_rep": 200,
         "rate": 0.745,
-        "coverage_95": 0.255,
-        "binom_ci95": [
-          0.6892622869439505,
-          1.0
+        "binom_lower95_one_sided": 0.6892622869439505,
+        "binom_ci95_two_sided": [
+          0.6787246033612752,
+          0.803859184799545
         ],
-        "p_binom": 1.2503474025454296e-12,
-        "pass_le_0085": false
+        "p_binom": 1.2503474025454296e-12
       },
       "arm3": {
         "rejections": 144,
         "n_rep": 200,
         "rate": 0.72,
-        "coverage_95": 0.28,
-        "binom_ci95": [
-          0.6630363309069937,
-          1.0
+        "binom_lower95_one_sided": 0.6630363309069937,
+        "binom_ci95_two_sided": [
+          0.6523112627953919,
+          0.7810388443299675
         ],
-        "p_binom": 2.007696396616633e-10,
-        "pass_le_0085": false
+        "p_binom": 2.007696396616633e-10
       }
     }
   },

@@ -77,11 +77,15 @@ def paired_t_summary(diffs: np.ndarray) -> dict[str, Any]:
     se = sd / math.sqrt(n) if n > 0 else 0.0
     tcrit95 = float(stats.t.ppf(0.975, df=n - 1)) if n > 1 else float("nan")
     tcrit90 = float(stats.t.ppf(0.950, df=n - 1)) if n > 1 else float("nan")
+    t_stat = mean / max(se, 1e-15) if n > 1 else 0.0
+    p_ttest = float(2.0 * stats.t.sf(abs(t_stat), df=n - 1)) if n > 1 else 1.0
     return dict(
         n=int(n),
         mean=mean,
         sd=sd,
         se=se,
+        t_stat=float(t_stat),
+        p_ttest_two_sided=p_ttest,
         ci95=[mean - tcrit95 * se, mean + tcrit95 * se],
         ci90_tost=[mean - tcrit90 * se, mean + tcrit90 * se],
         n_neg=int(np.sum(d < 0.0)),
@@ -484,10 +488,11 @@ def analyze_c2() -> tuple[dict[str, Any], set[str]]:
     }
 
     prospective_unseen_d7_d8 = {}
-    all_e0_te, all_e1_te = [], []
+    heldout_records: list[dict[str, Any]] = []
     for arch_name, dfa in [("dense", df_dense), ("causal_conv", df_conv)]:
         tr = dfa[dfa["d"] <= 6].reset_index(drop=True)
         te = dfa[dfa["d"] > 6].reset_index(drop=True)  # 12 held-out runs per arch (24 total)
+        assert len(tr) == 30 and len(te) == 12
         c_tr_free = fit_continuous_c(tr["N_nonemb"].values, tr["N_emb"].values, tr["y"].values, free_E=True, E_min=1.0)["c_hat"]
         c_tr_fix = fit_continuous_c(tr["N_nonemb"].values, tr["N_emb"].values, tr["y"].values, free_E=False, E_fixed=1.8)["c_hat"]
 
@@ -503,8 +508,16 @@ def analyze_c2() -> tuple[dict[str, Any], set[str]]:
         e0 = te["y"].values - p0
         ec = te["y"].values - pc
         e1 = te["y"].values - p1
-        all_e0_te.extend(e0.tolist())
-        all_e1_te.extend(e1.tolist())
+        for idx_r, row_te in te.iterrows():
+            heldout_records.append(dict(
+                arch=arch_name,
+                d=int(row_te["d"]),
+                tie=str(row_te["tie"]),
+                seed=int(row_te["seed"]),
+                e0=float(e0[idx_r]),
+                e1=float(e1[idx_r]),
+                sq_diff=float((e0[idx_r] ** 2) - (e1[idx_r] ** 2)),
+            ))
 
         # Also cross-tie prospective extrapolation (fit tied d<=6 -> predict untied d in {7,8} & vice versa)
         tr_t, tr_u = tr[tr["tie"] == "tied"], tr[tr["tie"] == "untied"]
@@ -517,6 +530,9 @@ def analyze_c2() -> tuple[dict[str, Any], set[str]]:
             pt = 1.8 + fu["A"] * (((te_t["N_nonemb"].values + cv * te_t["N_emb"].values) / 1e6) ** (-fu["alpha"]))
             ct_rmses[lbl] = math.sqrt(float(np.mean(np.concatenate([te_u["y"].values - pu, te_t["y"].values - pt]) ** 2)))
 
+        df_arch_te = pd.DataFrame([r for r in heldout_records if r["arch"] == arch_name])
+        arch_6streams = df_arch_te.groupby(["d", "seed"], as_index=False)["sq_diff"].mean()["sq_diff"].to_numpy(float)
+        assert len(arch_6streams) == 6
         prospective_unseen_d7_d8[arch_name] = dict(
             n_train=int(len(tr)),
             n_test=int(len(te)),
@@ -528,23 +544,30 @@ def analyze_c2() -> tuple[dict[str, Any], set[str]]:
                 "c_1.00": math.sqrt(float(np.mean(e1 ** 2))),
             },
             crosstie_prospective_rmse_fixedE=ct_rmses,
-            p_signflip_sqerr_c0_vs_c1=exact_sign_flip_p((e0 ** 2) - (e1 ** 2)),
+            p_signflip_6streams_c0_vs_c1=exact_sign_flip_p(arch_6streams),
+            p_signflip_unclustered_12runs_c0_vs_c1=exact_sign_flip_p((e0 ** 2) - (e1 ** 2)),
         )
 
-    e0_24 = np.array(all_e0_te)
-    e1_24 = np.array(all_e1_te)
-    # 24 pairs > 22 exact cap -> group by the 12 paired (arch, d, seed) or 8 (arch, d, tie) cells for exact sign-flip, plus exact 2^24 chunked
-    # Wait: 2^24 = 16,777,216 takes 0.4s in numpy, or pair across (tie) within each of the 12 (arch, d, seed) blocks!
-    sq_diff_12blocks = np.array([
-        float(np.mean((e0_24[2 * i : 2 * i + 2] ** 2) - (e1_24[2 * i : 2 * i + 2] ** 2)))
-        for i in range(12)
-    ])
-    p_prosp_12blocks = exact_sign_flip_p(sq_diff_12blocks)
+    df_ho = pd.DataFrame(heldout_records)
+    assert len(df_ho) == 24
+    # Group explicitly by keyed identifiers (row-permutation invariant!)
+    grp_12 = df_ho.groupby(["arch", "d", "seed"], as_index=False).agg(n=("sq_diff", "count"), sq_diff=("sq_diff", "mean"))
+    assert len(grp_12) == 12 and (grp_12["n"] == 2).all()
+    grp_6 = df_ho.groupby(["d", "seed"], as_index=False).agg(n=("sq_diff", "count"), sq_diff=("sq_diff", "mean"))
+    assert len(grp_6) == 6 and (grp_6["n"] == 4).all()
+    p_prosp_12blocks = exact_sign_flip_p(grp_12["sq_diff"].to_numpy(float))
+    p_prosp_6streams = exact_sign_flip_p(grp_6["sq_diff"].to_numpy(float))
+    e0_24 = df_ho["e0"].to_numpy(float)
+    e1_24 = df_ho["e1"].to_numpy(float)
+    n0_span_conv = float(df_conv["N_nonemb"].max() / df_conv["N_nonemb"].min())
 
     out = dict(
         n_runs=84,
         G_widths=7,
         exact_cubic_N0_span_dense=n0_span_dense,
+        N0_span_causal_conv=n0_span_conv,
+        N0_min_max_dense=[float(df_dense["N_nonemb"].min()), float(df_dense["N_nonemb"].max())],
+        N0_min_max_causal_conv=[float(df_conv["N_nonemb"].min()), float(df_conv["N_nonemb"].max())],
         per_width_table=per_width_table,
         paired_untying_did_21pairs=did_21_summary,
         paired_untying_did_7widths=did_7widths_summary,
@@ -556,6 +579,7 @@ def analyze_c2() -> tuple[dict[str, Any], set[str]]:
             rmse_c1=math.sqrt(float(np.mean(e1_24 ** 2))),
             ratio_c1_over_c0=math.sqrt(float(np.mean(e1_24 ** 2))) / max(math.sqrt(float(np.mean(e0_24 ** 2))), 1e-12),
             p_signflip_12paired_blocks=p_prosp_12blocks,
+            p_signflip_6shared_token_streams=p_prosp_6streams,
         ),
         total_wall_min=round(float(df["wall_s"].sum() / 60.0), 2),
     )
@@ -590,7 +614,7 @@ def main() -> None:
             primary_pvals_holm=holm_p_36c,
         ),
     )
-    (OUT / "summary.json").write_text(json.dumps(summary, indent=2))
+    (OUT / "summary.json").write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")
     print(f"Wrote complete Exp 36 summary to {OUT / 'summary.json'}")
 
 

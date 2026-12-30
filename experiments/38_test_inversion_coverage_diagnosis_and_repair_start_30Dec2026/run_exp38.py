@@ -1,11 +1,11 @@
-"""Experiment 38: Smallest-Width Leverage Diagnosis and Calibrated Restricted-Null
-Wild-Cluster Repair of Profile-LRT Test-Inversion Undercoverage (12-30-2026).
+"""Experiment 38: Smallest-Width Leverage Diagnosis and Restricted-Null
+Wild-Cluster Trade-Off Audit of Profile-LRT Test-Inversion Undercoverage (12-30-2026).
 
 Pre-registration frozen on origin/main at commit 78efc4b prior to execution.
 Strictly $0.00 cost, local CPU only (OMP_NUM_THREADS=1), zero new neural training or LLM calls.
-Includes KKT-exact interior fast path (falling back to scipy.optimize.nnls whenever any coordinate
-is <= 0 or ill-conditioned) verified to < 1e-12 against unmodified run_exp32 fitters before execution,
-plus resumable per-replicate JSONL checkpoints.
+Includes KKT-exact interior fast path (checking condition number < 1e10 and non-negativity, falling
+back to scipy.optimize.nnls otherwise) verified to < 1e-12 against unmodified run_exp32 fitters,
+plus hash-pinned resumable JSONL checkpoints and explicit censoring flags for early-stopped draws.
 """
 from __future__ import annotations
 
@@ -62,41 +62,31 @@ WEBB_6 = np.array(
     dtype=float,
 )
 GRID_51 = [round(0.01 * k, 2) for k in range(51)]
+FROZEN_PREREG_COMMIT = "78efc4b"
+FROZEN_PREREG_SHA256 = "cb3c438aeab86a50dd0b6841a7681034f5b6a814fbeb2851ae8720b51ccabb70"
 
 
-def _nnls_kkt_exact(X: np.ndarray, y: np.ndarray, y_norm2: float | None = None) -> tuple[np.ndarray, float]:
-    """Exact KKT interior check for 3- or 4-column NNLS: if unconstrained normal-equation
-    solution is strictly non-negative and well-conditioned, it is the unique global NNLS
-    minimizer; otherwise fall back to Lawson-Hanson scipy.optimize.nnls."""
+def _nnls_kkt_exact(X: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, float]:
+    """Single consolidated KKT interior check for 3- or 4-column NNLS: if Gram matrix is
+    well-conditioned (cond < 1e10) and unconstrained solution is non-negative, return it;
+    otherwise fall back to Lawson-Hanson scipy.optimize.nnls."""
     XtX = X.T @ X
-    Xty = X.T @ y
-    try:
-        c = np.linalg.solve(XtX, Xty)
-        if np.all(c >= 0.0):
-            r = y - X @ c
-            rss = float(np.dot(r, r))
-            if rss >= 0.0 and math.isfinite(rss):
-                return c, rss
-    except np.linalg.LinAlgError:
-        pass
+    if float(np.linalg.cond(XtX)) < 1e10:
+        try:
+            c = np.linalg.solve(XtX, X.T @ y)
+            if np.all(c >= 0.0):
+                r = y - X @ c
+                rss = float(np.dot(r, r))
+                if rss >= 0.0 and math.isfinite(rss):
+                    return c, rss
+        except np.linalg.LinAlgError:
+            pass
     coef, rn = nnls(X, y)
     return coef, float(rn * rn)
 
 
 def _nnls_rss_only(X: np.ndarray, y: np.ndarray) -> float:
-    XtX = X.T @ X
-    Xty = X.T @ y
-    try:
-        c = np.linalg.solve(XtX, Xty)
-        if np.all(c >= 0.0):
-            r = y - X @ c
-            rss = float(np.dot(r, r))
-            if rss >= 0.0 and math.isfinite(rss):
-                return rss
-    except np.linalg.LinAlgError:
-        pass
-    _, rn = nnls(X, y)
-    return float(rn * rn)
+    return _nnls_kkt_exact(X, y)[1]
 
 
 class SurfaceCache:
@@ -232,7 +222,7 @@ def verify_kkt_parity_against_exp32(N: np.ndarray, D: np.ndarray, mu_null: np.nd
             r_reff = ref_fit_joint_free(N, D, y, delta=0.67, E_min=1.0, warm=(r_ref0["alpha"], r_ref0["gamma"]), fast=fast)
             r_fstf = fit_joint_free_fast(sc, y, E_min=1.0, warm=(r_fst0["alpha"], r_fst0["gamma"]), fast=fast)
             max_diff = max(max_diff, abs(r_reff["rss"] - r_fstf["rss"]))
-    assert max_diff < 1e-10, f"KKT parity check failed: max_diff={max_diff}"
+    assert max_diff < 1e-12, f"KKT parity check failed: max_diff={max_diff}"
     return max_diff
 
 
@@ -270,7 +260,7 @@ def _bootstrap_from_fits(
     early_stop_decision: bool = False,
 ) -> dict[str, Any]:
     if t_obs <= 0.0:
-        return dict(t_obs=0.0, p_val=1.0, reject_h0=False)
+        return dict(t_obs=0.0, p_val=1.0, p_val_lower_bound=1.0, completed_draws=0, early_stopped_nonrej=False, reject_h0=False)
     rng = np.random.default_rng(seed)
     G_cl = len(uniq_cl)
     n = sc.n
@@ -278,7 +268,10 @@ def _bootstrap_from_fits(
     # Decision-preserving monotone ceiling: reject_h0 is ((ge + 1) / (B + 1) < 0.05).
     # Once ge >= ceil(0.05 * (B + 1)), p_val >= 0.05 holds identically for all remaining draws.
     nonrej_ceiling = int(math.ceil(0.05 * (B + 1)))
-    for _ in range(B):
+    completed = 0
+    stopped = False
+    for b_idx in range(B):
+        completed = b_idx + 1
         w_g = rng.choice(weight_alphabet, size=G_cl)
         yb = f0_yhat.copy()
         for j, mask in enumerate(cl_masks):
@@ -288,10 +281,18 @@ def _bootstrap_from_fits(
         tb = float(n * math.log(max(b0["rss"], 1e-15) / max(bf["rss"], 1e-15))) if bf["delta_hat"] < delta0 else 0.0
         if tb >= t_obs - 1e-12:
             ge += 1
-            if early_stop_decision and ge >= nonrej_ceiling:
+            if early_stop_decision and ge >= nonrej_ceiling and completed < B:
+                stopped = True
                 break
-    p_val = float((ge + 1) / (B + 1))
-    return dict(t_obs=float(t_obs), p_val=p_val, reject_h0=bool(p_val < 0.05))
+    lb = float((ge + 1) / (B + 1))
+    return dict(
+        t_obs=float(t_obs),
+        p_val=None if stopped else lb,
+        p_val_lower_bound=lb,
+        completed_draws=int(completed),
+        early_stopped_nonrej=bool(stopped),
+        reject_h0=bool(lb < 0.05),
+    )
 
 
 def eval_four_arms_on_surface(
@@ -430,19 +431,43 @@ def _worker_real_grid(args: tuple) -> dict[str, Any]:
     return dict(surface=surf_name, grid_index=k, margin=d0, **res)
 
 
-def summarize_rate(flags: list[bool], p_null: float = 0.05, alt: str = "greater") -> dict[str, Any]:
+def summarize_coverage_rate(flags: list[bool]) -> dict[str, Any]:
     n_rep = len(flags)
     k = int(sum(flags))
-    bt = binomtest(k, n_rep, p=p_null, alternative=alt)
-    ci = bt.proportion_ci(confidence_level=0.95, method="exact")
+    bt_one = binomtest(k, n_rep, p=0.05, alternative="greater")
+    ci_one = bt_one.proportion_ci(confidence_level=0.95, method="exact")
+    bt_two = binomtest(k, n_rep, p=0.05, alternative="two-sided")
+    ci_two = bt_two.proportion_ci(confidence_level=0.95, method="exact")
+    bt_acc = binomtest(n_rep - k, n_rep, p=0.95, alternative="two-sided")
+    ci_acc = bt_acc.proportion_ci(confidence_level=0.95, method="exact")
     return dict(
         rejections=k,
         n_rep=n_rep,
         rate=float(k / n_rep),
+        pointwise_acceptance_95=float(1.0 - k / n_rep),
         coverage_95=float(1.0 - k / n_rep),
-        binom_ci95=[float(ci.low), float(ci.high)],
-        p_binom=float(bt.pvalue),
+        binom_lower95_one_sided=float(ci_one.low),
+        binom_ci95_rej_two_sided=[float(ci_two.low), float(ci_two.high)],
+        binom_ci95_acceptance_two_sided=[float(ci_acc.low), float(ci_acc.high)],
+        p_binom=float(bt_one.pvalue),
         pass_le_0085=bool(k <= int(math.floor(0.085 * n_rep))),
+    )
+
+
+def summarize_power_rate(flags: list[bool]) -> dict[str, Any]:
+    n_rep = len(flags)
+    k = int(sum(flags))
+    bt_one = binomtest(k, n_rep, p=0.50, alternative="greater")
+    ci_one = bt_one.proportion_ci(confidence_level=0.95, method="exact")
+    bt_two = binomtest(k, n_rep, p=0.50, alternative="two-sided")
+    ci_two = bt_two.proportion_ci(confidence_level=0.95, method="exact")
+    return dict(
+        rejections=k,
+        n_rep=n_rep,
+        rate=float(k / n_rep),
+        binom_lower95_one_sided=float(ci_one.low),
+        binom_ci95_two_sided=[float(ci_two.low), float(ci_two.high)],
+        p_binom=float(bt_one.pvalue),
     )
 
 
@@ -597,23 +622,76 @@ def _run_resumable_pool(ledger_path: Path, worker_fn, tasks: list[tuple], max_wo
     return sorted(existing, key=lambda r: r["rep"])
 
 
+def _sanitize_early_stopped_record(rec: dict[str, Any], subkeys: tuple[str, ...]) -> dict[str, Any]:
+    """Ensure early-stopped records at p=11/200=0.055 carry p_val=None + p_val_lower_bound rather than
+    masquerading as exact uncensored p-values."""
+    out = dict(rec)
+    for sk in subkeys:
+        cell = dict(out[sk])
+        for ak in ("arm0", "arm1", "arm2", "arm3"):
+            arm = dict(cell[ak])
+            if "p_val_lower_bound" not in arm:
+                pv = arm["p_val"]
+                if pv is not None and abs(float(pv) - 0.055) < 1e-12 and float(arm["t_obs"]) > 0.0:
+                    arm["p_val"] = None
+                    arm["p_val_lower_bound"] = 0.055
+                    arm["early_stopped_nonrej"] = True
+                else:
+                    arm["p_val_lower_bound"] = float(pv) if pv is not None else 0.055
+                    arm["early_stopped_nonrej"] = False
+            cell[ak] = arm
+        out[sk] = cell
+    return out
+
+
+def _validate_complete_ledger(rows: list[dict[str, Any]], n_rep: int, label: str) -> list[dict[str, Any]]:
+    reps = [int(r["rep"]) for r in rows]
+    assert len(reps) == len(set(reps)) == n_rep, f"{label}: expected {n_rep} unique reps, got {len(reps)} ({len(set(reps))} unique)"
+    assert set(reps) == set(range(n_rep)), f"{label}: rep IDs must equal 0..{n_rep - 1}"
+    return sorted(rows, key=lambda r: int(r["rep"]))
+
+
 def main(n_rep: int = 200, max_workers: int = 8) -> None:
     t0 = time.monotonic()
-    prereg_rel = str((HERE / "PREREG.md").relative_to(ROOT))
-    frozen_bytes = subprocess.check_output(["git", "show", "HEAD:" + prereg_rel], cwd=ROOT)
-    assert frozen_bytes == (HERE / "PREREG.md").read_bytes(), "PREREG.md differs from HEAD commit!"
-    prereg_commit = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True).strip()
+    prereg_bytes = (HERE / "PREREG.md").read_bytes()
+    prereg_sha = hashlib.sha256(prereg_bytes).hexdigest()
+    assert prereg_sha == FROZEN_PREREG_SHA256, f"PREREG.md modified from frozen 78efc4b hash! got {prereg_sha}"
+    exec_commit = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, text=True).strip()
 
     raw_porian = load_xz_pickle(PORIAN)
     d35, dp = build_dgps(raw_porian)
+    dgp_input_sha256 = hashlib.sha256(
+        d35["N"].tobytes() + d35["D"].tobytes() + d35["mu_null"].tobytes()
+        + dp["N"].tobytes() + dp["D"].tobytes() + dp["mu_null"].tobytes()
+    ).hexdigest()
     kkt_max_diff = verify_kkt_parity_against_exp32(d35["N"], d35["D"], d35["mu_null"])
-    print(f"[Exp 38] KKT fast-path parity verified (max_diff={kkt_max_diff:.2e}). Launching n_rep={n_rep} (workers={max_workers}, commit={prereg_commit})...", flush=True)
+    print(f"[Exp 38] KKT fast-path parity verified (max_diff={kkt_max_diff:.2e}). prereg={FROZEN_PREREG_COMMIT}, exec={exec_commit}...", flush=True)
 
-    tasks35 = [(r, d35["N"], d35["D"], d35["w"], d35["mu_null"], d35["fast"], d35["cov_blocks"]) for r in range(n_rep)]
-    res35 = _run_resumable_pool(OUT / "dgp35_reps.jsonl", _worker_dgp35, tasks35, max_workers, "DGP-35", t0)
-
-    tasksp = [(r, dp["N"], dp["D"], dp["w"], dp["mu_null"], dp["fast"], dp["sigma_by_w"]) for r in range(n_rep)]
-    resp = _run_resumable_pool(OUT / "porian_reps.jsonl", _worker_porian, tasksp, max_workers, "DGP-Porian", t0)
+    summarize_only = "--summarize-only" in sys.argv
+    if summarize_only:
+        res35 = [
+            _sanitize_early_stopped_record(json.loads(line), ("005", "020", "044"))
+            for line in (OUT / "dgp35_reps.jsonl").read_text().splitlines()
+        ]
+        resp = [
+            _sanitize_early_stopped_record(json.loads(line), ("cov005", "pow010", "pow015"))
+            for line in (OUT / "porian_reps.jsonl").read_text().splitlines()
+        ]
+        res35 = _validate_complete_ledger(res35, n_rep, "DGP-35")
+        resp = _validate_complete_ledger(resp, n_rep, "DGP-Porian")
+        (OUT / "dgp35_reps.jsonl").write_text("\n".join(json.dumps(r, allow_nan=False) for r in res35) + "\n")
+        (OUT / "porian_reps.jsonl").write_text("\n".join(json.dumps(r, allow_nan=False) for r in resp) + "\n")
+    else:
+        tasks35 = [(r, d35["N"], d35["D"], d35["w"], d35["mu_null"], d35["fast"], d35["cov_blocks"]) for r in range(n_rep)]
+        res35 = _validate_complete_ledger(
+            _run_resumable_pool(OUT / "dgp35_reps.jsonl", _worker_dgp35, tasks35, max_workers, "DGP-35", t0),
+            n_rep, "DGP-35",
+        )
+        tasksp = [(r, dp["N"], dp["D"], dp["w"], dp["mu_null"], dp["fast"], dp["sigma_by_w"]) for r in range(n_rep)]
+        resp = _validate_complete_ledger(
+            _run_resumable_pool(OUT / "porian_reps.jsonl", _worker_porian, tasksp, max_workers, "DGP-Porian", t0),
+            n_rep, "DGP-Porian",
+        )
 
     arm_names = {
         "arm0": "Baseline-Exp32 (asym_opt + unres_res + Rad)",
@@ -629,14 +707,14 @@ def main(n_rep: int = 200, max_workers: int = 8) -> None:
         ("dgp35_d0_0.44", res35, "044"),
     ]:
         coverage_cells[cell_name] = {
-            ak: summarize_rate([bool(r[subkey][ak]["reject_h0"]) for r in rows_src], p_null=0.05, alt="greater")
+            ak: summarize_coverage_rate([bool(r[subkey][ak]["reject_h0"]) for r in rows_src])
             for ak in arm_names
         }
 
     power_cells: dict[str, dict[str, Any]] = {}
     for pcell, subkey in [("dgp_porian_null_vs_d0_0.10", "pow010"), ("dgp_porian_null_vs_d0_0.15", "pow015")]:
         power_cells[pcell] = {
-            ak: summarize_rate([bool(r[subkey][ak]["reject_h0"]) for r in resp], p_null=0.50, alt="greater")
+            ak: summarize_power_rate([bool(r[subkey][ak]["reject_h0"]) for r in resp])
             for ak in arm_names
         }
 
@@ -670,17 +748,21 @@ def main(n_rep: int = 200, max_workers: int = 8) -> None:
     h38_2_pass = bool(all4_le_0085 and all4_holm_nonrej and power_ge_80 and holm_m3["H38_2"] < 0.05)
     h38_3_pass = bool(b_only_arm0 > c_only_arm3 and holm_m3["H38_3"] < 0.05)
 
-    print(f"[Exp 38] Evaluating Arm 3 across 6 real surfaces x 51 margins = 306 grid cells ({time.monotonic() - t0:.1f}s)...", flush=True)
     surfaces = load_six_real_surfaces(raw_porian)
-    real_tasks = [
-        (s_idx, s["name"], s["N"], s["D"], s["y"], s["clusters"], k)
-        for s_idx, s in enumerate(surfaces)
-        for k in range(51)
-    ]
-    real_rows = []
-    with ProcessPoolExecutor(max_workers=max_workers, initializer=_init_worker_qos) as pool:
-        for row in pool.map(_worker_real_grid, real_tasks):
-            real_rows.append(row)
+    if summarize_only and (OUT / "real_margins_306.jsonl").exists():
+        real_rows = [json.loads(line) for line in (OUT / "real_margins_306.jsonl").read_text().splitlines()]
+        assert len(real_rows) == 306
+    else:
+        print(f"[Exp 38] Evaluating Arm 3 across 6 real surfaces x 51 margins = 306 grid cells ({time.monotonic() - t0:.1f}s)...", flush=True)
+        real_tasks = [
+            (s_idx, s["name"], s["N"], s["D"], s["y"], s["clusters"], k)
+            for s_idx, s in enumerate(surfaces)
+            for k in range(51)
+        ]
+        real_rows = []
+        with ProcessPoolExecutor(max_workers=max_workers, initializer=_init_worker_qos) as pool:
+            for row in pool.map(_worker_real_grid, real_tasks):
+                real_rows.append(row)
 
     real_summary: dict[str, Any] = {}
     for s in surfaces:
@@ -717,8 +799,10 @@ def main(n_rep: int = 200, max_workers: int = 8) -> None:
 
     summary = dict(
         experiment="38_test_inversion_coverage_diagnosis_and_repair_start_30Dec2026",
-        prereg_commit=prereg_commit,
-        prereg_sha256=hashlib.sha256(frozen_bytes).hexdigest(),
+        prereg_commit=FROZEN_PREREG_COMMIT,
+        execution_commit=exec_commit,
+        prereg_sha256=prereg_sha,
+        dgp_input_sha256=dgp_input_sha256,
         kkt_fast_path_max_rss_diff=kkt_max_diff,
         created_utc=datetime.now(timezone.utc).isoformat(),
         elapsed_seconds=float(time.monotonic() - t0),

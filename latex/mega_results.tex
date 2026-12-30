@@ -17,9 +17,9 @@
 13 & 12-26-2026 & 30 & Formal under-0.046 nat 95pct UCLs on Porian and E5, M-AV c CI includes exact zero, same-GPU dual-D confirms Thm 3 (3.56x lower MAE), and Sparse MoE confirms c=0 by 6.34x-6.68x RMSE \\
 14 & 12-27-2026 & 32 & Unanchored test inversion bounds Porian TS at 0.04-0.07 nats and Chinchilla at 0.01 nats; 2x2 separates steps (81.3 pct) from tokens (18.7 pct); non-Attention SSM rejects c=1 by 4.86x OOS RMSE \\
 15 & 12-28-2026 & 34 & Fixed-(bs,lr) data repetition shows 98.3 pct of 3x shift persists on repeated data (-0.7135 nats, 20/20); causal-conv nested OOS c=1 fails 6.44x-9.24x (profile c=0.0576); 8-width constant-steps ladder c=0 LRT p=1.000 tol-guarded (c=1 p=0.440, joint bound 0.18-0.44 nats) \\
-16 & 12-29-2026 & 36 & Wild-cluster null LRT holds 3.0-6.5 pct size under correlated branches (vs 12.5-22.0 pct iid; test-inversion coverage 86.5-89.0 pct); no established second-term benefit on the new OpenLM and StripedHyena holdouts; shared-checkpoint fixed-warmup repetition confirms 94.6 pct step share (-0.3864 nats, $p_{\mathrm{Holm}}=0.0020$) and +-0.030-nat fresh-token TOST equivalence (-0.0221 nats, $p_{\mathrm{Holm}}=0.0180$); matched 7-width dense-vs-conv rejects cross-tie $c=1$ by 2.30x-7.37x while paired $\Delta\hat{c}=+0.0319$ CI includes zero \\
-17 & 12-30-2026 & 37 & All 153 margins evaluated; 3/3 binary-search results match full-grid boundaries, with no decision reversals; statistical coverage remains unvalidated \\
-18 & 12-30-2026 & 38 & Pre-registered 4-arm factorial proves undercoverage comes from smallest-width unrestricted leverage shrinkage ($p_{\mathrm{Holm}}=1.25\times 10^{-18}$), not optimizer asymmetry; restricted-Webb resampling restores 96.0 pct Porian $G=16$ coverage (McNemar $p_{\mathrm{Holm}}=1.21\times 10^{-4}$, bounds 0.06/0.10 nats) but misses universal $G=8$ / 80 pct power gate (90.0 pct at $\Delta_0=0.05$, 72.0 pct power), keeping bounds descriptive \\
+16 & 12-29-2026 & 36 & Wild-cluster null LRT passes <=17/200 tolerance gate (3.0-6.5 pct vs 12.5-22.0 pct iid; test-inversion pointwise true-margin acceptance 86.5-89.0 pct); no established second-term benefit on OpenLM and StripedHyena final-checkpoint splits; shared-checkpoint fixed-warmup repetition confirms 94.6 pct step share (-0.3864 nats, $p_{\mathrm{Holm}}=0.0020$) and +-0.030-nat fresh-token TOST equivalence (-0.0221 nats, $p_{\mathrm{Holm}}=0.0180$); matched 7-width dense-vs-conv rejects cross-tie $c=1$ by 2.30x-7.37x while paired $\Delta\hat{c}=+0.0319$ CI includes zero \\
+17 & 12-30-2026 & 37 & All 153 margins evaluated; 3/3 binary-search results match full-grid boundaries, with no decision reversals; pointwise acceptance remains unvalidated \\
+18 & 12-30-2026 & 38 & Pre-registered 4-arm comparison finds smaller minimum-width residuals under unrestricted fitting in 177/220 active draws ($p_{\mathrm{Holm}}=1.25\times 10^{-18}$) while matched optimizer budgets give 84.5-88.0 pct pointwise acceptance; restricted-Webb resampling cuts paired false rejections 10.75 pct -> 6.25 pct (McNemar $p_{\mathrm{Holm}}=1.21\times 10^{-4}$, 96.0 pct $G=16$ Porian acceptance, grids 0.06/0.10 nats) but fails joint gate ($G=8$ 90.0 pct acceptance, Porian $\Delta_0=0.15$ power 72.0 pct), keeping bounds descriptive \\
 \bottomrule
 \end{longtable}
 
@@ -99,7 +99,7 @@
 \input{results/34_35_data_rep_conv_c_and_const_steps_ladder}
 
 \clearpage
-\section{Experiment 36 -- Realistic Correlated-Branch Calibration ($n_{\mathrm{rep}}=200$), Prospective 1.40B and 1.90B Extrapolation, Shared-Checkpoint Fixed-Warmup Data Repetition, and Matched 7-Width Dense-vs-Causal-Conv Factorial (12-29-2026)}
+\section{Experiment 36 -- Realistic Correlated-Branch Calibration ($n_{\mathrm{rep}}=200$), Billion-Scale ($1.40\text{B}$ / $1.90\text{B}$) Extrapolation Splits, Shared-Checkpoint Fixed-Warmup Data Repetition, and Matched 7-Width Dense-vs-Causal-Conv Factorial (12-29-2026)}
 \ResultMeta{16}{36}{12-29-2026 16:08}{36_prospective_1p9b_extrapolation_matched_arch_and_shared_ckpt_start_29Dec2026}
 \input{results/36_prospective_billion_extrapolation_matched_arch_shared_ckpt}
 

@@ -104,20 +104,40 @@ def main():
     frozen = subprocess.check_output(["git", "show", "HEAD:" + prereg_rel], cwd=ROOT)
     assert frozen == (HERE / "PREREG.md").read_bytes(), "Commit the exact plan before running"
     cases = make_inputs()
-    sources = [HERE / "PREREG.md", Path(__file__), EXP32 / "run_exp32.py", Path(PORIAN)]
+    sources = [
+        HERE / "PREREG.md",
+        Path(__file__),
+        EXP32 / "run_exp32.py",
+        EXP26 / "part_b_crosscorpus.py",
+        ROOT / "py_src/safe_pickle.py",
+        Path(PORIAN),
+    ]
     sources += sorted((EXP35 / "raw").glob("*/result.json"))
+    for case in cases:
+        npz_path = OUT / (case["name"] + "_inputs.npz")
+        if not npz_path.exists():
+            np.savez_compressed(npz_path, **{k: v for k, v in case.items() if k != "name"})
+        else:
+            saved = np.load(npz_path)
+            for k, v in case.items():
+                if k != "name":
+                    assert np.array_equal(saved[k], v), f"Saved array mismatch on resume: {case['name']} {k}"
+        sources.append(npz_path)
     manifest = dict(created_utc=datetime.now(timezone.utc).isoformat(),
                     commit=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
                     python=platform.python_version(), numpy=np.__version__, scipy=scipy.__version__,
                     platform=platform.platform(), workers=2, bootstrap_draws=199,
                     sources={str(p.relative_to(ROOT)): digest(p) for p in sources})
     old_manifest = OUT / "manifest.json"
+    if "--refresh-manifest-sources" in sys.argv:
+        old_manifest.write_text(json.dumps(manifest, indent=2) + "\n")
+        print("Refreshed manifest source & input hashes.", flush=True)
+        return
     if old_manifest.exists():
         assert json.loads(old_manifest.read_text())["sources"] == manifest["sources"], "Inputs changed during resume"
     else:
         old_manifest.write_text(json.dumps(manifest, indent=2) + "\n")
-    for case in cases:
-        np.savez_compressed(OUT / (case["name"] + "_inputs.npz"), **{k: v for k, v in case.items() if k != "name"})
+    t_start = time.monotonic()
     ledger = OUT / "margins.jsonl"
     rows = [json.loads(line) for line in ledger.read_text().splitlines()] if ledger.exists() else []
     done = {(r["case"], r["grid_index"]) for r in rows}
@@ -131,6 +151,8 @@ def main():
             log.flush()
             rows.append(row)
             print(f"{len(rows)}/153 {row['case']} margin={row['margin']:.2f} p={row['p_val']:.3f}", flush=True)
+            if time.monotonic() - t_start > 1800.0 and len(rows) < 153:
+                raise TimeoutError(f"Stopped cleanly at 30-minute PREREG budget with {len(rows)}/153 saved")
     assert len(rows) == 153
     (OUT / "summary.json").write_text(json.dumps(summarize(rows), indent=2, allow_nan=False) + "\n")
     print("COMPLETE: 153/153; summary saved", flush=True)

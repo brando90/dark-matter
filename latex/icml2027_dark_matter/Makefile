@@ -14,8 +14,9 @@ all: 00_main_icml2027.pdf
 figures:
 	$(PYTHON) make_figures.py
 
-verify:
+verify: 00_main_icml2027.pdf
 	$(PYTHON) verify_paper_numbers.py
+	PATH="$(TEXBIN):$$PATH" $(PYTHON) verify_release.py
 
 clean:
 	rm -rf _build

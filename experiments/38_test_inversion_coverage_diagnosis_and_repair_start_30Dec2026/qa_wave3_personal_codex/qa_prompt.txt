@@ -1,0 +1,27 @@
+Perform ONE read-only Light QA pass (1 model, 1 stage) on Dark Matter Wave 2+3 changes from base commit 91900f3 to HEAD eacf828 in /Users/brandomiranda/dark-matter. Do NOT spawn subagents, launch background jobs, modify files, send email, or run git commit/push.
+
+Scope to inspect critically:
+1. Experiments 36, 37, and 38:
+   - experiments/36_prospective_1p9b_extrapolation_matched_arch_and_shared_ckpt_start_29Dec2026/ (PREREG.md @ 18b935f, run_exp36_part_a_b.py, run_exp36_analysis.py, test_exp36.py, out/summary.json, results.md)
+   - experiments/37_full_grid_inversion_audit_start_30Dec2026/ (PREREG.md @ 88e97f1, run_audit.py, verify_audit.py, out/summary.json, results.md)
+   - experiments/38_test_inversion_coverage_diagnosis_and_repair_start_30Dec2026/ (PREREG.md @ 78efc4b, run_exp38.py, test_exp38.py, out/summary.json, results.md)
+2. Paper & Technical Report:
+   - latex/icml2027_dark_matter/00_main_icml2027.tex, refs.bib, verify_paper_numbers.py, verify_release.py
+   - latex/results/36_*.tex, 37_*.tex, 38_*.tex
+3. Documentation & Honest Assessment:
+   - README.md (Ranked Experiment-Impact Guide covering 00-38, full folder names, rationale)
+   - docs/PROJECT_STATE_AND_ICML2027_ASSESSMENT_12-30-2026.md (honest ICML 2027, TMLR, and Award verdict + ICML Rigor 12 form answer)
+
+Check specifically for:
+- CORRECTNESS & SCIENTIFIC RIGOR: Any numeric discrepancy between out/summary.json and prose/tables, scientific overclaiming, statistical unit/denominator mistakes, pre-registration timing misrepresentations, or anonymization/page-limit violations.
+- STRUCTURAL QUALITY: Code bugs, dead/misleading checks in run_exp38.py, verify_paper_numbers.py, verify_release.py, or test_exp38.py.
+
+List every concrete finding with file path, line range, severity (CRITICAL / MAJOR / MINOR), and exact minimal fix. Also give your independent 1-paragraph honest ICML 2027 / TMLR / Award assessment.
+
+End with the exact verdict block:
+VERDICT: PASS | FAIL | FIXED
+CRITICAL_ISSUES: [count]
+MAJOR_ISSUES: [count]
+FIXES_APPLIED: 0
+STRUCTURAL: PASS | IMPROVED | SKIP
+SUMMARY: [1-2 sentences]
