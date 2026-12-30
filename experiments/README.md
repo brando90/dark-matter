@@ -44,3 +44,7 @@ This is the constraint in `fit_two_term_N_only` and `py_src/conjecture_fits.py` 
 | `26_scale_robust_lrt_phase2_cross_corpus_and_rl_h6_start_25Dec2026` | Scale-robust LRT (`1,280` ladders), whole-width wild-cluster LRT on Porian & clean Chinchilla, and Hypothesis 6 RL scaling on 32 Qwen3 Base trajectories: [`G26-B` PASS; zero 2nd term at `c=0` on Porian (`p=0.23/0.40`) & Chinchilla (`p=1.0`); `log_param` caps size `<=0.075`; RL `9.52` vs `2.29` pp RMSE](26_scale_robust_lrt_phase2_cross_corpus_and_rl_h6_start_25Dec2026/results.md) | Antigravity; Python 3.11 CPU (12-25-2026) |
 
 `MEGA_QA_11-27-2026.md` records the independent review of folders 16 to 19 (two failed reviewer passes, every finding fixed or rejected with evidence, and the one gate that is unmet). `RESULTS.md` summarizes the numbered CPU experiments. The early numbered CPU experiments record their procedure in each README without a preregistration committed before the fits. E2 and E4 have separate preregistrations committed and pushed (2026-11-25, 21:57 PST) before any of their fit outputs were committed (2026-11-26, 07:08 PST); fit start times were not logged.
+
+## 12-30-2026 numerical inversion audit
+
+- [37_full_grid_inversion_audit_start_30Dec2026](37_full_grid_inversion_audit_start_30Dec2026/README.md): PLANNED; compare binary search with all 153 prespecified margins before interpreting upper bounds.
