@@ -266,4 +266,8 @@ experiments/22_clrs_formalizaations/intro_to_alg_clrs_4th/
 
 # Data: keep raw CSVs local, track only compressed versions
 data/**/*.csv
-!data/**/*.csv.gzdata_local_dm4/
+!data/**/*.csv.gz
+/data_local_dm4/
+
+# Rebuildable LaTeX intermediates; final paper PDFs remain tracked.
+/latex/**/_build/

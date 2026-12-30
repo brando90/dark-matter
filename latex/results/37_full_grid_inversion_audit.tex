@@ -1,0 +1,18 @@
+%% experiment: 37_full_grid_inversion_audit_start_30Dec2026
+%% title: Experiment 37 -- Complete-Grid Numerical Inversion Audit (12-30-2026)
+%% headline: All 153 margins evaluated; 3/3 binary-search results match full-grid boundaries, with no decision reversals; statistical coverage remains unvalidated
+%% result-date: 12-30-2026
+%% result-time: 12:25
+%% kind: result
+
+\subsection*{Result}
+A prospectively committed plan fixed three surfaces, 51 margins each, 199 width-cluster bootstrap draws, excess exponent 0.67, and loss floor 1.0 before evaluation.
+All 153 evaluations completed locally on two CPU workers at zero paid cost.
+The binary-search threshold equals the complete-grid rejection boundary on Porian RefinedWeb (0.06 nats), Porian OpenWebText2 (0.07), and the eight-width, three-budget own-data means (0.40).
+No accepted margin lies above its binary-search return, and no case has a reject-to-accept transition.
+
+\subsection*{Interpretation and reproducibility}
+This is a numerical integrity check on three selected grids, not a coverage experiment or a scientific discovery test.
+It does not repair the 86.5--89.0\% coverage observed in Experiment 36, and its thresholds do not replace earlier results with different bootstrap seeds or draw counts.
+The canonical record, frozen plan, source hashes, compressed inputs, and every per-margin result are in \url{https://github.com/brando90/dark-matter/tree/main/experiments/37_full_grid_inversion_audit_start_30Dec2026}.
+The analysis plan was committed at \texttt{88e97f1} before execution.

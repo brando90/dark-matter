@@ -47,4 +47,4 @@ This is the constraint in `fit_two_term_N_only` and `py_src/conjecture_fits.py` 
 
 ## 12-30-2026 numerical inversion audit
 
-- [37_full_grid_inversion_audit_start_30Dec2026](37_full_grid_inversion_audit_start_30Dec2026/README.md): PLANNED; compare binary search with all 153 prespecified margins before interpreting upper bounds.
+- [37_full_grid_inversion_audit_start_30Dec2026](37_full_grid_inversion_audit_start_30Dec2026/README.md): COMPLETE; 153/153 evaluations, binary search matches all 3 complete-grid boundaries; statistical coverage remains unvalidated.

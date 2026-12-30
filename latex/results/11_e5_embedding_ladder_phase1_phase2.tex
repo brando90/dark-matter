@@ -5,7 +5,7 @@
 %% headline: Across 102 NVIDIA L40S runs (widths 128--704), pooled M1 gives c = 0.0387 [0.0198, 0.0607] (const) and 0.0385 [0.0200, 0.0600] (cool@20), P2 fails (Wald z 0.86, dBIC -5.80), and P3 reverse residual is -0.082 nats (verdict undetermined).
 
 \subsection*{Bottom line}
-E5 trained 102 controlled language models on NVIDIA L40S GPUs (92 Phase-1 runs across widths 128--320 $\times$ 3 vocabularies 8k/32k/50k $\times$ tied/untied $\times$ 3 seeds; 10 Phase-2 runs across widths 384--704, 107.4 GPU-hours). With the QA-verified true non-negative least-squares solver (\texttt{out/phase2\_nnls}, 1,000 bootstrap refits), gates G1 and G2 pass, embeddings receive pooled weight $c = 0.0387$ ($95\%$ profile set $[0.0198, 0.0607]$) on \texttt{const@20} and $0.0385$ ($[0.0200, 0.0600]$) on \texttt{cool@20}, P2 fails (Wald $z = 0.86$, $\Delta\mathrm{BIC} = -5.80$, bootstrap $z = 3.63$ with $\delta$ pinned at upper bound $4.0$), and P3 reverse extrapolation gives mean residual $-0.082$ nats (const) vs.\ $-0.0487$ nats (cool@20), leaving the preregistered rule \textbf{undetermined}.
+E5 trained 102 controlled language models on NVIDIA L40S GPUs (92 Phase-1 runs across widths 128--320 $\times$ 3 vocabularies 8k/32k/50k $\times$ tied/untied $\times$ 3 seeds; 10 Phase-2 runs across widths 384--704, 107.4 GPU-hours). With the QA-verified true non-negative least-squares solver (\path{out/phase2_nnls}, 1,000 bootstrap refits), gates G1 and G2 pass, embeddings receive pooled weight $c = 0.0387$ ($95\%$ profile set $[0.0198, 0.0607]$) on \texttt{const@20} and $0.0385$ ($[0.0200, 0.0600]$) on \texttt{cool@20}, P2 fails (Wald $z = 0.86$, $\Delta\mathrm{BIC} = -5.80$, bootstrap $z = 3.63$ with $\delta$ pinned at upper bound $4.0$), and P3 reverse extrapolation gives mean residual $-0.082$ nats (const) vs.\ $-0.0487$ nats (cool@20), leaving the preregistered rule \textbf{undetermined}.
 
 \subsection*{Results}
 \FitWidth{\begin{tabular}{@{}l r r r r r@{}}
@@ -19,5 +19,5 @@ Schedule ($n = 40$) & M1 $c$ [95\% set] & M2 $B$ & Wald $z(B)$ & $\Delta\mathrm{
 \subsection*{Caveats}
 \begin{itemize}
   \item Phase 2 has one seed per cell and two arms (\texttt{untied-50k}, \texttt{tied-8k}); P3 covers 20 of 30 Phase-1 points.
-  \item Independent ultra-effort Codex QA (\texttt{experiments/qa\_astra\_12-07-2026/nnls.md}) verified 109/112 scalar metrics and 2,408/2,408 profile-grid RSS values to four significant digits.
+  \item Independent ultra-effort Codex QA (\path{experiments/qa_astra_12-07-2026/nnls.md}) verified 109/112 scalar metrics and 2,408/2,408 profile-grid RSS values to four significant digits.
 \end{itemize}

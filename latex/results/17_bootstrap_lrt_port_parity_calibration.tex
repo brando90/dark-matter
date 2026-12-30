@@ -8,12 +8,12 @@
 
 \subsection*{Bottom line}
 
-\texttt{lr\_\allowbreak{}test(N, L)} in \texttt{py\_\allowbreak{}src/\allowbreak{}scaling\_\allowbreak{}laws\_\allowbreak{}fit.py} now runs the calibrated bootstrap test that DM-1b already had, instead of a chi-square test that could never reject. The fitter block is the same text as in \texttt{dm1b.py} after three renames, and 220 of 220 sampled committed DM-1b rows agree: k, refits used and the detection decision are identical, and T and p match within the preset tolerances (1e-9 relative for T, 1e-12 absolute for p). They are not all bit-identical: 45 of the 220 rows are identical in all five fields. On six hundred fresh one-term ladders with additive noise it rejects 33 times, a rate of 0.055, inside its 0.07 gate, and it finds the strong second term in 40 of 40 ladders. It cannot see the weak second term that DM-1b says the data cannot resolve, and it says so, 2 of 40. \texttt{fit\_\allowbreak{}two\_\allowbreak{}term\_\allowbreak{}N\_\allowbreak{}only} and \texttt{lr\_\allowbreak{}test} now raise on an empty, too-small, non-finite or non-positive selection, and the repo smoke test, which used to fit all 400 grid points of a table whose data size also varied after selecting zero points, now fits a genuine twenty-point N-ladder. One result goes against easy use: when I repeated the null check with multiplicative noise, the rejection rate rose to 0.115 pooled and to 0.175 where the loss spans about two to ten. That check was not planned, but it is the one that matters for real ladders.
+\texttt{lr\_\allowbreak{}test(N, L)} in \texttt{py\_\allowbreak{}src/\allowbreak{}scaling\_\allowbreak{}laws\_\allowbreak{}fit.py} now runs the calibrated bootstrap test that DM-1b already had, instead of a chi-square test that could never reject. The fitter block is the same text as in \path{dm1b.py} after three renames, and 220 of 220 sampled committed DM-1b rows agree: k, refits used and the detection decision are identical, and T and p match within the preset tolerances (1e-9 relative for T, 1e-12 absolute for p). They are not all bit-identical: 45 of the 220 rows are identical in all five fields. On six hundred fresh one-term ladders with additive noise it rejects 33 times, a rate of 0.055, inside its 0.07 gate, and it finds the strong second term in 40 of 40 ladders. It cannot see the weak second term that DM-1b says the data cannot resolve, and it says so, 2 of 40. \texttt{fit\_\allowbreak{}two\_\allowbreak{}term\_\allowbreak{}N\_\allowbreak{}only} and \texttt{lr\_\allowbreak{}test} now raise on an empty, too-small, non-finite or non-positive selection, and the repo smoke test, which used to fit all 400 grid points of a table whose data size also varied after selecting zero points, now fits a genuine twenty-point N-ladder. One result goes against easy use: when I repeated the null check with multiplicative noise, the rejection rate rose to 0.115 pooled and to 0.175 where the loss spans about two to ten. That check was not planned, but it is the one that matters for real ladders.
 
 
 \subsection*{Results}
 
-Every row is copied from results/report\_numbers.txt, which report\_numbers.py prints from the saved files in results/. The last column is the item number in that file. Run check\_results\_md.py to confirm that every number in a row appears in the items the row cites.
+Every row is copied from results/report\_numbers.txt, which \path{report_numbers.py} prints from the saved files in results/. The last column is the item number in that file. Run \path{check_results_md.py} to confirm that every number in a row appears in the items the row cites.
 
 \subsubsection*{Port parity (criteria 1 and 2)}
 
@@ -82,7 +82,7 @@ Pooled, relative noise sd 0.005 & 69 of 600, 0.115, 0.0906 to 0.1433 & 16 \\
 \endhead
 \bottomrule
 \endfoot
-pytest on test\_fail\_loud.py & 17 passed in 4.45s & 10 \\
+pytest on \path{test_fail_loud.py} & 17 passed in 4.45s & 10 \\
 \end{longtable}
 }
 
@@ -104,7 +104,7 @@ pytest on test\_fail\_loud.py & 17 passed in 4.45s & 10 \\
 
 \begin{enumerate}
   \item Library: \texttt{py\_\allowbreak{}src/\allowbreak{}two\_\allowbreak{}term\_\allowbreak{}lrt.py} (new; DM-1b's fitter block plus \texttt{bootstrap\_\allowbreak{}lr\_\allowbreak{}test}, \texttt{fit\_\allowbreak{}one\_\allowbreak{}and\_\allowbreak{}two\_\allowbreak{}term}, the dataclasses and the error classes) and \texttt{py\_\allowbreak{}src/\allowbreak{}scaling\_\allowbreak{}laws\_\allowbreak{}fit.py} (\texttt{lr\_\allowbreak{}test} wrapper, \texttt{lr\_\allowbreak{}test\_\allowbreak{}chi2\_\allowbreak{}uncalibrated} kept with a warning, \texttt{fit\_\allowbreak{}two\_\allowbreak{}term\_\allowbreak{}N\_\allowbreak{}only} validation and convergence record, repaired smoke test).
-  \item Scripts: parity\_dm1b.py, calibration\_power.py, posthoc\_multiplicative\_noise.py, test\_fail\_loud.py, report\_numbers.py, check\_results\_md.py. Every extra term is additive: \texttt{E + a n\textasciicircum{}-p + b n\textasciicircum{}-(p+d)} on the loss.
+  \item Scripts: \path{parity_dm1b.py}, \path{calibration_power.py}, \path{posthoc_multiplicative_noise.py}, \path{test_fail_loud.py}, \path{report_numbers.py}, \path{check_results_md.py}. Every extra term is additive: \texttt{E + a n\textasciicircum{}-p + b n\textasciicircum{}-(p+d)} on the loss.
   \item Harness and model: Claude Code, claude-sonnet-5-5, CPU, two cores. The QA reviewers that read this folder, and what they found, are recorded in \texttt{experiments/\allowbreak{}MEGA\_\allowbreak{}QA\_\allowbreak{}11-27-2026.md}; \texttt{check\_\allowbreak{}results\_\allowbreak{}md.py} was tightened after the second pass (it now fails on a malformed citation cell and on an integer that only matches the leading digits of a longer number) and still passes on this folder. No number in this folder changed.
   \item Seeds: data \texttt{[cell, rep, 20261127]}, bootstrap the same with a trailing 1, parity sample 20261127.
   \item Naming: in \texttt{two\_\allowbreak{}term.alpha} and \texttt{two\_\allowbreak{}term.beta}, alpha is the fast exponent (the larger one, matters at small N) and beta the slow one. DM-1b's own fit dictionary names them the other way round.

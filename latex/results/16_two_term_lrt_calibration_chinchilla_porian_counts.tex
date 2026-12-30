@@ -13,7 +13,7 @@ I found no evidence that a second, shallower power law in model size is a real f
 
 \subsection*{Results}
 
-Every row is copied from results/report\_numbers.txt, which report\_numbers.py prints from the saved files in results/. The last column is the item number in that file. Run check\_results\_md.py to confirm that every number in a row appears in the items the row cites. Pairs written as "x vs y" read one-term versus two-term. Wins, ties and losses are written [wins, ties, losses] against the joint fit, and a held-out difference within 1e-6 is a tie.
+Every row is copied from results/report\_numbers.txt, which \path{report_numbers.py} prints from the saved files in results/. The last column is the item number in that file. Run \path{check_results_md.py} to confirm that every number in a row appears in the items the row cites. Pairs written as "x vs y" read one-term versus two-term. Wins, ties and losses are written [wins, ties, losses] against the joint fit, and a held-out difference within 1e-6 is a tie.
 
 \subsubsection*{E1: calibration and power of the two-term test on simulated ladders}
 
@@ -150,7 +150,7 @@ Share of that squared error from the 3 test runs with D/N below 0.35, and the er
   \item The 245 Chinchilla points come from the repo's data folder, and I did not verify their provenance. Why the four shortest runs sit above the fitted curve is untested, and I tested only the low side of tokens per parameter.
   \item On the Porian grid there is one learning rate and batch size. The minimum-steps filter is a choice, and the embedding explanation for the small-model bend is a hypothesis that this folder does not confirm.
   \item None of this was preregistered. The E2b cut-offs (D/N of 0.35 and 1) were chosen after seeing the residuals, so every win count and percentage from E2b is descriptive, not a test.
-  \item scaling\_ext.py and safe\_pickle.py are new code, checked against the repo's fitter, by seed stability and by fifty-five loader tests, and read by one four-reviewer pass.
+  \item \path{scaling_ext.py} and \path{safe_pickle.py} are new code, checked against the repo's fitter, by seed stability and by fifty-five loader tests, and read by one four-reviewer pass.
 \end{enumerate}
 
 
@@ -160,10 +160,10 @@ Share of that squared error from the 3 test runs with D/N below 0.35, and the er
 \begin{enumerate}
   \item Harness and model: Claude Code cloud session, Claude Sonnet 5.5 (claude-sonnet-5-5). Every number is computed by the scripts in this folder; no language model judged any result. CPU only, two cores, no GPU, no cluster and no paid API.
   \item Environment: CPython 3.13.18, which is outside the repo's 3.11 pin, with numpy 2.5.3, scipy 1.18.1, pandas 3.0.5 and matplotlib 3.11.2. The commands to rerun every experiment are in the Reproduce section of REPORT.md.
-  \item Data: the 245 Chinchilla points and the Pythia, deduplicated Pythia and OPT ladders from the repo's Hitchhiker's Guide files, and the Porian et al. grid, loaded through py\_src/safe\_pickle.py with a pinned SHA-256 digest.
+  \item Data: the 245 Chinchilla points and the Pythia, deduplicated Pythia and OPT ladders from the repo's Hitchhiker's Guide files, and the Porian et al. grid, loaded through py\_src/\path{safe_pickle.py} with a pinned SHA-256 digest.
   \item Review: a four-reviewer pass by Claude Opus 5.5 at maximum effort found no critical issues, and a fresh re-verification found no critical or major issue. All fixes are applied in REPORT.md.
   \item Relation to other folders as of commit 3626ba0: folder 15 (ub9sc) finds the second term convention dependent, with 1 of 38 bootstrap detections when embeddings are left out of the count and 13 of 38 and 12 of 38 with the tied and untied counts. My E4 points the same way in direction only, on a different slice and without a calibrated test. Folder 14 (ub9sc) is scientifically unresolved because its control gates fail, and it does not test the Chinchilla finding above. Folder 11, the embedding ladder, has only its README on main.
-  \item Provenance check: check\_results\_md.py reads the tables above and fails if any number in a row is missing from the items that row cites.
+  \item Provenance check: \path{check_results_md.py} reads the tables above and fails if any number in a row is missing from the items that row cites.
   \item Corrections on 11-27-2026, after a mega QA pass: the Gaussian statistic's nominal power of 60\% and 18\% and its area under the curve of 0.900 and 0.770 were measured on the ten-size ladders and are now labelled that way (they had been labelled seven-size, where only the false-positive rate was computed); the bootstrap p-value of the OPT ladder is 1.000, not 0.647, because its collapsed two-term fit gave a statistic of minus 9e-16 that is now clamped at zero and the OPT test was recomputed with the same seeds. No other number changed.
   \item Mega QA record, 11-27-2026: the reviewer Carbon read this folder and the library code at commits 3221308 and c49cd63, and every finding that touched this folder was fixed or rejected with evidence in \texttt{experiments/\allowbreak{}MEGA\_\allowbreak{}QA\_\allowbreak{}11-27-2026.md}. After the second pass the 150-line \texttt{scaling\_\allowbreak{}ext.fit} was split into helpers; \texttt{test\_\allowbreak{}scaling\_\allowbreak{}ext\_\allowbreak{}golden.py} shows that 11 fits (every fitting mode) return the same 107 numbers as before, and \texttt{test\_\allowbreak{}scaling\_\allowbreak{}ext\_\allowbreak{}vs\_\allowbreak{}c49cd63.py} finds 0 differences in 38 random calls against commit c49cd63. \texttt{check\_\allowbreak{}results\_\allowbreak{}md.py} now also fails on an integer that only matches the leading digits of a longer number and on a table row whose last cell is not a list of item numbers; it passes on this folder. No number in this folder changed.
 \end{enumerate}

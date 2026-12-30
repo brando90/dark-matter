@@ -1,0 +1,41 @@
+{
+  "n_evaluations": 153,
+  "cases": {
+    "porian_rw": {
+      "n_margins": 51,
+      "binary_bound": 0.06,
+      "first_rejected": 0.06,
+      "largest_nonrejected": 0.05,
+      "rejection_suffix_start": 0.06,
+      "reject_to_accept_transitions": [],
+      "accepted_above_binary": [],
+      "numerical_gate_pass": true,
+      "monotone_decisions": true
+    },
+    "porian_owt2": {
+      "n_margins": 51,
+      "binary_bound": 0.07,
+      "first_rejected": 0.07,
+      "largest_nonrejected": 0.06,
+      "rejection_suffix_start": 0.07,
+      "reject_to_accept_transitions": [],
+      "accepted_above_binary": [],
+      "numerical_gate_pass": true,
+      "monotone_decisions": true
+    },
+    "exp35_joint_means": {
+      "n_margins": 51,
+      "binary_bound": 0.4,
+      "first_rejected": 0.4,
+      "largest_nonrejected": 0.39,
+      "rejection_suffix_start": 0.4,
+      "reject_to_accept_transitions": [],
+      "accepted_above_binary": [],
+      "numerical_gate_pass": true,
+      "monotone_decisions": true
+    }
+  },
+  "numerical_gate_pass": true,
+  "all_monotone": true,
+  "statistical_coverage_validated": false
+}

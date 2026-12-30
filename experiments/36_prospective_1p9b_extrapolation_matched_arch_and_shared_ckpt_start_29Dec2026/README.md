@@ -19,3 +19,5 @@
   python experiments/36_prospective_1p9b_extrapolation_matched_arch_and_shared_ckpt_start_29Dec2026/run_exp36_analysis.py
   pytest experiments/36_prospective_1p9b_extrapolation_matched_arch_and_shared_ckpt_start_29Dec2026/test_exp36.py
   ```
+
+Live dependency: the manuscript number verifier reads `out/summary.json`; retain this canonical folder.

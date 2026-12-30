@@ -20,11 +20,23 @@ FORBIDDEN = [
 ]
 BIB_TXT = (HERE / "refs.bib").read_text()
 FIG_TXT = (HERE / "make_figures.py").read_text()
+MAKE_TXT = (HERE / "Makefile").read_text()
 LEAN_TXT = (ROOT / "experiments/28_analytical_dark_matter_theorems_and_empirical_verification_start_25Dec2026/Theorems.lean").read_text()
-for name, txt in [("00_main_icml2027.tex", TEX_RAW), ("refs.bib", BIB_TXT), ("make_figures.py", FIG_TXT), ("Theorems.lean", LEAN_TXT)]:
+for name, txt in [
+    ("00_main_icml2027.tex", TEX_RAW),
+    ("refs.bib", BIB_TXT),
+    ("make_figures.py", FIG_TXT),
+    ("Makefile", MAKE_TXT),
+    ("Theorems.lean", LEAN_TXT),
+]:
     hits = [tok for tok in FORBIDDEN if re.search(re.escape(tok), txt, re.IGNORECASE)]
     assert not hits, f"ANONYMIZATION LEAK DETECTED in {name}: {hits}"
 assert "<<" not in TEX and ">>" not in TEX, "Unfilled placeholder found in 00_main_icml2027.tex!"
+
+# Section-level structural checks (prevent missing mandatory ICML 2027 sections or swapped table rows)
+assert r"\section*{Impact Statement}" in TEX, "Missing Impact Statement!"
+assert r"\section*{Disclosure of AI Assistance}" in TEX, "Missing mandatory ICML 2027 Disclosure of AI Assistance!"
+assert TEX.index(r"\section*{Disclosure of AI Assistance}") < TEX.index(r"\bibliography{refs}"), "AI Disclosure must appear before References!"
 
 # 2. Cross-check committed numbers from Exps 24-31
 s24 = json.loads((ROOT / "experiments/24_e5_full_ladder_d_over_n_and_vocab_deconfounding_start_25Dec2026/results/summary.json").read_text())
@@ -42,6 +54,8 @@ s32 = json.loads((ROOT / "experiments/32_unanchored_test_inversion_equivalence_s
 s33 = json.loads((ROOT / "experiments/33_tokens_vs_steps_2x2_and_ssm_architecture_start_27Dec2026/out/summary.json").read_text())
 s34 = json.loads((ROOT / "experiments/34_data_repetition_and_conv_continuous_c_start_28Dec2026/out/summary.json").read_text())
 s35 = json.loads((ROOT / "experiments/35_deconfounded_matched_dn_const_steps_ladder_start_28Dec2026/out/summary.json").read_text())
+s36 = json.loads((ROOT / "experiments/36_prospective_1p9b_extrapolation_matched_arch_and_shared_ckpt_start_29Dec2026/out/summary.json").read_text())
+s37 = json.loads((ROOT / "experiments/37_full_grid_inversion_audit_start_30Dec2026/out/summary.json").read_text())
 
 required_tokens = [
     # Exp 24
@@ -144,6 +158,44 @@ required_tokens = [
     f"{s35['unanchored_bounds_c0']['oned_r24_n40']['delta_0.67']['delta_inv95']:.2f}",
     f"{s35['unanchored_bounds_c0']['oned_r24_n40_Emin0']['delta_0.67']['delta_inv95']:.2f}",
     f"{s35['unconstrained_B_diag']['oned40']['delta_0.67']['delta_fast_unconstrained']:.4f}",
+    # Exp 36 (n_rep=200 realistic calibration, 1.40B/1.90B extrapolation, 36 shared-ckpt & 84 matched 7-width runs)
+    f"{100 * s36['pillar_36A']['dgp35']['null_lrt_cl_rej']['rate']:.1f}",
+    f"{100 * s36['pillar_36A']['dgp35']['null_lrt_iid_rej']['rate']:.1f}",
+    f"{100 * s36['pillar_36A']['dgp_porian_rw_hetero_ar1_rho07']['null_lrt_cl_rej']['rate']:.1f}",
+    f"{100 * s36['pillar_36A']['dgp_porian_rw_hetero_ar1_rho07']['null_lrt_iid_rej']['rate']:.1f}",
+    f"{100 * s36['pillar_36A']['dgp35']['inv_cl_rej_020']['coverage_95']:.1f}",
+    f"{100 * s36['pillar_36A']['dgp35']['inv_cl_rej_005']['coverage_95']:.1f}",
+    f"{s36['pillar_36B']['openlm_3corpora_1p4B']['pooled_3corpora_splitA_le154M_to_411M_1p4B']['rmse_1term_c0']:.4f}",
+    f"{s36['pillar_36B']['openlm_3corpora_1p4B']['pooled_3corpora_splitA_le154M_to_411M_1p4B']['rmse_1term_c1_exact']:.4f}",
+    f"{s36['pillar_36B']['openlm_3corpora_1p4B']['pooled_3corpora_splitB_le411M_to_1p4B']['rmse_1term_c0']:.4f}",
+    f"{s36['pillar_36B']['openlm_3corpora_1p4B']['pooled_3corpora_splitB_le411M_to_1p4B']['rmse_1term_c1_exact']:.4f}",
+    f"{s36['pillar_36B']['striped_hyena_1p9B']['wild_cluster_lrt_Emin1']['p_tol']:.3f}",
+    f"{s36['pillar_36B']['striped_hyena_1p9B']['prospective_le066B_to_076B_190B']['rmse_1term']:.4f}",
+    f"{s36['pillar_36B']['striped_hyena_1p9B']['prospective_le066B_to_076B_190B']['rmse_2term']:.4f}",
+    f"{s36['pillar_36B']['e5_and_porian_prospective']['porian_ts_2d_w_le_384_to_w_gt_384']['pooled_rmse_1term_c0']:.4f}",
+    f"{s36['pillar_36B']['e5_and_porian_prospective']['porian_ts_2d_w_le_384_to_w_gt_384']['pooled_rmse_1term_c1']:.4f}",
+    f"{s36['pillar_36B']['e5_and_porian_prospective']['porian_sweep_w_le_480_to_unseen_large']['disjoint_tuned_large_rmse_M_asym_opt_envelope']:.4f}",
+    f"{s36['pillar_36B']['e5_and_porian_prospective']['porian_sweep_w_le_480_to_unseen_large']['disjoint_tuned_large_rmse_uncalibrated_M_base_c0']:.4f}",
+    f"{s36['pillar_36B']['e5_and_porian_prospective']['porian_sweep_w_le_480_to_unseen_large']['disjoint_tuned_large_rmse_uncalibrated_M_base_c1']:.4f}",
+    f"{s36['pillar_36C']['substudy_36C1_shared_ckpt_data_rep']['pooled_12pairs']['delta_steps_shared']['mean']:.4f}",
+    f"{s36['pillar_36C']['substudy_36C1_shared_ckpt_data_rep']['pooled_12pairs']['delta_unique_shared']['mean']:.4f}",
+    f"{100 * s36['pillar_36C']['substudy_36C1_shared_ckpt_data_rep']['pooled_12pairs']['share_steps']:.1f}",
+    f"{s36['pillar_36C']['substudy_36C1_shared_ckpt_data_rep']['pooled_12pairs']['tost_unique_margin_0030']['p_tost']:.4f}",
+    f"{s36['pillar_36C']['substudy_36C2_matched_7w_arch_and_extrapolation']['paired_untying_did_21pairs']['mean']:.4f}",
+    f"{s36['pillar_36C']['substudy_36C2_matched_7w_arch_and_extrapolation']['paired_continuous_c']['free_E_ge_1']['c_hat_conv']:.4f}",
+    f"[{s36['pillar_36C']['substudy_36C2_matched_7w_arch_and_extrapolation']['paired_continuous_c']['free_E_ge_1']['exact_128state_paired_width_cluster_G7']['delta_c_ci95'][0]:.4f}, {s36['pillar_36C']['substudy_36C2_matched_7w_arch_and_extrapolation']['paired_continuous_c']['free_E_ge_1']['exact_128state_paired_width_cluster_G7']['delta_c_ci95'][1]:.4f}]",
+    f"{s36['pillar_36C']['substudy_36C2_matched_7w_arch_and_extrapolation']['nested_lowo_crosstie']['dense']['rmse']['c_0.00']:.4f}",
+    f"{s36['pillar_36C']['substudy_36C2_matched_7w_arch_and_extrapolation']['nested_lowo_crosstie']['dense']['rmse']['c_1.00']:.4f}",
+    f"{s36['pillar_36C']['substudy_36C2_matched_7w_arch_and_extrapolation']['nested_lowo_crosstie']['causal_conv']['rmse']['c_0.00']:.4f}",
+    f"{s36['pillar_36C']['substudy_36C2_matched_7w_arch_and_extrapolation']['nested_lowo_crosstie']['causal_conv']['rmse']['c_1.00']:.4f}",
+    f"{s36['pillar_36C']['substudy_36C2_matched_7w_arch_and_extrapolation']['prospective_unseen_d7_d8']['dense']['crosstie_prospective_rmse_fixedE']['c_0.00']:.4f}",
+    f"{s36['pillar_36C']['substudy_36C2_matched_7w_arch_and_extrapolation']['prospective_unseen_d7_d8']['dense']['crosstie_prospective_rmse_fixedE']['c_1.00']:.4f}",
+    f"{s36['pillar_36C']['substudy_36C2_matched_7w_arch_and_extrapolation']['prospective_unseen_d7_d8']['causal_conv']['crosstie_prospective_rmse_fixedE']['c_0.00']:.4f}",
+    f"{s36['pillar_36C']['substudy_36C2_matched_7w_arch_and_extrapolation']['prospective_unseen_d7_d8']['causal_conv']['crosstie_prospective_rmse_fixedE']['c_1.00']:.4f}",
+    # Exp 37 (complete-grid numerical inversion audit)
+    f"{s37['n_evaluations']}",
+    f"{s37['cases']['porian_rw']['n_margins']}",
+    f"{len(s37['cases'])}/3",
 ]
 
 missing = [tok for tok in required_tokens if tok not in TEX]
