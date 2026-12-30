@@ -23,6 +23,7 @@ def verify_tex_content(tex_raw: str, s_all: dict) -> int:
     s31, s32, s33 = s_all["s31"], s_all["s32"], s_all["s33"]
     s34, s35, s36 = s_all["s34"], s_all["s35"], s_all["s36"]
     s37, s38 = s_all["s37"], s_all["s38"]
+    s39, p39 = s_all["s39"], s_all["p39"]
 
     # Section-level structural checks
     assert r"\section*{Impact Statement}" in tex, "Missing Impact Statement!"
@@ -185,6 +186,12 @@ def verify_tex_content(tex_raw: str, s_all: dict) -> int:
         f"{s37['n_evaluations']}",
         f"{s37['cases']['porian_rw']['n_margins']}",
         f"{e37_passed}/{e37_total}",
+        # Exp 39 (paper-wide multiplicity audit)
+        f"all {s39['primary']['M']} distinct main-text",
+        f"{s39['primary']['S_survive_holm']} of the {s39['primary']['S']} below 0.05",
+        f"{s39['primary']['S_survive_by']}/{s39['primary']['S']} under Benjamini",
+        f"${s39['primary']['S_survive_holm']}/{s39['primary']['S']}$ below $0.05$ survive paper-wide Holm ($"
+        f"{s39['primary']['S_survive_by']}/{s39['primary']['S']}$",
         # Exp 38
         f"{100 * s38['h38_1_leverage_shrinkage']['pooled_frac_free_lt_res0']:.1f}",
         f"{100 * s38['h38_3_paired_mcnemar_400']['arm0_false_rej_rate']:.2f}",
@@ -220,6 +227,9 @@ def verify_tex_content(tex_raw: str, s_all: dict) -> int:
         r"192/200\s*=\s*96\.0\\%",
         r"144/200\s*=\s*72\.0\\%",
     ]
+    assert s39["H39_1"]["verdict"] == "NOT SUPPORTED" and s39["H39_2"]["verdict"] == "SUPPORTED"
+    assert p39["repeated_step_raw_0p000488_survives_holm"] is True
+    contextual_patterns.append(r"\\texttt\{H39-1\} not supported")
     for pat in contextual_patterns:
         assert re.search(pat, tex), f"Contextual binding failed for pattern: {pat}"
 
@@ -271,6 +281,8 @@ def main() -> None:
         s36=json.loads((ROOT / "experiments/36_prospective_1p9b_extrapolation_matched_arch_and_shared_ckpt_start_29Dec2026/out/summary.json").read_text()),
         s37=json.loads((ROOT / "experiments/37_full_grid_inversion_audit_start_30Dec2026/out/summary.json").read_text()),
         s38=json.loads((ROOT / "experiments/38_test_inversion_coverage_diagnosis_and_repair_start_30Dec2026/out/summary.json").read_text()),
+        s39=json.loads((ROOT / "experiments/39_paper_wide_multiplicity_audit_start_30Dec2026/out/summary.json").read_text()),
+        p39=json.loads((ROOT / "experiments/39_paper_wide_multiplicity_audit_start_30Dec2026/out/posthoc_sensitivity.json").read_text()),
     )
 
     n_tok = verify_tex_content(tex_raw, s_all)
@@ -295,7 +307,7 @@ def main() -> None:
             raise AssertionError(f"Negative-mutation trap FAILED to catch {label}!")
 
     print(
-        f"VERIFY_PAPER_NUMBERS PASSED: {n_tok}/{n_tok} tokens + 8 contextual bindings + 3 negative-mutation traps, "
+        f"VERIFY_PAPER_NUMBERS PASSED: {n_tok}/{n_tok} tokens + 9 contextual bindings + 3 negative-mutation traps, "
         f"0 anonymity leaks (tex + Lean)"
     )
 

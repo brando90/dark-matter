@@ -1,0 +1,20 @@
+%% experiment: 39_paper_wide_multiplicity_audit_start_30Dec2026
+%% title: Experiment 39 -- Paper-Wide Multiplicity Audit of Main-Text p-Values (12-30-2026)
+%% headline: Paper-wide Holm over all 40 distinct main-text p-values keeps 7 of 18 claimed-significant results (8/18 Benjamini-Yekutieli); the fresh-token equivalence and the c=1 LRT rejections do not survive
+%% result-date: 12-30-2026
+%% result-time: 15:40
+%% kind: result
+
+\subsection*{Result}
+A plan committed at \texttt{bdd2b0c}, before any extraction code existed, fixed a mechanical rule for pulling every reported $p$-value out of the main text of the frozen manuscript (commit \texttt{22ee157}) and correcting across all of them.
+The rule finds 47 occurrences and 40 distinct values; 18 are below 0.05.
+Seven survive a paper-wide Holm correction at 0.05 (eight under Benjamini--Yekutieli): the minimum-width residual and McNemar tests of Experiment 38, the path-extension and untying effects of Experiment 34, the 18-trajectory Porian comparison of $c=0$ and $c=1$, a monotone permutation trend, and the repeated-step effect of Experiment 36 entered by its raw $p=0.000488$.
+The pre-registered headline hypothesis is not supported, because it targeted that test's within-family Holm value $0.0020$, which fails (paper-wide adjusted $0.066$).
+Eleven of the 18 fail, including the $\pm 0.030$-nat fresh-token equivalence ($p_{\mathrm{Holm}}=0.0180$) and the $c=1$ likelihood-ratio rejections ($p=0.0459$, $0.0033$, $0.005$).
+
+\subsection*{Interpretation and reproducibility}
+The robust core is the Experiment 34 and 38 effects, the Porian accounting comparison and the repeated-step effect; the other significance claims are within-experiment evidence only.
+A labelled post-hoc sensitivity that enters each test once by its raw value and adds four list-continuation values gives the same seven survivors (7/17).
+Holm is valid under any dependence, so this is conservative for correlated tests.
+The manuscript now states the survival count and names every failing test in its Limitations paragraph.
+The canonical record, plan, code and per-value table are in \url{https://github.com/brando90/dark-matter/tree/main/experiments/39_paper_wide_multiplicity_audit_start_30Dec2026}.

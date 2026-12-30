@@ -1,0 +1,285 @@
+{
+  "frozen_commit": "22ee157",
+  "tex_blob": "b9d68913948448be4932f0651e10aac8c0a25c3e",
+  "tex_sha256": "12c674ec3cd77e98a449182435fbc8c9cea3ec63a610922ac33cdb4836637f83",
+  "main_body_lines": [
+    41,
+    362
+  ],
+  "n_reported_occurrences": 47,
+  "n_threshold_occurrences": 0,
+  "primary": {
+    "M": 40,
+    "S": 18,
+    "S_survive_holm": 7,
+    "S_survive_by": 8,
+    "S_fail_holm": [
+      [
+        "raw",
+        0.00391,
+        168
+      ],
+      [
+        "raw",
+        0.00781,
+        168
+      ],
+      [
+        "raw",
+        0.0459,
+        184
+      ],
+      [
+        "raw",
+        0.0033,
+        186
+      ],
+      [
+        "holm",
+        0.002,
+        203
+      ],
+      [
+        "other:TOST",
+        0.006,
+        203
+      ],
+      [
+        "holm",
+        0.018,
+        203
+      ],
+      [
+        "raw",
+        0.03125,
+        203
+      ],
+      [
+        "raw",
+        0.0307,
+        203
+      ],
+      [
+        "raw",
+        0.005,
+        299
+      ],
+      [
+        "raw",
+        0.035,
+        306
+      ]
+    ],
+    "S_fail_by": [
+      [
+        "raw",
+        0.00391,
+        168
+      ],
+      [
+        "raw",
+        0.00781,
+        168
+      ],
+      [
+        "raw",
+        0.0459,
+        184
+      ],
+      [
+        "raw",
+        0.0033,
+        186
+      ],
+      [
+        "other:TOST",
+        0.006,
+        203
+      ],
+      [
+        "holm",
+        0.018,
+        203
+      ],
+      [
+        "raw",
+        0.03125,
+        203
+      ],
+      [
+        "raw",
+        0.0307,
+        203
+      ],
+      [
+        "raw",
+        0.005,
+        299
+      ],
+      [
+        "raw",
+        0.035,
+        306
+      ]
+    ]
+  },
+  "no_dedup_sensitivity": {
+    "M": 47,
+    "S": 20,
+    "S_survive_holm": 8,
+    "S_survive_by": 9,
+    "S_fail_holm": [
+      [
+        "raw",
+        0.00391,
+        168
+      ],
+      [
+        "raw",
+        0.00781,
+        168
+      ],
+      [
+        "raw",
+        0.0459,
+        184
+      ],
+      [
+        "raw",
+        0.0033,
+        186
+      ],
+      [
+        "holm",
+        0.002,
+        203
+      ],
+      [
+        "other:TOST",
+        0.006,
+        203
+      ],
+      [
+        "holm",
+        0.018,
+        203
+      ],
+      [
+        "raw",
+        0.03125,
+        203
+      ],
+      [
+        "raw",
+        0.0307,
+        203
+      ],
+      [
+        "raw",
+        0.005,
+        299
+      ],
+      [
+        "raw",
+        0.005,
+        305
+      ],
+      [
+        "raw",
+        0.035,
+        306
+      ]
+    ],
+    "S_fail_by": [
+      [
+        "raw",
+        0.00391,
+        168
+      ],
+      [
+        "raw",
+        0.00781,
+        168
+      ],
+      [
+        "raw",
+        0.0459,
+        184
+      ],
+      [
+        "raw",
+        0.0033,
+        186
+      ],
+      [
+        "other:TOST",
+        0.006,
+        203
+      ],
+      [
+        "holm",
+        0.018,
+        203
+      ],
+      [
+        "raw",
+        0.03125,
+        203
+      ],
+      [
+        "raw",
+        0.0307,
+        203
+      ],
+      [
+        "raw",
+        0.005,
+        299
+      ],
+      [
+        "raw",
+        0.005,
+        305
+      ],
+      [
+        "raw",
+        0.035,
+        306
+      ]
+    ]
+  },
+  "H39_1": {
+    "per_test": {
+      "H39-1a Exp36C-1 repeated-step effect": {
+        "found": true,
+        "holm_reject": false,
+        "by_reject": true,
+        "line": 203,
+        "paperwide_holm_adjusted": 0.066
+      },
+      "H39-1b Exp38 Wilcoxon residual shrinkage": {
+        "found": true,
+        "holm_reject": true,
+        "by_reject": true,
+        "line": 314,
+        "paperwide_holm_adjusted": 5.0000000000000005e-17
+      },
+      "H39-1c Exp38 McNemar false-rejection reduction": {
+        "found": true,
+        "holm_reject": true,
+        "by_reject": true,
+        "line": 314,
+        "paperwide_holm_adjusted": 0.004235
+      }
+    },
+    "missing": [],
+    "verdict": "NOT SUPPORTED"
+  },
+  "H39_2": {
+    "k_fail_holm": 11,
+    "S": 18,
+    "verdict": "SUPPORTED",
+    "equivalence_0p0180_found": true,
+    "equivalence_0p0180_fails_holm": true
+  }
+}

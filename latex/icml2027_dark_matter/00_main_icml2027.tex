@@ -359,6 +359,7 @@ Our findings yield three practitioner guidelines:
 Nominal 95\% inversion bounds remain descriptive: unrestricted fitting shows minimum-width residual shrinkage and 86.5--90.0\% correlated-branch pointwise acceptance, while restricted-Webb resampling reaches 96.0\% $G=16$ Porian pointwise acceptance at 72.0\% $\Delta_0=0.15$ power ($90.0\%$ acceptance on $G=8$ \texttt{DGP-35} at $\Delta_0=0.05$), and own-data bounds remain wide (0.18/0.44 nats).
 Our 420 controlled endpoints (396 distinct runs) span three architectures up to 113.5 million body parameters; final-checkpoint public splits up to 1.40--1.90 billion parameters (including previously available StripedHyena curves) do not replace newly trained large-scale interventions.
 The seven-width architecture difference is unestablished, the horizon split is short-schedule specific, and parameter-and-step laws trail starting-policy probes on 32 reinforcement-learning curves (9.52 vs.\ 2.29 percentage points; Appendix~\ref{app:rl}).
+A pre-registered audit of all 40 distinct main-text $p$-values (Experiment 39, Appendix~\ref{app:ledger}) finds that 7 of the 18 below 0.05 survive a paper-wide Holm correction (8/18 under Benjamini--Yekutieli): the minimum-width residual, McNemar, repeated-step (raw $p=0.000488$), path-extension, untying, permutation, and 18-trajectory Porian tests. The 9-width and 10-model Porian splits, the $c=1$ LRT rejections ($p=0.0459$, $0.0033$, $0.005$), the $c=0.0166$ rejection, the 6-stream and untying-DiD contrasts, the TOST equivalence ($p_{\mathrm{Holm}}=0.0180$), and the within-family value $p_{\mathrm{Holm}}=0.0020$ do not, so we treat them as within-experiment evidence only.
 
 \section*{Impact Statement}
 This work studies how accounting and experimental choices affect neural scaling-law estimates. Better diagnostics may reduce wasted training compute, while overgeneralizing the tested mechanisms could lead to inaccurate resource forecasts. Our results do not establish that higher-order terms are absent from untested model families or training regimes.
@@ -374,11 +375,11 @@ We used artificial-intelligence assistants for experimental code, numerical veri
 \section{Complete Experiment Index and Controls Ledger}
 \label{app:ledger}
 
-Table~\ref{tab:ledger} summarizes all 38 analyses in the repository, distinguishing exploratory CPU audits (01--10), controlled training (11 / E5, 29, 31, and 33--36), controls-first public-ladder follow-ups (12--23), and our deconfounding, calibration, asymmetric hyperparameter, analytical, and test-inversion studies (24--28, 30, 32, 37--38).
+Table~\ref{tab:ledger} summarizes all 39 analyses in the repository, distinguishing exploratory CPU audits (01--10), controlled training (11 / E5, 29, 31, and 33--36), controls-first public-ladder follow-ups (12--23), and our deconfounding, calibration, asymmetric hyperparameter, analytical, and test-inversion studies (24--28, 30, 32, 37--38).
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Master ledger of Experiments 01--38.} Earlier studies specified hypotheses and controls in repository protocols; Experiments 34--38 have prospectively committed analysis plans. These records are not anonymous external registrations.}
+\caption{\textbf{Master ledger of Experiments 01--39.} Earlier studies specified hypotheses and controls in repository protocols; Experiments 34--39 have prospectively committed analysis plans. These records are not anonymous external registrations.}
 \label{tab:ledger}
 \scriptsize
 \begin{tabularx}{\textwidth}{@{}l l X@{}}
@@ -408,6 +409,7 @@ Exps & Scope & Key Verified Outcome \\
 36 & $1.9\text{B}$ extrap., shared-ckpt, $7$w arch & $n_{\mathrm{rep}}\!=\!200$ cluster LRT $3.0$--$6.5\%$ (inv.\ accept.\ $86.5$--$89.0\%$); no established 2-term gain on OpenLM/Hyena splits; shared-ckpt $94.6\%$ steps ($-.3864$) \& $\pm .030$ TOST ($-.0221, p\!=\!.006$); $7$w cross-tie $c\!=\!1$ $2.3$--$7.4\times$ worse ($\Delta\hat{c}\!=\!+.0319$ CI $[-.0106,.0299]$, pooled $p_{\mathrm{Holm}}\!=\!.312$) \\
 37 & Full-grid numerical inversion & 153/153 margins; 3/3 binary/full-grid matches; pointwise acceptance not validated \\
 38 & Leverage diagnosis \& Webb-WC trade-off & 400 surfaces + 306 real cells: $w_{\min}$ residual ratio $<1$ ($177/220$, $p_{\mathrm{Holm}}\!=\!1.25\mathrm{e}{-18}$); restricted-Webb false rej.\ $10.75\%\to 6.25\%$ ($p_{\mathrm{Holm}}\!=\!1.21\mathrm{e}{-4}$), $G\!=\!16$ Porian $96.0\%$ accept.\ \& $72.0\%$ $\Delta_0\!=\!.15$ power (\texttt{rw}/\texttt{owt2} $0.06/0.10$), $G\!=\!8$ \texttt{DGP-35} $90.0\%$ (\texttt{H38-2} failed) \\
+39 & Paper-wide multiplicity audit & 40 distinct main-text $p$-values: $7/18$ below $0.05$ survive paper-wide Holm ($8/18$ Benjamini--Yekutieli); \texttt{H39-1} not supported (within-family $p_{\mathrm{Holm}}\!=\!0.0020$ fails; raw $p\!=\!0.000488$ survives) \\
 \bottomrule
 \end{tabularx}
 \end{table*}
