@@ -1,6 +1,6 @@
 # Pre-Registration: Experiment 40 — Paired `c=1` versus `c=0` Contrast, `B=1,999` Likelihood-Ratio Re-Test, and Exact Fresh-Token Equivalence on Existing Ladders (12-30-2026)
 
-**Doc link:** <https://github.com/brandomiranda/dark-matter/blob/main/experiments/40_paired_c_contrast_and_highB_lrt_on_existing_ladders_start_30Dec2026/PREREG.md>
+**Doc link:** <https://github.com/brando90/dark-matter/blob/main/experiments/40_paired_c_contrast_and_highB_lrt_on_existing_ladders_start_30Dec2026/PREREG.md>
 
 **TLDR:** Frozen before any Experiment 40 statistic is computed. Tests whether embedding-inclusive counting (`c=1`) produces a larger second-term likelihood-ratio statistic than body-only counting (`c=0`) on the same Experiment 24 ladders, whether those `c=1` tests can clear the Experiment 39 paper-wide Holm threshold once bootstrap resolution is `B=1,999`, and whether the Experiment 36 fresh-token equivalence survives an exact `2^12` sign-flip Two One-Sided Tests (TOST) procedure.
 

@@ -1,0 +1,210 @@
+{
+  "prereg_commit": "40ce364",
+  "paperwide_threshold": 0.00125,
+  "G40_1": {
+    "pass": true,
+    "rows": [
+      {
+        "arm": "untied_50k",
+        "c": 0.0,
+        "T": 0.0,
+        "p": 1.0,
+        "k_exceed": 500,
+        "B": 500,
+        "detect_005": false,
+        "sigma_hat": 0.019009376740518998,
+        "t_ok": true,
+        "p_ok": true
+      },
+      {
+        "arm": "untied_50k",
+        "c": 1.0,
+        "T": 5.776593779859312,
+        "p": 0.04590818363273453,
+        "k_exceed": 22,
+        "B": 500,
+        "detect_005": true,
+        "sigma_hat": 0.012885070677660107,
+        "t_ok": true,
+        "p_ok": true
+      },
+      {
+        "arm": "tied_8k",
+        "c": 0.0,
+        "T": 0.0,
+        "p": 1.0,
+        "k_exceed": 500,
+        "B": 500,
+        "detect_005": false,
+        "sigma_hat": 0.022430518116698533,
+        "t_ok": true,
+        "p_ok": true
+      },
+      {
+        "arm": "tied_8k",
+        "c": 1.0,
+        "T": 7.079714130996601,
+        "p": 0.00998003992015968,
+        "k_exceed": 4,
+        "B": 500,
+        "detect_005": true,
+        "sigma_hat": 0.014073395152569938,
+        "t_ok": true,
+        "p_ok": true
+      }
+    ]
+  },
+  "G40_2": {
+    "pass": true,
+    "tost_t": {
+      "mean": -0.022058848440870433,
+      "se": 0.0026440960969131796,
+      "p_lower": 0.006003842239283741,
+      "p_upper": 3.1617086726498655e-10,
+      "p_tost": 0.006003842239283741,
+      "n": 12
+    },
+    "target": 0.006003842239283741
+  },
+  "status": "COMPLETE",
+  "highB_lrt": [
+    {
+      "arm": "untied_50k",
+      "c": 0.0,
+      "T": 0.0,
+      "p": 1.0,
+      "k_exceed": 1999,
+      "B": 1999,
+      "detect_005": false,
+      "sigma_hat": 0.019009376740518998,
+      "clears_paperwide": false
+    },
+    {
+      "arm": "untied_50k",
+      "c": 1.0,
+      "T": 5.776593779859312,
+      "p": 0.055,
+      "k_exceed": 109,
+      "B": 1999,
+      "detect_005": false,
+      "sigma_hat": 0.012885070677660107,
+      "clears_paperwide": false
+    },
+    {
+      "arm": "tied_8k",
+      "c": 0.0,
+      "T": 0.0,
+      "p": 1.0,
+      "k_exceed": 1999,
+      "B": 1999,
+      "detect_005": false,
+      "sigma_hat": 0.022430518116698533,
+      "clears_paperwide": false
+    },
+    {
+      "arm": "tied_8k",
+      "c": 1.0,
+      "T": 7.079714130996601,
+      "p": 0.017,
+      "k_exceed": 33,
+      "B": 1999,
+      "detect_005": true,
+      "sigma_hat": 0.014073395152569938,
+      "clears_paperwide": false
+    }
+  ],
+  "paired": [
+    {
+      "arm": "untied_50k",
+      "T_c0": 0.0,
+      "T_c1": 5.776593779859312,
+      "delta_T": 5.776593779859312,
+      "sigma_hat_c0": 0.019009376740518998,
+      "n_ge": 11,
+      "B": 1999,
+      "p": 0.006,
+      "seed": 202612400
+    },
+    {
+      "arm": "tied_8k",
+      "T_c0": 0.0,
+      "T_c1": 7.079714130996601,
+      "delta_T": 7.079714130996601,
+      "sigma_hat_c0": 0.022430518116698533,
+      "n_ge": 50,
+      "B": 1999,
+      "p": 0.0255,
+      "seed": 202612401
+    }
+  ],
+  "paired_holm_m2": {
+    "p_holm": [
+      0.012,
+      0.0255
+    ],
+    "reject": [
+      true,
+      true
+    ]
+  },
+  "exact_tost": {
+    "p_lower": 0.00439453125,
+    "p_upper": 0.000244140625,
+    "p_exact": 0.00439453125,
+    "n_assign": 4096
+  },
+  "c1_diffs": [
+    -0.0031038867073744925,
+    -0.027997160453983483,
+    -0.0138463635447863,
+    -0.03605508396487789,
+    -0.02396253911189472,
+    -0.018336012781837496,
+    -0.02127315521871953,
+    -0.029945077486910776,
+    -0.03092414649885722,
+    -0.02448220185493888,
+    -0.02271004423622447,
+    -0.012070509430039955
+  ],
+  "family_m5": [
+    {
+      "name": "H40-1 untied_50k c=1 B=1999",
+      "p": 0.055,
+      "p_holm": 0.055,
+      "reject_005": false,
+      "clears_paperwide": false
+    },
+    {
+      "name": "H40-1 tied_8k c=1 B=1999",
+      "p": 0.017,
+      "p_holm": 0.051000000000000004,
+      "reject_005": false,
+      "clears_paperwide": false
+    },
+    {
+      "name": "H40-2 untied_50k paired",
+      "p": 0.006,
+      "p_holm": 0.024,
+      "reject_005": true,
+      "clears_paperwide": false
+    },
+    {
+      "name": "H40-2 tied_8k paired",
+      "p": 0.0255,
+      "p_holm": 0.051000000000000004,
+      "reject_005": false,
+      "clears_paperwide": false
+    },
+    {
+      "name": "H40-3 exact TOST",
+      "p": 0.00439453125,
+      "p_holm": 0.02197265625,
+      "reject_005": true,
+      "clears_paperwide": false
+    }
+  ],
+  "H40_1": "NOT SUPPORTED",
+  "H40_2": "SUPPORTED",
+  "H40_3": "NOT SUPPORTED"
+}

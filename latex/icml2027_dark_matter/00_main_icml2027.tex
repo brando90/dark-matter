@@ -64,7 +64,7 @@ Answering this requires calibrated inference.
 Naive chi-square likelihood-ratio tests (LRTs) on Huber objectives sit $4.3\times 10^4$ to $9.4\times 10^4\times$ below their nominal cutoff, while additive parametric bootstraps over-reject under multiplicative noise.
 Meanwhile, published corpora conflate non-embedding ($N_{\mathrm{nonemb}}$) vs.\ embedding-inclusive counts, vocabulary tokenization efficiency, short-run undertraining ($D/N < 1$), and scale-dependent learning-rate and batch-size schedules.
 
-We address this via three analytical mechanisms and a systematic controls-first empirical study (38 analyses and 420 controlled training endpoints from 396 distinct runs, with inferential estimators evaluated against synthetic null-calibration and planted-signal gates on the experimental design):
+We address this via three analytical mechanisms and a systematic controls-first empirical study (40 analyses and 420 controlled training endpoints from 396 distinct runs, with inferential estimators evaluated against synthetic null-calibration and planted-signal gates on the experimental design):
 \begin{enumerate}
   \item \textbf{Analytical mechanisms (Section~\ref{sec:theory}).} We derive how embedding-inclusive counts manufacture a fast term, why a constant embedding weight cannot explain vocabulary gaps globally, and how fixing tokens relative to total parameters depresses small-model losses. Symbolic checks cover real exponents; Lean~4 checks elementary integer-exponent lemmas.
   \item \textbf{Controlled interventions and public-data forecasts (Section~\ref{sec:crosscorpus}).} Our 420 endpoints distinguish parameter accounting, vocabulary, and training horizon across three architectures. Final-checkpoint splits reach 1.40 billion OpenLM and 1.90 billion StripedHyena parameters, while architecture-interaction and pooled-extrapolation null results delimit the accounting recommendation.
@@ -181,7 +181,7 @@ Original pooled $M_1(c)$ fitting gave $c = 0.0387\ [0.0198, 0.0607]$ (\texttt{co
 \end{figure}
 
 Deconfounding passes all three synthetic controls (\texttt{G24-1}: $20/20$ CI coverage; \texttt{G24-2}: $1/20$ null, $20/20$ planted at seed SD $0.006$ and $0/20$ null, $14/20$ at real SD $0.0377$; \texttt{G24-3}: $10/10$ and $10/10$ LOWO) and yields three findings (Figure~\ref{fig:e5}, Table~\ref{tab:e5}):
-(i) \emph{Single-arm LRT}: on both 10-width arms, $c=1$ rejects ($p=0.0459$ and $0.0100$), whereas $c=0$ gives $B=0$ ($T=0.00, p=1.000$);
+(i) \emph{Single-arm LRT}: at the published $B=500$ budget, $c=1$ rejects on both 10-width arms ($p=0.0459$ and $0.0100$), whereas $c=0$ gives $B=0$ ($T=0.00, p=1.000$);
 (ii) \emph{Cross-vocabulary deconfounding}: $\Delta_V(w)$ decays monotonically ($+0.2347 \to +0.0506$ on \texttt{const@20}, $\rho = -1.000, p = 5.51\times 10^{-7}, R^2=0.9684$, and within \texttt{tied}/\texttt{untied}). $M_{A_V}(c=0)$ ($k=7$) beats $M_1(c)$ ($k=6$) by $\Delta\mathrm{BIC}=+28.41$ (\texttt{cool@20}), $+33.46$ (\texttt{const@20}), $+18.49$ ($n=120$ joint) and cuts 10-fold LOWO-CV RMSE $30.2\%$--$30.9\%$; freeing $c$ ($k=8$) collapses $\hat{c}$ to $0.0050$, favoring $M_{A_V}(c=0)$ by $\Delta\mathrm{BIC} = +3.01$ and $+3.47$;
 (iii) \emph{Overtraining gradient and caveats}: E5's $D_{\mathrm{ref}}/N_{\mathrm{nonemb}}$ drops $5.45\times$ ($143.15 \to 26.25$); joint $(N_{\mathrm{nonemb}}, D_{\mathrm{ref}})$ cuts \texttt{untied-50k} reverse RMSE $0.0756 \to 0.0169$ nats (mean $-0.0644 \to +0.0090$) and pulls 120-point $c$ to $0.0165\ [0.000, 0.055]$, though under $D = 20 N_{\mathrm{ref}}$ 1D $c=0$ forward RMSE is $0.1119$, joint forward RMSE is $0.1472$/$0.2833$ (\texttt{tied-8k} reverse $-0.0732$), and pooled $M_1$ LRT rejects ($p=0.0033, \delta=4.0$).
 
@@ -204,7 +204,7 @@ To remove Exp~33's batch-size/LR confound and profile $c$ continuously with mult
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Single-arm 10-width ladders (\texttt{cool@20}) and cross-vocabulary models on \texttt{E5}.} Counting embeddings ($c=1$) creates spurious LRT rejections; $M_{A_V}(c=0)$ ($k=7$) beats $M_1(c)$ ($k=6$) and is favored by parsimony over $M_{A_V}(c\text{ free})$ ($k=8$, $\Delta\mathrm{BIC}=+3.01/+3.47$).}
+\caption{\textbf{Single-arm 10-width ladders (\texttt{cool@20}) and cross-vocabulary models on \texttt{E5}.} At $B=500$, counting embeddings ($c=1$) yields LRT rejections that $c=0$ does not; $M_{A_V}(c=0)$ ($k=7$) beats $M_1(c)$ ($k=6$) and is favored by parsimony over $M_{A_V}(c\text{ free})$ ($k=8$, $\Delta\mathrm{BIC}=+3.01/+3.47$).}
 \label{tab:e5}
 \scriptsize
 \setlength{\tabcolsep}{1.5pt}
@@ -303,7 +303,7 @@ Benchmarking additive parametric, log-parametric, and wild-normal \citep{davidso
 \textbf{Whole-width wild-cluster inference across Porian tuned curves and Chinchilla.}
 Replacing a degenerate width random-intercept bootstrap with a whole-width Rademacher wild-cluster bootstrap \citep{cameron2008bootstrap} passes synthetic control \texttt{G26-B} under strong AR(1) ($\rho=0.8$) within-width correlation ($2/20$ null, $20/20$ planted).
 On Porian's \texttt{tuned/short/const} (TS) subsets for \texttt{owt2} and \texttt{rw} (disjoint from Section~\ref{sec:porian}'s 566-run fixed-recipe sweep; $E \ge 1.0$ physical floor; Table~\ref{tab:wildcluster}, Figure~\ref{fig:lrt}b), \textbf{at $c=0$ ($N_{\mathrm{nonemb}}$) neither corpus rejects the single-term law} ($p=0.230$ and $0.400$; $p=0.085, 0.095$ at $E \ge 0$), while increasing $c \to 1$ monotonically inflates $T_{\mathrm{obs}}$ to $29.92$--$31.11$ ($p=0.005$).
-We note transparently that Porian \texttt{rw} TS already rejects at $c=0.0166$ ($p=0.035$), illustrating how sensitive nested LRTs are to even small embedding-weight misspecification.
+Porian \texttt{rw} TS already rejects at $c=0.0166$ ($p=0.035$), illustrating nested-LRT sensitivity to small embedding-weight misspecification.
 
 \textbf{Unanchored bootstrap profile-LRT test-inversion bounds ($\Delta_{\mathrm{inv},95}$) and continuous bootstrap CIs on $c$.}
 To convert non-rejection into quantitative upper bounds without any null-derived $\hat{\alpha}_1$ anchor or boundary percentile-bootstrap distortion, we invert one-sided profile LRTs of $H_0(\Delta_0): \Delta L_{\mathrm{fast}}(N_{\min}) = \Delta_0$ vs.\ $H_1: < \Delta_0$ at fixed $\delta \in \{0.35, 0.50, 0.67, 1.00\}$ via unrestricted-residual wild / wild-cluster bootstraps under $H_0(\Delta_0)$ ($B=250$, $0.01$-nat grid).
@@ -343,15 +343,13 @@ Exp~35 ($8$w)$^{\dagger}$ & $0.00$ ($1.000$) & $0.00$ ($1.000$) & $0.07$ ($0.440
 \section{Related Work}
 \label{sec:related}
 
-\citet{kaplan2020scaling}, \citet{hoffmann2022training}, and \citet{besiroglu2024chinchilla} established additive power laws in $(N, D)$, while \citet{pearce2024reconciling} and \citet{porian2024resolving} traced Kaplan--Chinchilla exponent discrepancies to embedding counting, warmup/decay schedules, and hyperparameter tuning.
-\citet{hitchhikers2024} compiled 66 public scaling tables and highlighted estimator sensitivity; \citet{muennighoff2023scaling} extended additive laws to repeated data; \citet{caballero2023broken} proposed Broken Neural Scaling Laws (winning on ColPret Chinchilla $0.039$ vs.\ $0.057$ but worst on Epoch $0.120$ vs.\ $0.049$).
-We build on $\mu$P hyperparameter scaling \citep{yang2022tensor}, James--Stein shrinkage \citep{efron1973stein}, and wild / wild-cluster bootstraps \citep{davidson2008wild,cameron2008bootstrap}.
+\citet{kaplan2020scaling}, \citet{hoffmann2022training}, and \citet{besiroglu2024chinchilla} established additive power laws in $(N, D)$; \citet{pearce2024reconciling} and \citet{porian2024resolving} traced Kaplan--Chinchilla discrepancies to embedding counting, schedules, and hyperparameter tuning. \citet{hitchhikers2024} compiled 66 public scaling tables; \citet{muennighoff2023scaling} treated repeated data; \citet{caballero2023broken} proposed Broken Neural Scaling Laws. We build on $\mu$P \citep{yang2022tensor}, James--Stein shrinkage \citep{efron1973stein}, and wild / wild-cluster bootstraps \citep{davidson2008wild,cameron2008bootstrap}.
 
 \section{Discussion, Limitations, and Takeaways}
 \label{sec:discussion}
 
 Our findings yield three practitioner guidelines:
-(1) \textbf{Use $N_{\mathrm{nonemb}}$ ($c=0$) with vocabulary-specific amplitudes $A_V$ across vocabularies, tying modes, and multi-budget tuned surfaces, while auditing $c$ on single-vocabulary embedding-dominated splits}: full counting ($c=1$) inflates cross-tie error $2.30\times$--$17.11\times$ across dense Transformers, Sparse MoE, and causal-conv nets and triggers false LRT rejections on Porian and \texttt{E5}, whereas single-vocab splits anchored below $1\text{M}$ body parameters ($>90\%$ embeddings, e.g., OpenLM $11\text{M}$ or $d=2$ dense) can extrapolate better at $c=1$, and the OpenLM/StripedHyena splits show no established second-term benefit;
+(1) \textbf{Use $N_{\mathrm{nonemb}}$ ($c=0$) with vocabulary-specific amplitudes $A_V$ across vocabularies, tying modes, and multi-budget tuned surfaces, while auditing $c$ on single-vocabulary embedding-dominated splits}: full counting ($c=1$) inflates cross-tie error $2.30\times$--$17.11\times$ across dense Transformers, Sparse MoE, and causal-conv nets and can trigger LRT rejections on Porian and, at $B=500$, on \texttt{E5}, whereas single-vocab splits anchored below $1\text{M}$ body parameters ($>90\%$ embeddings, e.g., OpenLM $11\text{M}$ or $d=2$ dense) can extrapolate better at $c=1$, and the OpenLM/StripedHyena splits show no established second-term benefit;
 (2) \textbf{Control training horizon ($D/N_{\mathrm{nonemb}}$ and steps), per-width LR, and $D/N < 1$ rows} before joint fitting; and
 (3) \textbf{Model hyperparameter mis-tuning with convex asymmetric penalties under robust loss} and cluster-aware bootstraps.
 
@@ -359,13 +357,14 @@ Our findings yield three practitioner guidelines:
 Nominal 95\% inversion bounds remain descriptive: unrestricted fitting shows minimum-width residual shrinkage and 86.5--90.0\% correlated-branch pointwise acceptance, while restricted-Webb resampling reaches 96.0\% $G=16$ Porian pointwise acceptance at 72.0\% $\Delta_0=0.15$ power ($90.0\%$ acceptance on $G=8$ \texttt{DGP-35} at $\Delta_0=0.05$), and own-data bounds remain wide (0.18/0.44 nats).
 Our 420 controlled endpoints (396 distinct runs) span three architectures up to 113.5 million body parameters; final-checkpoint public splits up to 1.40--1.90 billion parameters (including previously available StripedHyena curves) do not replace newly trained large-scale interventions.
 The seven-width architecture difference is unestablished, the horizon split is short-schedule specific, and parameter-and-step laws trail starting-policy probes on 32 reinforcement-learning curves (9.52 vs.\ 2.29 percentage points; Appendix~\ref{app:rl}).
-A pre-registered audit of the 40 distinct main-text $p$-value entries that match a fixed syntax (Experiment 39, Appendix~\ref{app:ledger}; some tests enter twice, raw and adjusted) finds that 7 of the 18 entries below 0.05 survive a paper-wide Holm correction (8/18 under Benjamini--Yekutieli): the minimum-width residual, McNemar, repeated-step (raw $p=0.000488$), path-extension, untying, permutation, and 18-trajectory Porian tests. The Porian 9-width and \texttt{E5} 10-model splits, the $c=1$ LRT rejections ($p=0.0459$, $0.005$), the pooled fitted-$c$ LRT rejection ($p=0.0033$), the $c=0.0166$ rejection, the 6-stream and untying-DiD contrasts, the TOST equivalence ($p_{\mathrm{TOST}}=0.0060$, $p_{\mathrm{Holm}}=0.0180$), and the within-family value $p_{\mathrm{Holm}}=0.0020$ do not, so we treat them as within-experiment evidence only.
+A pre-registered audit of the 40 distinct main-text $p$-value entries that match a fixed syntax on the Experiment~39 manuscript (Appendix~\ref{app:ledger}; some tests enter twice, raw and adjusted) finds that 7 of the 18 entries below 0.05 survive a paper-wide Holm correction (8/18 under Benjamini--Yekutieli): the minimum-width residual, McNemar, repeated-step (raw $p=0.000488$), path-extension, untying, permutation, and 18-trajectory Porian tests. The Porian 9-width and \texttt{E5} 10-model splits, the $c=1$ LRT rejections ($p=0.0459$, $0.005$), the pooled fitted-$c$ LRT ($p=0.0033$), the $c=0.0166$ rejection, the 6-stream and untying-DiD contrasts, TOST ($p_{\mathrm{TOST}}=0.0060$, $p_{\mathrm{Holm}}=0.0180$), and $p_{\mathrm{Holm}}=0.0020$ do not, so we treat them as within-experiment evidence only.
+A pre-registered existing-ladder re-test (Experiment 40) does not restore those claims: $B=1{,}999$ $c=1$ LRTs are $p=0.055$ and $0.017$; paired contrasts are $p=0.0060$ and $0.0255$ (Holm $m=2$); exact fresh-token TOST is $p=0.00439$; widths above $113.5$ million body parameters remain untested.
 
 \section*{Impact Statement}
-This work studies how accounting and experimental choices affect neural scaling-law estimates. Better diagnostics may reduce wasted training compute, while overgeneralizing the tested mechanisms could lead to inaccurate resource forecasts. Our results do not establish that higher-order terms are absent from untested model families or training regimes.
+This work studies how accounting and experimental choices affect neural scaling-law estimates. Better diagnostics may reduce wasted training compute; overgeneralizing the tested mechanisms could yield inaccurate forecasts. Our results do not establish that higher-order terms are absent from untested families or regimes.
 
 \section*{Disclosure of AI Assistance}
-We used artificial-intelligence assistants for experimental code, numerical verification, manuscript editing, and review. The authors checked the analyses, code, and claims, including symbolic and limited Lean proof checks, and take responsibility for the manuscript.
+We used artificial-intelligence assistants for experimental code, numerical verification, manuscript editing, and review; the authors checked the analyses, code, and claims, including symbolic and limited Lean proof checks, and take responsibility for the manuscript.
 
 \bibliographystyle{icml2027}
 \bibliography{refs}
@@ -375,11 +374,11 @@ We used artificial-intelligence assistants for experimental code, numerical veri
 \section{Complete Experiment Index and Controls Ledger}
 \label{app:ledger}
 
-Table~\ref{tab:ledger} summarizes all 39 analyses in the repository, distinguishing exploratory CPU audits (01--10), controlled training (11 / E5, 29, 31, and 33--36), controls-first public-ladder follow-ups (12--23), and our deconfounding, calibration, asymmetric hyperparameter, analytical, and test-inversion studies (24--28, 30, 32, 37--38).
+Table~\ref{tab:ledger} summarizes all 40 analyses in the repository, distinguishing exploratory CPU audits (01--10), controlled training (11 / E5, 29, 31, and 33--36), controls-first public-ladder follow-ups (12--23), and our deconfounding, calibration, asymmetric hyperparameter, analytical, test-inversion, multiplicity, and existing-ladder re-test studies (24--28, 30, 32, 37--40).
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Master ledger of Experiments 01--39.} Earlier studies specified hypotheses and controls in repository protocols; Experiments 34--39 have prospectively committed analysis plans. These records are not anonymous external registrations.}
+\caption{\textbf{Master ledger of Experiments 01--40.} Earlier studies specified hypotheses and controls in repository protocols; Experiments 34--40 have prospectively committed analysis plans. These records are not anonymous external registrations.}
 \label{tab:ledger}
 \scriptsize
 \begin{tabularx}{\textwidth}{@{}l l X@{}}
@@ -410,6 +409,7 @@ Exps & Scope & Key Verified Outcome \\
 37 & Full-grid numerical inversion & 153/153 margins; 3/3 binary/full-grid matches; pointwise acceptance not validated \\
 38 & Leverage diagnosis \& Webb-WC trade-off & 400 surfaces + 306 real cells: $w_{\min}$ residual ratio $<1$ ($177/220$, $p_{\mathrm{Holm}}\!=\!1.25\mathrm{e}{-18}$); restricted-Webb false rej.\ $10.75\%\to 6.25\%$ ($p_{\mathrm{Holm}}\!=\!1.21\mathrm{e}{-4}$), $G\!=\!16$ Porian $96.0\%$ accept.\ \& $72.0\%$ $\Delta_0\!=\!.15$ power (\texttt{rw}/\texttt{owt2} $0.06/0.10$), $G\!=\!8$ \texttt{DGP-35} $90.0\%$ (\texttt{H38-2} failed) \\
 39 & Paper-wide multiplicity audit & 40 distinct main-text $p$-value entries (fixed syntax): $7/18$ below $0.05$ survive paper-wide Holm ($8/18$ Benjamini--Yekutieli); \texttt{H39-1} not supported (within-family $p_{\mathrm{Holm}}\!=\!0.0020$ fails; raw $p\!=\!0.000488$ survives) \\
+40 & Paired $c$ contrast \& $B=1{,}999$ re-test & \texttt{H40-1} not supported (\texttt{untied-50k} $c=1$ $p=0.055$); \texttt{H40-2} supported within experiment under Holm $m=2$ ($p=0.0060/0.0255$; $m=5$ tied Holm $0.051$); exact TOST $p=0.00439$ misses $0.00125$ \\
 \bottomrule
 \end{tabularx}
 \end{table*}

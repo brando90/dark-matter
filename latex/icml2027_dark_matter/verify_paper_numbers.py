@@ -24,6 +24,7 @@ def verify_tex_content(tex_raw: str, s_all: dict) -> int:
     s34, s35, s36 = s_all["s34"], s_all["s35"], s_all["s36"]
     s37, s38 = s_all["s37"], s_all["s38"]
     s39, p39 = s_all["s39"], s_all["p39"]
+    s40 = s_all["s40"]
 
     # Section-level structural checks
     assert r"\section*{Impact Statement}" in tex, "Missing Impact Statement!"
@@ -201,6 +202,12 @@ def verify_tex_content(tex_raw: str, s_all: dict) -> int:
         f"{100 * s38['power_cells']['dgp_porian_null_vs_d0_0.10']['arm3']['rate']:.1f}",
         f"{s38['real_surfaces_restricted_webb_wc']['porian_rw_ts_c0']['binary_bound_cal']:.2f}",
         f"{s38['real_surfaces_restricted_webb_wc']['porian_owt2_ts_c0']['binary_bound_cal']:.2f}",
+        # Exp 40
+        f"{[r for r in s40['highB_lrt'] if r['arm']=='untied_50k' and r['c']==1.0][0]['p']:.3f}",
+        f"{[r for r in s40['highB_lrt'] if r['arm']=='tied_8k' and r['c']==1.0][0]['p']:.3f}",
+        f"{s40['paired'][0]['p']:.4f}",
+        f"{s40['paired'][1]['p']:.4f}",
+        f"{s40['exact_tost']['p_exact']:.5f}",
     ]
 
     missing = [tok for tok in required_tokens if tok not in tex]
@@ -230,6 +237,14 @@ def verify_tex_content(tex_raw: str, s_all: dict) -> int:
     assert s39["H39_1"]["verdict"] == "NOT SUPPORTED" and s39["H39_2"]["verdict"] == "SUPPORTED"
     assert p39["repeated_step_raw_0p000488_survives_holm"] is True
     contextual_patterns.append(r"\\texttt\{H39-1\} not supported")
+    assert s40["H40_1"] == "NOT SUPPORTED" and s40["H40_2"] == "SUPPORTED" and s40["H40_3"] == "NOT SUPPORTED"
+    contextual_patterns.append(r"\\texttt\{H40-1\} not supported")
+    contextual_patterns.append(r"exact fresh-token TOST is \$p=0\.00439\$")
+    contextual_patterns.append(r"\$B=1\{,\}999\$ \$c=1\$ LRTs are \$p=0\.055\$ and \$0\.017\$")
+    contextual_patterns.append(r"paired contrasts are \$p=0\.0060\$ and \$0\.0255\$ \(Holm \$m=2\$\)")
+    contextual_patterns.append(r"\\texttt\{H40-2\} supported within experiment under Holm \$m=2\$")
+    contextual_patterns.append(r"exact TOST \$p=0\.00439\$ misses \$0\.00125\$")
+    contextual_patterns.append(r"published \$B=500\$ budget")
     for pat in contextual_patterns:
         assert re.search(pat, tex), f"Contextual binding failed for pattern: {pat}"
 
@@ -283,6 +298,7 @@ def main() -> None:
         s38=json.loads((ROOT / "experiments/38_test_inversion_coverage_diagnosis_and_repair_start_30Dec2026/out/summary.json").read_text()),
         s39=json.loads((ROOT / "experiments/39_paper_wide_multiplicity_audit_start_30Dec2026/out/summary.json").read_text()),
         p39=json.loads((ROOT / "experiments/39_paper_wide_multiplicity_audit_start_30Dec2026/out/posthoc_sensitivity.json").read_text()),
+        s40=json.loads((ROOT / "experiments/40_paired_c_contrast_and_highB_lrt_on_existing_ladders_start_30Dec2026/out/summary.json").read_text()),
     )
 
     n_tok = verify_tex_content(tex_raw, s_all)
@@ -290,6 +306,7 @@ def main() -> None:
     # 3. Negative-mutation self-tests (must fail loud!)
     swapped_hyena = tex_raw.replace("0.1239", "__TMP_HYENA__").replace("0.1226", "0.1239").replace("__TMP_HYENA__", "0.1226")
     bad_denom = tex_raw.replace("177/220", "177/900")
+    swapped_exp40 = tex_raw.replace("$p=0.055$ and $0.017$", "$p=0.017$ and $0.055$")
     bad_e37 = json.loads(json.dumps(s_all["s37"]))
     bad_e37["cases"]["porian_rw"]["numerical_gate_pass"] = False
     s_bad_e37 = dict(s_all, s37=bad_e37)
@@ -298,6 +315,7 @@ def main() -> None:
         ("swapped_hyena_0.1239_0.1226", swapped_hyena, s_all),
         ("corrupted_177_220_denominator", bad_denom, s_all),
         ("failed_exp37_case_gate", tex_raw, s_bad_e37),
+        ("swapped_exp40_0.055_0.017", swapped_exp40, s_all),
     ]:
         try:
             verify_tex_content(mut_tex, mut_s)
@@ -307,7 +325,7 @@ def main() -> None:
             raise AssertionError(f"Negative-mutation trap FAILED to catch {label}!")
 
     print(
-        f"VERIFY_PAPER_NUMBERS PASSED: {n_tok}/{n_tok} tokens + 9 contextual bindings + 3 negative-mutation traps, "
+        f"VERIFY_PAPER_NUMBERS PASSED: {n_tok}/{n_tok} tokens + 16 contextual bindings + 4 negative-mutation traps, "
         f"0 anonymity leaks (tex + Lean)"
     )
 

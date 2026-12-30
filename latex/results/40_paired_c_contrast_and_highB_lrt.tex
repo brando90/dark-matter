@@ -1,0 +1,27 @@
+%% experiment: 40_paired_c_contrast_and_highB_lrt_on_existing_ladders_start_30Dec2026
+%% title: Experiment 40 -- Paired c Contrast, B=1999 Likelihood-Ratio Re-Test, and Exact Fresh-Token Equivalence (12-30-2026)
+%% headline: Existing-ladder re-test does not restore the two Experiment 39 failures; untied-50k c=1 p=0.055 at B=1999; paired contrast holds only within experiment; exact TOST p=0.00439
+%% result-date: 12-30-2026
+%% result-time: 16:11
+%% kind: result
+
+\subsection*{Bottom line}
+A plan committed at \texttt{40ce364}, before any analysis script existed, re-tested the two Experiment 39 failures on already-collected ladders.
+With $B=1{,}999$, the \texttt{untied-50k} $c=1$ likelihood-ratio test is $p=0.055$ and no longer rejects at $0.05$; the \texttt{tied-8k} test is $p=0.017$.
+Neither clears the paper-wide threshold $0.00125$.
+A paired contrast of $T(c=1)-T(c=0)$ under the $c=0$ one-term null is supported inside this experiment ($p=0.0060$ and $0.0255$, Holm $m=2$).
+The exact $2^{12}$ sign-flip TOST on the 12 frozen fresh-token pairs is $p=0.00439$, which also misses $0.00125$.
+\texttt{H40-1} and \texttt{H40-3} are not supported; \texttt{H40-2} is supported.
+
+\subsection*{Caveats}
+\begin{itemize}
+  \item No new training. Widths above $113.5$ million body parameters remain untested.
+  \item The paired contrast is within-experiment evidence only.
+  \item Control gates reproduced the published $B=500$ tests and the published $t$-TOST exactly.
+\end{itemize}
+
+\subsection*{Appendix: methods}
+\begin{itemize}
+  \item Inputs: Experiment 24 \texttt{cool@20} single-arm ladders and 12 Experiment 36C-1 endpoints.
+  \item Canonical record: \url{https://github.com/brando90/dark-matter/tree/main/experiments/40_paired_c_contrast_and_highB_lrt_on_existing_ladders_start_30Dec2026}.
+\end{itemize}
