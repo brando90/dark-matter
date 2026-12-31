@@ -14,3 +14,5 @@
 | Fixed batch | Loss falls after 32 steps | 0.159840 unscaled nats | Pass |
 
 [Sanity receipt](raw/sanity_0.json). The sanity model is excluded from all estimates. Shared windows between runs are allowed. The split checks do not certify text deduplication.
+
+**As of 12-30-2026 20:54 Central.** First seed complete across all ten widths. 10/40 starts, 14/56 final evaluations and 4/16 matched pairs saved. No final tests run yet.
