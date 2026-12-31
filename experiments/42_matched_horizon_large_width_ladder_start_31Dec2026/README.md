@@ -43,8 +43,10 @@ pins one training shard of **126,698,974** tokens. It would provide 982,162 comp
 stride. The [frozen DM4 Phase 0 summary](../dm4_embedding_ladder/data_phase0/bpt.json) lists 983,083,281
 training tokens for eight shards. Even pooling every shard tail gives at most 7,620,800 complete records,
 a shortfall of at least **1,066,817,344** records. The Phase 0 summary supports this capacity bound.
-Experiment 41's [sanity receipt](../41_large_width_count_and_fresh_tokens_start_30Dec2026/raw/sanity_0.json)
-pins a different `bpt.json` digest for loss normalization. The preflight uses that digest for validation.
+The committed Phase 0 `bpt.json` file has a different digest from the Experiment 41 runtime
+`bpt.json` used for loss normalization. Experiment 41's [design receipt](../41_large_width_count_and_fresh_tokens_start_30Dec2026/design41.py)
+and [sanity receipt](../41_large_width_count_and_fresh_tokens_start_30Dec2026/raw/sanity_0.json)
+pin the same runtime digest. The preflight uses that runtime digest for validation.
 Live corpus size, its revision and tokenizer lineage, throughput, and full trainer integration have no
 verification in this assignment.
 
@@ -86,7 +88,7 @@ python3 -B "$E/preflight42.py"
 
 After eligible collection, pass a fit-only CSV with columns `width,start,step,arm,loss` and exactly four
 terminal fresh observations for each of the six fit widths. The caller holds back the four target widths
-until the exclusive-create receipt below is saved and timestamped. The entry point rejects missing or
+until the exclusive-create receipt below is saved. The entry point rejects missing or
 duplicate cells, any target row, earlier checkpoints, repeat rows and invalid losses.
 
 ```bash
