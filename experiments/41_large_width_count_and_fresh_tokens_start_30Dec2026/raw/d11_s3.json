@@ -1,0 +1,28 @@
+{
+  "config": {
+    "batch": 21,
+    "body": 70873088,
+    "depth": 11,
+    "embeddings": 11534336,
+    "k": 411103,
+    "peak_lr": 0.0006266795614405121,
+    "seed": 3,
+    "tokens": 1290240,
+    "width": 704
+  },
+  "device": "NVIDIA H200",
+  "numpy": "2.3.5",
+  "peak_bytes": 3410213376,
+  "python": "3.11.11",
+  "scale": 1.2042118904986452,
+  "scores": {
+    "fresh": 7.282733050804017
+  },
+  "seconds": 11.878782344050705,
+  "torch": "2.11.0+cu130",
+  "windows": {
+    "fresh": "635ab1a17b00760e23c3032fdeb8df421b485aa06d775a3568e313335de44a47",
+    "repeat": "2f0c1bb8ce7b1474cdb8829aea5ab77070c1a006a2dbadca596602854a76ae91",
+    "trunk": "e2368d6db646b38071ed46b01ba9264fa9016d56d98e107f1eddbcd27cafad2b"
+  }
+}

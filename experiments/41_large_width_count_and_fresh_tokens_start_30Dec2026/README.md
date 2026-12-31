@@ -4,6 +4,8 @@
 
 **As of 12-30-2026.** Experiment 40 reused old losses. Here we train a new ladder and ask two questions. Does adding the embedding parameters to the count increase apparent evidence for a second power law? At the largest four widths, is the mean effect of continuing with fresh versus reshuffled data smaller than 0.030 reference nats?
 
+**Result.** Fresh tokens reduced loss by 0.01765 reference nats on average (16 pairs), inside the registered margin. Including embeddings raised forecast error on every large width. The body-only control also rejected, blocking attribution of the curvature to embedding counts. See [the full result](results.md).
+
 ## What the intervention holds fixed
 
 Each of the four largest Transformer widths has four new random starts. At step 160 the two continuations share the exact model and AdamW state. Both take 320 additional steps, including the same 80-step cooldown. One reads unused windows and one reshuffles the original windows twice. Within a start only the continuation data change. The same validation targets score both branches. All ten widths supply four fresh-data losses for the count comparison.
@@ -32,3 +34,7 @@ bash "$E/launch.sh" "$GPU" "$DATA" "$OUTPUT" 2070
 ```
 
 The wrapper checks the selected device is empty, caps wall time in seconds and prints device occupancy at exit. A restart skips saved cells. Keep new results separate from archived observations. Window indices are reproducible. GPU arithmetic can vary across runs. The validation set comes from a different shard, with no guarantee against duplicated text across shards.
+
+## Paper dependency
+
+The manuscript Makefile uses `plot41.py` and `supplement41.py`. Its number verifier reads this folder's summary, so keep this experiment at its numbered path. Run `python "$E/supplement41.py"` to regenerate the extended draft's endpoint tables. The 40-start denominator counts each shared trunk once, even when we evaluate two continuations.
