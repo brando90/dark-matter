@@ -3,3 +3,13 @@
 [Checkpoint](https://github.com/brando90/dark-matter/blob/main/experiments/41_large_width_count_and_fresh_tokens_start_30Dec2026/CKPT_exp41.md)
 
 **As of 12-30-2026.** Codex (vals-codex / codexd-vals) owns execution and mail. Parent ffa76a9. No new paid spend. Start 20:44 Central, stop cluster collection before 21:29. Attempt one free skampere2 H200 (index 6 at preflight) or available skampere1 A100s (0, 1), one worker per free device. Expect under 40 GiB per worker, sustained matrix compute on larger widths, roughly 10–30 minutes, throughput unknown. Use node-local or memory-backed output, read data only from shared storage. No inference servers. Recheck occupancy immediately before launch. No active job yet. Next step is the frozen sanity check then training.
+
+**As of 12-30-2026 20:51 Central.** [Plan b0276e4](PREREG.md) and trainer 97953df verified on origin/main. Gateway and all five existing sockets checked. Slurm queue empty on ilc (squeue unavailable directly on these nodes). All 20 Mercury devices busy. Used only skampere2 H200 6 at 0 MiB before launch. Shared DFS near capacity so data read-only, output on local disk with 7 TiB free. Unrelated CLI and symlink warnings do not affect Python. One bounded foreground worker, PID 2602221, no server. First family 54.39 s, peak allocated 19,671,759,872 bytes. Observed 100% utilization. START sent and verified, To only. Light QA pinned to Stanford Claude with the requested Grok fallback.
+
+Harvest from the project root with the existing connection. Do not launch another writer.
+
+```bash
+E=experiments/41_large_width_count_and_fresh_tokens_start_30Dec2026
+mkdir -p "$E/raw"
+ssh skampere2 'cd /lfs/skampere2/0/brando9/dm41_wave4 && tar cf - raw/*.json' | tar -C "$E" -xf -
+```

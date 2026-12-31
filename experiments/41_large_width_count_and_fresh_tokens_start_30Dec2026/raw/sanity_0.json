@@ -1,0 +1,14 @@
+{
+  "after32": 0.159839928150177,
+  "blank": 9.083425521850586,
+  "initial": 9.034662246704102,
+  "manual": 9.034661293029785,
+  "shifted": true,
+  "split_hashes": {
+    "bpt.json": "84ca9965405e36e4d00a58da20b0250dd5b467f8627fe00ecb585b580891afd0",
+    "tok/bpe8k/train-00004.u16": "16199f17e00b1512a4880f4bb25dc09d66cf930dd2d16a7f991a7d2917cf9aa7",
+    "tok/bpe8k/val-00000.u16": "1c778d409e1c3ef212a9152e3d860f833e749e60df8b6676b2b2585c977a8084"
+  },
+  "trainer": "7c74aad9a37219435ba3be27b8ac982baad73db511633bf9fe572f885774a99d",
+  "uniform": 9.010913848876953
+}
