@@ -1,0 +1,83 @@
+sanity OK 9.034662246704102 0.159839928150177
+begin d17_s0
+saved d17_s0 54.39 19671759872
+begin d16_s0
+saved d16_s0 38.65 15511184384
+begin d15_s0
+saved d15_s0 29.79 12341452288
+begin d14_s0
+saved d14_s0 22.87 9616090112
+begin d11_s0
+saved d11_s0 9.95 3410213376
+begin d09_s0
+saved d09_s0 8.46 1950322688
+begin d07_s0
+saved d07_s0 5.73 1207031296
+begin d06_s0
+saved d06_s0 4.79 1059817472
+begin d05_s0
+saved d05_s0 3.87 949748224
+begin d04_s0
+saved d04_s0 3.03 869254144
+begin d17_s1
+saved d17_s1 53.89 19679288320
+begin d16_s1
+saved d16_s1 39.02 15511184384
+begin d15_s1
+saved d15_s1 32.17 12341452288
+begin d14_s1
+saved d14_s1 29.59 9616090112
+begin d11_s1
+saved d11_s1 13.91 3410213376
+begin d09_s1
+saved d09_s1 10.13 1950322688
+begin d07_s1
+saved d07_s1 8.05 1207031296
+begin d06_s1
+saved d06_s1 7.0 1059817472
+begin d05_s1
+saved d05_s1 6.57 949748224
+begin d04_s1
+saved d04_s1 5.55 869254144
+begin d17_s2
+saved d17_s2 53.88 19679288320
+begin d16_s2
+saved d16_s2 38.81 15511184384
+begin d15_s2
+saved d15_s2 29.89 12341452288
+begin d14_s2
+saved d14_s2 21.86 9616090112
+begin d11_s2
+saved d11_s2 10.48 3410213376
+begin d09_s2
+saved d09_s2 8.0 1950322688
+begin d07_s2
+saved d07_s2 6.08 1207031296
+begin d06_s2
+saved d06_s2 4.56 1059817472
+begin d05_s2
+saved d05_s2 3.79 949748224
+begin d04_s2
+saved d04_s2 3.12 869254144
+begin d17_s3
+saved d17_s3 53.63 19679288320
+begin d16_s3
+saved d16_s3 38.7 15511184384
+begin d15_s3
+saved d15_s3 29.81 12341452288
+begin d14_s3
+saved d14_s3 22.79 9616090112
+begin d11_s3
+saved d11_s3 11.88 3410213376
+begin d09_s3
+saved d09_s3 9.75 1950322688
+begin d07_s3
+saved d07_s3 6.99 1207031296
+begin d06_s3
+saved d06_s3 5.93 1059817472
+begin d05_s3
+saved d05_s3 4.66 949748224
+begin d04_s3
+saved d04_s3 3.78 869254144
+index, memory.used [MiB], utilization.gpu [%]
+6, 0 MiB, 56 %

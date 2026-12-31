@@ -23,7 +23,7 @@ def verify():
     result = json.loads((HERE/"out/summary.json").read_text())
     raw = HERE/"raw"
     # Full deterministic replay checks both null tails and all random draws.
-    assert exp.analyze(raw) == result
+    exp.verify_summary(result, exp.analyze(raw))
     manifest = json.loads((HERE/"out/sha256.json").read_text())
     assert manifest == {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in raw.glob("*.json")}
     assert len(manifest) == 41
@@ -41,6 +41,15 @@ def verify():
         if body[-1] > 113541120:
             diffs.append([y-z["scores"]["repeat"] for y, z in zip(ys, group)])
     assert len(means)*4 == result["starts"] == 40 and 40+len(diffs)*4 == result["endpoints"] == 56
+    lines = (HERE/"out/training.txt").read_text().splitlines()
+    assert len(lines) == 83 and lines[0].startswith("sanity OK ") and lines[-1].split(",")[1].strip() == "0 MiB"
+    cells = set()
+    for start, end in zip(lines[1:-2:2], lines[2:-2:2], strict=True):
+        kind, cell, seconds, peak = end.split()
+        assert kind == "saved" and start == "begin " + cell and cell not in cells
+        cells.add(cell)
+        receipt = json.loads((raw/f"{cell}.json").read_text())
+        assert round(receipt["seconds"], 2) == float(seconds) and receipt["peak_bytes"] == int(peak)
     print("PASS 40 starts, 56 endpoints, all stream hashes, full replay")
     b = result["freshness"]
     equal(diffs, b["differences"])

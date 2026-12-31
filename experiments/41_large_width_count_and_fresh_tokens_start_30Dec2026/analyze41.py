@@ -160,6 +160,24 @@ def analyze(raw):
                 forecast=forecast(n0, n1, y), sensitivity=sensitivity)
 
 
+def verify_summary(saved, replay):
+    """Only SciPy's binomial interval inversion gets a rounding tolerance."""
+    if replay["counting"] is None or saved.get("counting") is None:
+        require(saved == replay, "summary differs from recomputation")
+        return
+    # Avoid mutating either the reference file or the caller's in-memory data.
+    normalized = json.loads(json.dumps(saved))
+    for name in ("control", "contrast"):
+        observed = normalized["counting"][name]
+        expected = replay["counting"][name]["mc_ci95"]
+        require(len(observed["mc_ci95"]) == 2 and all(
+            math.isclose(x, y, rel_tol=0., abs_tol=1e-12)
+            for x, y in zip(observed["mc_ci95"], expected, strict=True)
+        ), "binomial interval differs from recomputation")
+        observed["mc_ci95"] = expected
+    require(normalized == replay, "summary differs from recomputation")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="recompute without modifying the saved result")
@@ -167,7 +185,7 @@ if __name__ == "__main__":
     summary = analyze(HERE/"raw")
     path = HERE/"out"/"summary.json"
     if args.check:
-        require(json.loads(path.read_text()) == summary, "summary differs from recomputation")
+        verify_summary(json.loads(path.read_text()), summary)
     else:
         path.parent.mkdir(exist_ok=True)
         path.write_text(json.dumps(summary, indent=2, allow_nan=False) + "\n")

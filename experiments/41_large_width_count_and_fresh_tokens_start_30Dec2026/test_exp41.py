@@ -83,3 +83,17 @@ def test_incomplete_or_contaminated(tmp_path):
     (tmp_path/"sanity_0.json").write_text(json.dumps(row))
     with pytest.raises(ValueError, match="sanity"):
         a.load(tmp_path)
+
+
+def test_only_binomial_inversion_gets_rounding_tolerance():
+    result = json.loads((HERE/"out/summary.json").read_text())
+    altered = json.loads(json.dumps(result))
+    altered["counting"]["control"]["mc_ci95"][1] += 1e-13
+    a.verify_summary(altered, result)
+    assert altered != result
+    altered["counting"]["contrast"]["p"] += 1e-13
+    with pytest.raises(ValueError, match="summary differs"):
+        a.verify_summary(altered, result)
+    altered["counting"]["control"]["mc_ci95"][1] += 1e-7
+    with pytest.raises(ValueError, match="interval differs"):
+        a.verify_summary(altered, result)
