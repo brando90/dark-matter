@@ -13,6 +13,8 @@ The Doc is not public. Ask a team member below for access.
 
 ---
 
+Experiment 41 tests whether counting embeddings changes apparent curvature and forecasts above the prior scale ceiling, with a matched fresh-versus-repeated token check.
+
 ## Ranked Experiment-Impact Guide for the International Conference on Machine Learning (ICML) 2027 Paper
 
 **As of 12-30-2026.** Ranked by contribution to a defensible paper, including evidence that limits its claims. Covers experiments 00–40: `420` controlled training endpoints from `396` distinct runs, plus public ladders up to `1.90B` (final-checkpoint splits) and `12B` (historical Pythia). Rank is an editorial judgment, not an acceptance probability.
