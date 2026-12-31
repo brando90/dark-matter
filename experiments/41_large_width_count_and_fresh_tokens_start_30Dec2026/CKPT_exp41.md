@@ -13,3 +13,5 @@ E=experiments/41_large_width_count_and_fresh_tokens_start_30Dec2026
 mkdir -p "$E/raw"
 ssh skampere2 'cd /lfs/skampere2/0/brando9/dm41_wave4 && tar cf - raw/*.json' | tar -C "$E" -xf -
 ```
+
+**As of 12-30-2026 20:58 Central.** 21/40 starts harvested, no failures. Source b690e38 includes frozen analysis. The script-style legacy tests run separately because Experiment 16 exits during pytest collection. All 49 pytest cases passed with the optional statsmodels dependency. Experiment 40 verifier passed 22/22. On the Mac, the untouched Experiment 16 golden comparison exceeded its tolerance in all 11 cases, while its direct differential test matched 38/38. Rechecked the original golden file on Linux x86-64 with Python 3.13.3, NumPy 2.5.3 and SciPy 1.18.1. All 107/107 numbers matched exactly. No reference data or estimator changes.

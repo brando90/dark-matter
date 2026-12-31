@@ -16,3 +16,5 @@
 [Sanity receipt](raw/sanity_0.json). The sanity model is excluded from all estimates. Shared windows between runs are allowed. The split checks do not certify text deduplication.
 
 **As of 12-30-2026 20:54 Central.** First seed complete across all ten widths. 10/40 starts, 14/56 final evaluations and 4/16 matched pairs saved. No final tests run yet.
+
+**As of 12-30-2026 20:58 Central.** Two full seeds and the first pair of seed 2 are on disk (21/40 starts, 30/56 evaluations, 9/16 pairs). Matched run specifications and regenerated window fingerprints for all 21. No interim hypothesis tests.
