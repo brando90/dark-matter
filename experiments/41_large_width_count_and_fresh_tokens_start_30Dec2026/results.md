@@ -13,15 +13,15 @@ This was a **480-step stress test**, with only 0.0160–0.0185 training tokens p
 | H41a. Does including embeddings amplify the second-term statistic beyond its one-term body-only null? | 10 width means from 40 starts. Body statistic 3.5017, full count 11.0170, difference +7.5153. Paired p = 0.00900, Holm p = 0.00900. Body-only control p = 0.02700. | **Not supported.** The paired p misses 0.00125. The control had to stay at or above 0.05. |
 | H41b. Is the common fresh-minus-repeat shift within ±0.030 reference nats? | 16 starts across four widths. Mean −0.01765, descriptive 95% interval [−0.02275, −0.01256]. Exact equivalence p = 0.00042725, Holm p = 0.00085449. All four width means lie inside the margin. | **Supported for this schedule.** Two individual pairs exceed the margin in magnitude. Equivalence of the shift allows a small gain. |
 
-Holm correction at 0.05 covers exactly two hypotheses. The additional raw p < 0.00125 cutoff is the first-step threshold from Experiment 39, held fixed here. Experiment 41 did not enter that historical family. Both comparisons pass two-test Holm alone. Only H41b meets all registered conditions.
+Holm correction at 0.05 covers exactly two hypotheses. The additional raw p < 0.00125 cutoff is the first-step threshold from Experiment 39, held fixed here. Experiment 41 did not enter that historical family. Only H41b meets all registered conditions. The adjusted p-value for H41a cannot override its failed body-only control or the stricter raw cutoff.
 
 For H41a, 35/3,999 simulated differences met or exceeded the observed contrast under the paired one-term null. The corresponding 95% Clopper–Pearson interval for the simulation tail is [0.00610, 0.01215]. For the control it is 107/3,999 [0.02198, 0.03224]. Both p-values use the plus-one correction. These intervals describe Monte Carlo error only. The fitted additive Gaussian noise standard deviation was 0.05123 nats. Observed seed variation differs by width. Failure of this model check leaves both noise misspecification and missed structure plausible.
 
-For H41b, the lower and upper sign-flip tails are 28/65,536 and 1/65,536. We take their maximum. Exact enumeration assumes independent symmetric deviations around a common shift conditional on this corpus. The percentile interval resamples paired starts 9,999 times within fixed widths. It excludes uncertainty across corpora, width choices and schedules. No per-width hypothesis tests were run.
+For H41b, the lower and upper sign-flip tails are 28/65,536 and 1/65,536. We take their maximum. Exact enumeration assumes independent symmetric deviations around a common shift conditional on this corpus. The percentile interval resamples paired starts 9,999 times within fixed widths. It excludes uncertainty across corpora, width choices and schedules. With four pairs per width the interval can understate sampling variation. Mean gains increased across the four widths from 0.0151 to 0.0213 nats. This pattern puts the common-shift assumption in question. No per-width hypothesis tests were run.
 
 ## Forecasts on the four largest widths
 
-One-term fits trained only on the six smaller fresh means overpredict loss on every held-out width. Body-only root mean square error is 0.21952 nats versus 0.26147 when including embeddings (1.191×). Both models miss the largest width by more than 0.31 nats. This is a descriptive forecast comparison on four targets. It does not establish that either count captures the mechanism.
+One-term fits trained only on the six smaller fresh means overpredict loss on every held-out width. Body-only root mean square error is 0.21952 nats versus 0.26147 when including embeddings (1.191×). Both models miss the largest width by more than 0.31 nats. The observed loss curve steepens again as log size grows. A nonnegative sum of inverse powers can only flatten in log size. This is a descriptive forecast comparison on four targets. It does not establish that either count captures the mechanism.
 
 | Body parameters (M) | Observed loss | Body forecast | Body error | Full forecast | Full error | Mean fresh − repeat |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -46,6 +46,8 @@ One-term fits trained only on the six smaller fresh means overpredict loss on ev
 | 960 | 179,712,000 | 3,256,320 | 6.90014 | 0.01549 |
 | 1024 | 218,103,808 | 3,932,160 | 6.78133 | 0.01210 |
 | 1088 | 261,607,424 | 4,730,880 | 6.66080 | 0.00977 |
+
+Batch rounding changes the token budget most at the small end of the ladder. Widths 320 and 384 see 0.0185 and 0.0160 tokens per body parameter, respectively. That variation could affect the fitted curvature.
 
 ## Design sensitivity and provenance
 
@@ -75,3 +77,5 @@ At most 3 of 3,999 simulated exceedances can pass the registered strict threshol
 **As of 12-30-2026 20:59 Central.** Three seeds complete at each width. 30/40 starts, 42/56 evaluations and 12/16 pairs. All 30 saved training specifications and stream fingerprints reproduced.
 
 **As of 12-30-2026 21:04 Central.** All starts complete. Registered analysis and verification complete. See the decisions above.
+
+**As of 12-30-2026 21:20 Central.** [Light QA and fixes](qa/RECONCILIATION.md) complete. The review led to a narrower interpretation of the forecast errors and a warning about variation in the fresh-data benefit across widths. The registered tests, measurements and decisions are unchanged. No pending jobs.

@@ -271,3 +271,8 @@ data/**/*.csv
 
 # Rebuildable LaTeX intermediates; final paper PDFs remain tracked.
 /latex/**/_build/
+# Legacy in-source output. The manuscript Makefile builds the bibliography in _build/.
+/latex/icml2027_dark_matter/00_main_icml2027.aux
+/latex/icml2027_dark_matter/00_main_icml2027.bbl
+/latex/icml2027_dark_matter/00_main_icml2027.blg
+/latex/icml2027_dark_matter/00_main_icml2027.out

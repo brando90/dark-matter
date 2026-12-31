@@ -228,6 +228,8 @@ def verify_tex_content(tex_raw: str, s_all: dict) -> int:
         f"$T_1-T_0={a['delta']:.4f}$, {a['contrast']['exceedances']} draws",
         f"{a['control']['exceedances']} exceedances, $p={a['control']['p']:.5f}$",
         f"averaged ${b['mean']:.5f}$ nats",
+        f"Mean gains rose from {-b['width_means'][0]:.4f} to {-b['width_means'][-1]:.4f} nats",
+        f"still missed by {f['body']['error'][-1]:.4f} nats at the largest width",
         f"$[{b['ci95'][0]:.5f},{b['ci95'][1]:.5f}]$",
         f"one-sided tails ${b['lower']['exceedances']}/65{{,}}536$ and ${b['upper']['exceedances']}/65{{,}}536$",
         f"values were ${s41['decision']['holm'][0]:.5f}$ and ${s41['decision']['holm'][1]:.8f}$",

@@ -50,7 +50,7 @@ Counting all embeddings increases cross-tying prediction error by factors of 2.3
 On 12 small models, training longer on repeated data accounts for 94.6\% of the observed gain from extending training.
 An asymmetric hyperparameter penalty reduces held-out tiny-model error by 33.5\%.
 % Scope: failed calibration is a limit, not evidence that a term is absent.
-Final-checkpoint public splits reaching 1.40 billion OpenLM and 1.90 billion StripedHyena parameters show no statistically established second-term benefit; nominal 95\% test-inversion bounds, however, attain only 86.5--89.0\% pointwise true-margin acceptance in correlated-noise simulations.
+Final-checkpoint public splits reaching 1.40 billion OpenLM and 1.90 billion StripedHyena parameters show no statistically established second-term benefit. In Experiment~36A, nominal 95\% test-inversion bounds attain only 86.5--89.0\% pointwise true-margin acceptance under correlated noise.
 % Contribution: useful diagnostics without asserting universal absence.
 We provide mechanisms, controlled comparisons, and calibration diagnostics for auditing apparent higher-order scaling terms without interpreting non-rejection as proof of their absence.
 \end{abstract}
@@ -71,7 +71,7 @@ We check inference procedures on synthetic nulls and planted signals, and report
   \item \textbf{Analytical mechanisms (Section~\ref{sec:theory}).} We derive how embedding-inclusive counts manufacture a fast term, why a constant embedding weight cannot explain vocabulary gaps globally, and how fixing tokens relative to total parameters depresses small-model losses. Symbolic checks cover real exponents; Lean~4 checks elementary integer-exponent lemmas.
   \item \textbf{Controlled interventions and public-data forecasts (Section~\ref{sec:crosscorpus}).} Our 476 endpoints distinguish parameter accounting, vocabulary, and training horizon across three architectures. Final-checkpoint splits reach 1.40 billion OpenLM and 1.90 billion StripedHyena parameters, while architecture-interaction and pooled-extrapolation null results delimit the accounting recommendation.
   \item \textbf{Hyperparameter mis-tuning (Section~\ref{sec:porian}).} A globally convex, continuously differentiable asymmetric penalty reduces held-out tiny-width error by 33.5\% on 566 Porian runs. Comparisons against disjoint tuned runs distinguish predictive improvement from fitting the selected sweep minima.
-  \item \textbf{Inference limits (Section~\ref{sec:lrt}).} Cluster-aware tests reduce false detections relative to independent-noise bootstraps. Correlated-noise controls show 86.5--90.0\% pointwise true-margin acceptance for the nominal 95\% test-inversion procedure; we retain this failed gate and distinguish non-rejection from evidence excluding a second term.
+  \item \textbf{Inference limits (Section~\ref{sec:lrt}).} Cluster-aware tests reduce false detections relative to independent-noise bootstraps. In Experiment~38, the baseline procedure (Arm~0) attains 86.5--90.0\% pointwise true-margin acceptance under correlated noise. This falls short of the nominal 95\% and limits what non-rejection can establish.
 \end{enumerate}
 
 \section{Problem Setup and Controls-First Protocol}
@@ -363,7 +363,7 @@ The seven-width architecture difference is unestablished, the horizon split is s
 Experiment~39 audited the 40 distinct main-text $p$-value entries that match a fixed syntax in an earlier draft, including raw and adjusted versions of some tests.
 Only 7 of the 18 entries below 0.05 survive Holm correction (8/18 under Benjamini--Yekutieli).
 They include the 18-trajectory Porian result and the raw repeated-step test ($p=0.000488$).
-The original embedding-inclusive rejections and fresh-token equivalence do not survive.
+The original embedding-inclusive rejections and Experiment~36 fresh-token equivalence fail that correction.
 This audit cannot correct selective reporting.
 Experiment~40 reuses the original data.
 The $B=1{,}999$ $c=1$ LRTs are $p=0.055$ and $0.017$.
@@ -478,8 +478,8 @@ We trained untied dense Transformers on RefinedWeb with an 8,192-token byte-pair
 At depths $d\in\{4,5,6,7,9,11,14,15,16,17\}$ we used width $w=64d$, $d$ heads, and feed-forward width $3w$.
 Body count $N_0=13dw^2$ excludes normalization parameters.
 The inclusive count $N_1=N_0+16{,}384w$ includes two embedding matrices.
-Each width has four independent starts.
-A fresh run uses three disjoint blocks of 160 updates, each with $\mathrm{round}(d^3/64)$ sequences of 128 targets per update.
+Each width has four starts. Fresh runs use three disjoint 160-step blocks of $\mathrm{round}(d^3/64)$ sequences of 128 targets per update.
+Batch rounding changes the token ratio most at small widths and can distort curvature.
 We used AdamW with peak rate $0.0006\sqrt{768/w}$, 40 warmup and 80 cooldown steps.
 All evaluations use the same 65,536 validation targets and the common reference-token conversion.
 
@@ -498,8 +498,8 @@ Seed standard deviations varied from 0.0072 to 0.0560 nats.
 \paragraph{Fresh versus repeated windows.}
 At each of the four largest widths, we also resumed each step-160 checkpoint with identical optimizer state and reshuffled the first block twice.
 Fresh-minus-repeat differences averaged $-0.01765$ nats (95\% interval $[-0.02275,-0.01256]$ from 9,999 paired resamples within fixed widths).
-This interval conditions on the corpus and widths.
-All 16 favored fresh data.
+This conditional interval may be too narrow with four pairs per width on one corpus.
+All 16 favored fresh data. Mean gains rose from 0.0151 to 0.0213 nats with width, challenging the common-shift assumption.
 Equivalence tests a common shift within $\pm0.030$ nats, allowing a small benefit.
 Under independent symmetric deviations about that shift, sign enumeration gave one-sided tails $28/65{,}536$ and $1/65{,}536$.
 
@@ -507,8 +507,7 @@ Under independent symmetric deviations about that shift, sign enumeration gave o
 For counting and equivalence respectively, Holm-adjusted $p$-values were $0.00900$ and $0.00085449$.
 Only equivalence also cleared the registered raw cutoff $0.00125$ ($p=0.00042725$).
 This cutoff borrows the first threshold from Experiment~39 without updating that historical family.
-The joint criterion failed.
-Training horizon and architecture also changed from prior studies.
+Joint confirmation failed. Both horizon and architecture changed.
 
 \begin{table}[!ht]
 \centering
@@ -530,12 +529,11 @@ Body (M) & Observed & $c=0$ fit & $c=1$ fit \\
 \end{table}
 
 \paragraph{What the control failure leaves open.}
-The one-term fit already overpredicts loss at the largest width by 0.3166 nats when embeddings are excluded (Table~\ref{tab:large}).
-Changing the count reduces one source of forecast error without eliminating this systematic miss.
-The null model also assumes equal noise across widths.
-A second term, a schedule effect and misspecified noise therefore remain competing explanations.
-The 95\% exact binomial interval for the simulated contrast tail is $[0.00610,0.01215]$.
-It measures simulation error conditional on that null, not uncertainty across training corpora.
+Body-only forecasts were closer on all four targets but still missed by 0.3166 nats at the largest width (Table~\ref{tab:large}).
+Loss falls more steeply again at large sizes. A nonnegative sum of inverse powers can only flatten in log size.
+Unequal noise or schedule effects could explain rejection in the separate ten-width test.
+The contrast tail has a 95\% exact binomial interval of $[0.00610,0.01215]$.
+This covers simulation error alone.
 
 \ifdefined\withsupplementary
   \input{995_exp41}

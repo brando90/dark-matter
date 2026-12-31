@@ -1,6 +1,7 @@
 """Check the saved result against the raw grid and independent arithmetic."""
 import hashlib
 import itertools
+import math
 import json
 from pathlib import Path
 import statistics
@@ -12,7 +13,7 @@ import analyze41 as exp
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1]))
-from py_src.two_term_lrt import fit_one_and_two_term, lrt_stat
+from py_src.two_term_lrt import fit_one_and_two_term
 
 
 def equal(actual, target):
@@ -21,6 +22,12 @@ def equal(actual, target):
 
 def verify():
     result = json.loads((HERE/"out/summary.json").read_text())
+    sources = json.loads((HERE/"out/training_sources.json").read_text())
+    assert sources["commit"] == "97953dfafc1f3d424e76fd13384a4d4b875b5308"
+    assert sources["sha256"] == {
+        name: hashlib.sha256((HERE/name).read_bytes()).hexdigest()
+        for name in ("train41.py", "design41.py", "launch.sh")
+    }
     raw = HERE/"raw"
     # Full deterministic replay checks both null tails and all random draws.
     exp.verify_summary(result, exp.analyze(raw))
@@ -66,7 +73,13 @@ def verify():
     if a:
         for key, n in (("T0", body), ("T1", full)):
             one, two = fit_one_and_two_term(np.array(n, float), np.array(means))
-            equal(lrt_stat(10, one.rss, two.rss), a[key])
+            # Same optimizer, separate residual and LR calculation in raw units.
+            rss1 = math.fsum((y - one.E - one.A*x**(-one.alpha))**2
+                             for x, y in zip(n, means, strict=True))
+            rss2 = math.fsum((y - two.E - two.A*x**(-two.alpha) - two.B*x**(-two.beta))**2
+                             for x, y in zip(n, means, strict=True))
+            equal([rss1, rss2], [one.rss, two.rss])
+            equal(len(n)*math.log(rss1/rss2), a[key])
         equal(a["T1"]-a["T0"], a["delta"])
         for test in ("contrast", "control"):
             assert a[test]["p"] == (1+a[test]["exceedances"])/4000

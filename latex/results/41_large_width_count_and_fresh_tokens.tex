@@ -26,13 +26,10 @@ The 40-entry historical audit stays fixed.
 \textbf{All four forecasts were too high.}
 One-term fits trained on the six smaller widths overpredicted the four larger means.
 Body-only root mean square error was 0.21952 nats, versus 0.26147 with embeddings (1.191 times as large).
-The right panel shows the $\pm0.030$-nat band, individual paired differences and their width means.
-Two pairs crossed the lower edge, even though all four means lay inside.
+All four width means lie inside the $\pm0.030$-nat band, but two pairs fall below it.
 
 \subsection*{Scope and reproducibility}
-The untied dense Transformer used 8,192 vocabulary entries and a 480-step schedule on RefinedWeb.
-At the four largest widths, the two branches shared model and optimizer state through step 160.
-Training saw only 0.0160--0.0185 tokens per body parameter.
-These observations do not separate scale from the change in schedule.
-The interval conditions on the four fixed widths and the corpus.
+The untied 8,192-token Transformers trained for 480 steps on RefinedWeb. Branches shared model and optimizer state through step 160. Batch rounding varied the budget from 0.0160 to 0.0185 tokens per body parameter. We cannot separate scale from schedule.
+The interval conditions on one corpus and four widths with four pairs each.
+Mean gains rose from 0.0151 to 0.0213 nats across widths, raising doubts about a common shift.
 See the \href{https://github.com/brando90/dark-matter/commit/b0276e47ac6330987cc8c45ec362bada888b083b}{frozen plan} and \href{https://github.com/brando90/dark-matter/tree/main/experiments/41_large_width_count_and_fresh_tokens_start_30Dec2026}{data and analysis}.
