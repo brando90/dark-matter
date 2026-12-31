@@ -15,6 +15,8 @@ The Doc is not public. Ask a team member below for access.
 
 [Experiment 41](experiments/41_large_width_count_and_fresh_tokens_start_30Dec2026/results.md) tests how counting embeddings affects curvature and forecasts beyond the previous size range. Its matched continuations compare fresh and repeated data.
 
+[Experiment 42](experiments/42_matched_horizon_large_width_ladder_start_31Dec2026/README.md) preregisters a test of whether body-only counting improves small-to-large scaling forecasts when every width reaches the same token-to-body-parameter ratio and optimizer update count.
+
 ## Ranked Experiment-Impact Guide for the International Conference on Machine Learning (ICML) 2027 Paper
 
 **As of 12-30-2026.** Ranked by contribution to a defensible paper, including evidence that limits its claims. Covers experiments 00–41. The `476` controlled training endpoints come from `436` distinct runs. Separate public ladders reach `1.90B` (final-checkpoint splits) and `12B` (historical Pythia). Rank is an editorial judgment, not an acceptance probability.
