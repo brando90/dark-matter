@@ -22,6 +22,7 @@
 18 & 12-30-2026 & 38 & Pre-registered 4-arm comparison finds smaller minimum-width residuals under unrestricted fitting in 177/220 active draws ($p_{\mathrm{Holm}}=1.25\times 10^{-18}$) while matched optimizer budgets give 84.5-88.0 pct pointwise acceptance; restricted-Webb resampling cuts paired false rejections 10.75 pct -> 6.25 pct (McNemar $p_{\mathrm{Holm}}=1.21\times 10^{-4}$, 96.0 pct $G=16$ Porian acceptance, grids 0.06/0.10 nats) but fails joint gate ($G=8$ 90.0 pct acceptance, Porian $\Delta_0=0.15$ power 72.0 pct), keeping bounds descriptive \\
 19 & 12-30-2026 & 39 & Paper-wide Holm over the 40 distinct main-text p-value entries matching a fixed syntax keeps 7 of the 18 below 0.05 (8/18 Benjamini-Yekutieli); the fresh-token equivalence and the c=1 LRT rejections do not survive \\
 20 & 12-30-2026 & 40 & Existing-ladder re-test does not restore the two Experiment 39 failures; untied-50k c=1 p=0.055 at B=1999; paired contrast holds only within experiment; exact TOST p=0.00439 \\
+21 & 12-30-2026 & 41 & Body-only forecasts miss all four larger widths. The counting control fails, while the mean fresh-token benefit stays within 0.030 nats. \\
 \bottomrule
 \end{longtable}
 
@@ -124,3 +125,8 @@
 \section{Experiment 40 -- Paired c Contrast, B=1999 Likelihood-Ratio Re-Test, and Exact Fresh-Token Equivalence (12-30-2026)}
 \ResultMeta{20}{40}{12-30-2026 16:11}{40_paired_c_contrast_and_highB_lrt_on_existing_ladders_start_30Dec2026}
 \input{results/40_paired_c_contrast_and_highB_lrt}
+
+\clearpage
+\section{Experiment 41 -- Embedding counts and token reuse up to 261.6 million body parameters (12-30-2026)}
+\ResultMeta{21}{41}{12-30-2026 21:04}{41_large_width_count_and_fresh_tokens_start_30Dec2026}
+\input{results/41_large_width_count_and_fresh_tokens}

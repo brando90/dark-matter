@@ -1,4 +1,4 @@
-"""Verify every numeric claim in 00_main_icml2027.tex against committed JSON files, enforce row-bound context, and check anonymization."""
+"""Check selected numeric claims in 00_main_icml2027.tex against committed JSON files, enforce row-bound context, and check anonymization."""
 from __future__ import annotations
 
 import json
@@ -24,7 +24,16 @@ def verify_tex_content(tex_raw: str, s_all: dict) -> int:
     s34, s35, s36 = s_all["s34"], s_all["s35"], s_all["s36"]
     s37, s38 = s_all["s37"], s_all["s38"]
     s39, p39 = s_all["s39"], s_all["p39"]
-    s40 = s_all["s40"]
+    s40, s41 = s_all["s40"], s_all["s41"]
+    a, b, f = s41["counting"], s41["freshness"], s41["forecast"]
+    assert s41["starts"] == 40 and s41["endpoints"] == 56
+    assert a["control"]["p"] < .05 and a["contrast"]["p"] >= .00125
+    assert b["p"] < .00125 and max(map(abs, b["width_means"])) < .03
+    assert s41["decision"]["H41a"] == "not supported" and s41["decision"]["H41b"] == "supported"
+    assert not s41["decision"]["joint"] and len(b["differences"]) == 4 and b["n"] == 16
+    assert all(v < 0 for row in b["differences"] for v in row)
+    assert sum(v < -.03 for row in b["differences"] for v in row) == 2
+    assert all(0 < x < y for x, y in zip(f["body"]["error"], f["full"]["error"], strict=True))
 
     # Section-level structural checks
     assert r"\section*{Impact Statement}" in tex, "Missing Impact Statement!"
@@ -210,6 +219,28 @@ def verify_tex_content(tex_raw: str, s_all: dict) -> int:
         f"{s40['exact_tost']['p_exact']:.5f}",
     ]
 
+    # Bind the quantities to the surrounding claim, including count order and signs.
+    claims = [
+        f"{420+s41['endpoints']} controlled training endpoints from {396+s41['starts']} distinct runs",
+        f"from {f['body']['rmse']:.5f} to {f['full']['rmse']:.5f} nats",
+        f"body-only null failed its control ($p={a['control']['p']:.3f}$)",
+        f"$T_0={a['T0']:.4f}$ and $T_1={a['T1']:.4f}$",
+        f"$T_1-T_0={a['delta']:.4f}$, {a['contrast']['exceedances']} draws",
+        f"{a['control']['exceedances']} exceedances, $p={a['control']['p']:.5f}$",
+        f"averaged ${b['mean']:.5f}$ nats",
+        f"$[{b['ci95'][0]:.5f},{b['ci95'][1]:.5f}]$",
+        f"one-sided tails ${b['lower']['exceedances']}/65{{,}}536$ and ${b['upper']['exceedances']}/65{{,}}536$",
+        f"values were ${s41['decision']['holm'][0]:.5f}$ and ${s41['decision']['holm'][1]:.8f}$",
+        f"raw cutoff $0.00125$ ($p={b['p']:.8f}$)",
+        f"At {s41['ladder'][6]['body']/1e6:.1f}--{s41['ladder'][-1]['body']/1e6:.1f} million body parameters",
+    ]
+    for i, row in enumerate(s41["ladder"][-4:]):
+        claims.append(f"{row['body']/1e6:.1f} & {row['fresh_mean']:.5f} & "
+                      f"{f['body']['pred'][i]:.5f} & {f['full']['pred'][i]:.5f}")
+    claims.append(f"$[{a['contrast']['mc_ci95'][0]:.5f},{a['contrast']['mc_ci95'][1]:.5f}]$")
+    for claim in claims:
+        assert claim in tex, f"Experiment 41 contextual mismatch: {claim}"
+
     missing = [tok for tok in required_tokens if tok not in tex]
     assert not missing, f"Missing verified numbers in 00_main_icml2027.tex: {missing}"
 
@@ -248,7 +279,7 @@ def verify_tex_content(tex_raw: str, s_all: dict) -> int:
     for pat in contextual_patterns:
         assert re.search(pat, tex), f"Contextual binding failed for pattern: {pat}"
 
-    return len(required_tokens)
+    return len(required_tokens), len(contextual_patterns) + len(claims)
 
 
 def main() -> None:
@@ -260,7 +291,7 @@ def main() -> None:
         "schaeffer", "angelina", "kazdan", "obbad", "safe-ai", "schmidt sciences",
         "brando90", "skampere", "sherlock", "mercury", "/Users/", "/home/",
         "madanva", "ub9sc", "anarres", "18b935f", "c0f16b7", "88e97f1",
-        "1cceede", "78efc4b", "eacf828",
+        "1cceede", "78efc4b", "eacf828", "b0276e4", "97953df", "69b4321",
     ]
     bib_txt = (HERE / "refs.bib").read_text()
     fig_txt = (HERE / "make_figures.py").read_text()
@@ -298,10 +329,15 @@ def main() -> None:
         s38=json.loads((ROOT / "experiments/38_test_inversion_coverage_diagnosis_and_repair_start_30Dec2026/out/summary.json").read_text()),
         s39=json.loads((ROOT / "experiments/39_paper_wide_multiplicity_audit_start_30Dec2026/out/summary.json").read_text()),
         p39=json.loads((ROOT / "experiments/39_paper_wide_multiplicity_audit_start_30Dec2026/out/posthoc_sensitivity.json").read_text()),
+        s41=json.loads((ROOT / "experiments/41_large_width_count_and_fresh_tokens_start_30Dec2026/out/summary.json").read_text()),
         s40=json.loads((ROOT / "experiments/40_paired_c_contrast_and_highB_lrt_on_existing_ladders_start_30Dec2026/out/summary.json").read_text()),
     )
 
-    n_tok = verify_tex_content(tex_raw, s_all)
+    n_tok, n_bound = verify_tex_content(tex_raw, s_all)
+    import sys
+    sys.path.insert(0, str(ROOT / "experiments/41_large_width_count_and_fresh_tokens_start_30Dec2026"))
+    from supplement41 import render
+    assert (HERE / "995_exp41.tex").read_text() == render(), "Stale endpoint tables"
 
     # 3. Negative-mutation self-tests (must fail loud!)
     swapped_hyena = tex_raw.replace("0.1239", "__TMP_HYENA__").replace("0.1226", "0.1239").replace("__TMP_HYENA__", "0.1226")
@@ -312,6 +348,9 @@ def main() -> None:
     s_bad_e37 = dict(s_all, s37=bad_e37)
 
     for label, mut_tex, mut_s in [
+        ("reversed_forecasts", tex_raw.replace("0.21952 to 0.26147", "0.26147 to 0.21952"), s_all),
+        ("changed_control", tex_raw.replace("107 exceedances", "106 exceedances"), s_all),
+        ("reversed_shift", tex_raw.replace("-0.01765", "+0.01765"), s_all),
         ("swapped_hyena_0.1239_0.1226", swapped_hyena, s_all),
         ("corrupted_177_220_denominator", bad_denom, s_all),
         ("failed_exp37_case_gate", tex_raw, s_bad_e37),
@@ -325,7 +364,7 @@ def main() -> None:
             raise AssertionError(f"Negative-mutation trap FAILED to catch {label}!")
 
     print(
-        f"VERIFY_PAPER_NUMBERS PASSED: {n_tok}/{n_tok} tokens + 16 contextual bindings + 4 negative-mutation traps, "
+        f"VERIFY_PAPER_NUMBERS PASSED: {n_tok}/{n_tok} tokens + {n_bound} contextual bindings + 7 negative-mutation traps, "
         f"0 anonymity leaks (tex + Lean)"
     )
 

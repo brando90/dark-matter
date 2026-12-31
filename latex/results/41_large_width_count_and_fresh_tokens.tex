@@ -1,0 +1,38 @@
+%% experiment: 41_large_width_count_and_fresh_tokens_start_30Dec2026
+%% title: Experiment 41 -- Embedding counts and token reuse up to 261.6 million body parameters (12-30-2026)
+%% headline: Body-only forecasts miss all four larger widths. The counting control fails, while the mean fresh-token benefit stays within 0.030 nats.
+%% result-date: 12-30-2026
+%% result-time: 21:04
+%% kind: result
+
+\subsection*{One of two registered claims passed}
+Forty new training starts yielded 56 final evaluations.
+Using all ten fresh-data width means, counting embeddings raised the second-term likelihood-ratio statistic from 3.5017 to 11.0170.
+The paired contrast of 7.5153 had 35 exceedances in 3,999 simulations ($p=0.00900$).
+The body-only control rejected too (107 exceedances, $p=0.02700$).
+The failed control prevents isolating the cause of the curvature.
+
+Fresh data reduced loss in all 16 matched pairs.
+The mean difference was $-0.01765$ reference nats, with a 95\% percentile interval of $[-0.02275,-0.01256]$ resampling paired starts within width 9,999 times.
+The two equivalence tails were $28/65{,}536$ and $1/65{,}536$ under symmetric independent errors about a common shift.
+Holm adjustment across the two primary tests gave $0.00900$ and $0.00085449$.
+Only equivalence met the additional fixed raw threshold $0.00125$ ($p=0.00042725$).
+The 40-entry historical audit stays fixed.
+
+\begin{center}
+\includegraphics[width=0.97\linewidth]{icml2027_dark_matter/figures/fig_exp41.pdf}
+\end{center}
+
+\textbf{All four forecasts were too high.}
+One-term fits trained on the six smaller widths overpredicted the four larger means.
+Body-only root mean square error was 0.21952 nats, versus 0.26147 with embeddings (1.191 times as large).
+The right panel shows the $\pm0.030$-nat band, individual paired differences and their width means.
+Two pairs crossed the lower edge, even though all four means lay inside.
+
+\subsection*{Scope and reproducibility}
+The untied dense Transformer used 8,192 vocabulary entries and a 480-step schedule on RefinedWeb.
+At the four largest widths, the two branches shared model and optimizer state through step 160.
+Training saw only 0.0160--0.0185 tokens per body parameter.
+These observations do not separate scale from the change in schedule.
+The interval conditions on the four fixed widths and the corpus.
+See the \href{https://github.com/brando90/dark-matter/commit/b0276e47ac6330987cc8c45ec362bada888b083b}{frozen plan} and \href{https://github.com/brando90/dark-matter/tree/main/experiments/41_large_width_count_and_fresh_tokens_start_30Dec2026}{data and analysis}.

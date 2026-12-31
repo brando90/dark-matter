@@ -1,6 +1,6 @@
 # Experiments index (dated 11-27-2026)
 
-As of 12-01-2026.
+As of 12-30-2026.
 
 Convention (fixed in experiment 06): the law is \(L(N) = E + A N^{-\alpha} + B N^{-\beta}\) with **\(\beta < \alpha\)**.
 
@@ -52,3 +52,4 @@ This is the constraint in `fit_two_term_N_only` and `py_src/conjecture_fits.py` 
 - [38_test_inversion_coverage_diagnosis_and_repair_start_30Dec2026](38_test_inversion_coverage_diagnosis_and_repair_start_30Dec2026/README.md): COMPLETE (`78efc4b`); 4-arm comparison (`400` surfaces + `306` real-grid cells, `3/3` pytest PASS) documents unrestricted minimum-width residual shrinkage (`H38-1` $p_{\mathrm{Holm}}=1.25\times 10^{-18}$), reaches `96.0%` $G=16$ Porian pointwise acceptance (`H38-3` McNemar $p_{\mathrm{Holm}}=1.21\times 10^{-4}$), and documents the $G=8$ / $H_1$-power trade-off (`H38-2` NOT_CONFIRMED, `72.0%` Porian power at $\Delta_0=0.15$).
 - [39_paper_wide_multiplicity_audit_start_30Dec2026](39_paper_wide_multiplicity_audit_start_30Dec2026/README.md): COMPLETE (prereg `bdd2b0c`); paper-wide Holm over the 40 distinct main-text p-value entries matching the pre-registered syntax keeps 7/18 entries below 0.05 (8/18 Benjamini–Yekutieli); `H39-1` NOT SUPPORTED (within-family `p_Holm = 0.0020` fails, raw `p = 0.000488` survives), `H39-2` SUPPORTED (11/18 fail, incl. the TOST equivalence).
 - [40_paired_c_contrast_and_highB_lrt_on_existing_ladders_start_30Dec2026](40_paired_c_contrast_and_highB_lrt_on_existing_ladders_start_30Dec2026/README.md): COMPLETE (prereg `40ce364`); `B=1,999` re-test does not restore the Experiment 39 failures (`untied-50k` `c=1` `p=0.055`; exact TOST `p=0.00439`); paired `c=1` versus `c=0` contrast is supported only within experiment (`H40-2`).
+- [41_large_width_count_and_fresh_tokens_start_30Dec2026](41_large_width_count_and_fresh_tokens_start_30Dec2026/README.md) ([69b4321](https://github.com/brando90/dark-matter/commit/69b43214a4a9815ed36fdc8f3f4163248be0617e), plan `b0276e4`). 40 starts, 56 endpoints, 480 steps. Body vs full forecast RMSE 0.21952 vs 0.26147 on four targets. Counting claim fails (p=0.009, control p=0.027). Fresh-token equivalence passes at this horizon (16 pairs, −0.01765 nats, p=0.000427).
