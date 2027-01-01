@@ -1,6 +1,6 @@
 # Experiments index (dated 11-27-2026)
 
-As of 12-30-2026.
+As of 01-01-2027.
 
 Convention (fixed in experiment 06): the law is \(L(N) = E + A N^{-\alpha} + B N^{-\beta}\) with **\(\beta < \alpha\)**.
 
@@ -57,3 +57,7 @@ This is the constraint in `fit_two_term_N_only` and `py_src/conjecture_fits.py` 
 ## 12-31-2026 matched training horizon
 
 - [42_matched_horizon_large_width_ladder_start_31Dec2026](42_matched_horizon_large_width_ladder_start_31Dec2026/README.md). WIP for full-scale execution. Offline design, inventory and prospective forecast split complete. The dated corpus receipts fall short of the fresh-stream requirement.
+
+## 01-01-2027 fresh-token gain by width
+
+- [43_fresh_token_gain_by_width_start_01Jan2027](43_fresh_token_gain_by_width_start_01Jan2027/README.md) reuses the 16 Experiment 41 matched starts to compare constant and log-body-size gain models with one whole width omitted at a time.
