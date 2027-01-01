@@ -1,0 +1,42 @@
+%% title: Experiment 43 -- Does the fresh-token gain vary with width? (01-01-2027)
+%% result-date: 01-01-2027
+%% result-time: 13:22
+%% experiment: 43_fresh_token_gain_by_width_start_01Jan2027
+%% headline: A log-size trend predicts the four archived means better, but the advantage reverses after 3 of 4 seed-index deletions.
+
+\textbf{The predictive advantage depends on the starts.}
+We used 16 paired continuations from Experiment 41.
+Each pair starts from the same step-160 state.
+The gain is repeat loss minus fresh loss at step 480, in reference nats.
+The four width means rise from 0.01511 to 0.02126 nats.
+Fitting a line against the natural log of body parameters gives a slope of $+0.00965$ nats per log unit.
+The paired 95\% bootstrap interval is $[-0.01331,+0.03261]$ from 20,000 resamples of starts within widths.
+
+\subsection*{Prediction after removing starts}
+Each fold fits on three widths and predicts the fourth.
+Each width receives equal weight.
+The table gives root mean square error (RMSE) across the four held-out means in reference nats.
+Removing one seed index omits one matched start at each width.
+The index refers to different training seeds at different widths.
+
+\begin{center}
+\setlength{\tabcolsep}{8pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Removed index & Slope & Constant RMSE & Log-size RMSE \\
+\midrule
+None & $+0.009652$ & 0.002994 & 0.001750 \\
+0 & $+0.005826$ & 0.003344 & 0.003843 \\
+1 & $+0.011029$ & 0.004461 & 0.005926 \\
+2 & $+0.004910$ & 0.006432 & 0.011846 \\
+3 & $+0.016842$ & 0.006067 & 0.004757 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The line predicts better in only one of four seed-index deletions and in 10 of 16 single-start deletions.
+Every deletion leaves the slope positive. These overlapping checks show sensitivity to the sample.
+Depth, batch size, token count and learning rate also vary with width, so this exploratory analysis cannot isolate a body-size effect.
+Experiment 41's registered $\pm 0.030$-nat decision remains unchanged for this schedule.
+
+\href{https://github.com/brando90/dark-matter/blob/main/experiments/43_fresh_token_gain_by_width_start_01Jan2027/results.md}{All 20 deletion checks, per-width intervals and noise sensitivity}

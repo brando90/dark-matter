@@ -170,14 +170,22 @@ def bootstrap_intervals(widths: tuple[Width, ...], *, draws: int = BOOTSTRAP_DRA
 
 
 def deletion_slopes(widths: tuple[Width, ...]) -> dict:
+    """Keep widths equally weighted for both fitting and prediction after deletion."""
+    def diagnostics(sample: tuple[Width, ...]) -> dict:
+        metrics = leave_one_width_out(sample)["metrics"]
+        return {
+            "slope": fit_models(sample)[1].slope,
+            "width_mean_rmse": {name: values["width_mean_rmse"] for name, values in metrics.items()},
+        }
+
     by_index = []
     by_start = []
     for seed in range(STARTS):
         reduced = tuple(replace(row, gains=row.gains[:seed] + row.gains[seed + 1:]) for row in widths)
-        by_index.append({"seed_index": seed, "slope": fit_models(reduced)[1].slope})
+        by_index.append({"seed_index": seed, **diagnostics(reduced)})
         for index, row in enumerate(widths):
             single = widths[:index] + (reduced[index],) + widths[index + 1:]
-            by_start.append({"width": row.width, "seed_index": seed, "slope": fit_models(single)[1].slope})
+            by_start.append({"width": row.width, "seed_index": seed, **diagnostics(single)})
     return {"by_seed_index": by_index, "by_single_start": by_start}
 
 

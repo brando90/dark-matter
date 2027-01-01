@@ -1,6 +1,6 @@
 # Experiment 43 • Fresh-token gain by width • 01-01-2027
 
-**As of 01-01-2027.** A width-dependent gain is a plausible explanation for the pattern that made Experiment 41's common-shift assumption look fragile. A log-body-size trend predicts the archived width means better in three of four folds, but the trend is small compared with start-to-start variability and its paired uncertainty includes zero.
+**As of 01-01-2027.** The log-body-size trend predicts the four archived width means better on the full sample. **That advantage depends on the starts.** The constant predicts better after 3 of 4 seed-index deletions and 6 of 16 individual-start deletions. The slope stays positive in every planned deletion, but its paired interval includes zero. These results leave a size-dependent gain uncertain as an explanation for Experiment 41's common-shift pattern.
 
 [Retrospective plan](PREREG.md) · [Reproduction](README.md#reproduce-offline) · [Computed summary](out/summary.json) · [Pinned Experiment 41 report](https://github.com/brando90/dark-matter/blob/75e51776fa4c49484aa6031bbaf0ae522fac35a2/experiments/41_large_width_count_and_fresh_tokens_start_30Dec2026/results.md)
 
@@ -34,14 +34,37 @@ Root mean square error falls from **0.00299 to 0.00175 nats** across the four wi
 
 ## Sensitivity to starts and unequal noise
 
-| Seed index omitted at every width | Equal-width slope |
-|---:|---:|
-| 0 | +0.00583 |
-| 1 | +0.01103 |
-| 2 | +0.00491 |
-| 3 | +0.01684 |
+The original analysis reported deletion slopes only. The 01-01-2027 correction completes the planned joint check by repeating all four prediction folds after each deletion. Each fit weights the retained width means equally, including when only one width loses a start. Root mean square error (RMSE) across the four omitted width means is in reference nats. Slopes are in reference nats per unit of natural log body size.
 
-The four same-index deletions leave 12 pairs each. An index labels different training seeds at different widths. Deleting each individual matched start in turn leaves 15 pairs and gives slopes from **+0.00344 to +0.01714**. Both extremes occur when dropping a start at width 896. The direction survives every deletion, but the size of the slope depends on which starts contribute.
+**One seed index removed at all four widths.** Each row retains 12 matched pairs. An index labels different training seeds at different widths. The positive slope and lower prediction error occur together only after removing index 3. Removing index 2 leaves a positive slope but raises the log-size error 84.2% above the constant.
+
+| Width affected | Seed index removed | Equal-width slope | Constant RMSE | Log-size RMSE | Lower error |
+|---:|---:|---:|---:|---:|---|
+| All four | 0 | +0.005826 | 0.003344 | 0.003843 | Constant |
+| All four | 1 | +0.011029 | 0.004461 | 0.005926 | Constant |
+| All four | 2 | +0.004910 | 0.006432 | 0.011846 | Constant |
+| All four | 3 | +0.016842 | 0.006067 | 0.004757 | Log-size |
+
+**One matched start removed at one width.** Each row retains 15 matched pairs. The joint pattern survives 10 of 16 deletions. Both slope extremes occur at width 896. The deletion samples overlap and the counts summarize sensitivity to start selection. They do not estimate the probability of success on a new sample.
+
+| Width affected | Seed index removed | Equal-width slope | Constant RMSE | Log-size RMSE | Lower error |
+|---:|---:|---:|---:|---:|---|
+| 896 | 0 | +0.004940 | 0.002275 | 0.003363 | Constant |
+| 960 | 0 | +0.010705 | 0.003464 | 0.002978 | Log-size |
+| 1024 | 0 | +0.011980 | 0.003711 | 0.001869 | Log-size |
+| 1088 | 0 | +0.007156 | 0.002139 | 0.000739 | Log-size |
+| 896 | 1 | +0.017138 | 0.005217 | 0.002384 | Log-size |
+| 960 | 1 | +0.009024 | 0.002947 | 0.001797 | Log-size |
+| 1024 | 1 | +0.010334 | 0.003020 | 0.000752 | Log-size |
+| 1088 | 1 | +0.003489 | 0.001193 | 0.001218 | Constant |
+| 896 | 2 | +0.003437 | 0.002284 | 0.003944 | Constant |
+| 960 | 2 | +0.011637 | 0.004167 | 0.004513 | Constant |
+| 1024 | 2 | +0.006280 | 0.004841 | 0.006879 | Constant |
+| 1088 | 2 | +0.012512 | 0.004029 | 0.003014 | Log-size |
+| 896 | 3 | +0.013092 | 0.003936 | 0.001367 | Log-size |
+| 960 | 3 | +0.007242 | 0.003753 | 0.004297 | Constant |
+| 1024 | 3 | +0.010013 | 0.002987 | 0.001212 | Log-size |
+| 1088 | 3 | +0.015450 | 0.005117 | 0.004333 | Log-size |
 
 The observed largest-to-smallest paired sample variance ratio is **1.54**. For the equal-width slope, the pooled-noise plug-in SE is **0.01397**, and the width-specific plug-in SE is **0.01351 nats per natural-log unit**, with approximately **7.28** Welch–Satterthwaite degrees of freedom. The width-specific SE is slightly smaller in this sample because the highest width has the smallest paired variance and carries substantial slope leverage.
 
@@ -55,6 +78,6 @@ Experiment 41's registered **±0.030-reference-nat** decision remains supported 
 
 ## Implementation verification
 
-Python 3.11.6 passed **13/13 deterministic synthetic tests** covering sign, pair order, incomplete and invalid inputs, known slopes, full-width exclusion, unequal-noise weighting, deletions and bootstrap replay. Both the local Git and standard-input receipt paths reproduced the same JSON. An independent decimal calculation matched all 34 checked width means, coefficients, fold predictions and error summaries.
+Python 3.11.6 passed **15/15 deterministic synthetic tests** covering sign, pair order, incomplete and invalid inputs, known slopes, full-width exclusion, unequal-noise weighting, deletions and bootstrap replay. Both the local Git and standard-input receipt paths reproduced the same JSON. An independent decimal calculation matched all 34 checked width means, coefficients, fold predictions and error summaries. A separate 50-digit decimal calculation on the pinned gains reproduced all 20 deletion slopes and 40 deletion RMSEs to within 5 × 10⁻¹³.
 
-**TLDR-end:** [dark-matter: Wave 6] The 480-step log-size model predicts archived width means better, with slope uncertainty spanning zero.
+**TLDR-end:** [dark-matter: Wave 6] The 480-step log-size model predicts the four width means better with all 16 pairs included. The advantage reverses in 3 of 4 seed-index deletions and 6 of 16 individual deletions.

@@ -2,7 +2,7 @@
 
 **As of 01-01-2027.** The [retrospective plan](PREREG.md) compares a constant gain with a log-body-size trend on the four matched widths from Experiment 41. This diagnostic tests whether scaling-law forecasts of pre-training interventions benefit from accounting for model size.
 
-The log-size model reduced leave-one-width-out root mean square error on the four width means from 0.00299 to 0.00175 reference nats. The paired slope interval includes zero. [Results and limitations](results.md) · [Machine-readable summary](out/summary.json)
+The log-size model reduced leave-one-width-out root mean square error on the four width means from 0.00299 to 0.00175 reference nats. The constant predicts better in 3 of 4 seed-index deletions and 6 of 16 individual-start deletions. The paired slope interval includes zero. [Results and limitations](results.md) · [Machine-readable summary](out/summary.json)
 
 ## Reproduce offline
 

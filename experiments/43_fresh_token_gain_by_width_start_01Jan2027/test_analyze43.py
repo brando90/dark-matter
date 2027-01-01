@@ -2,7 +2,7 @@
 
 from dataclasses import replace
 from math import log, sqrt
-from statistics import variance
+from statistics import linear_regression, mean, variance
 import unittest
 
 from analyze43 import (
@@ -142,6 +142,38 @@ class AnalysisTests(unittest.TestCase):
         self.assertAlmostEqual(by_start[(WIDTHS[-1], 3)], 0.020)
         self.assertAlmostEqual(by_start[(WIDTHS[-1], 0)], 0.020 + (0.08 / 3) * (1.5 / (5 * log(2))))
         self.assertAlmostEqual(by_start[(WIDTHS[0], 3)], 0.020 + (0.08 / 4) * (1.5 / (5 * log(2))))
+
+    def test_all_deletion_errors_match_independent_equal_width_fits(self):
+        widths = fixture(noise_scales=(4, 2, 1, 3))
+        deletions = deletion_slopes(widths)
+        for group, rows in deletions.items():
+            for row in rows:
+                with self.subTest(group=group, deletion=row):
+                    x = [w.x for w in widths]
+                    y = [
+                        mean(g for i, g in enumerate(w.gains)
+                             if i != row["seed_index"] or row.get("width", w.width) != w.width)
+                        for w in widths
+                    ]
+                    squared = {"constant": [], "log_linear": []}
+                    for i, observed in enumerate(y):
+                        train_x = x[:i] + x[i + 1:]
+                        train_y = y[:i] + y[i + 1:]
+                        slope, intercept = linear_regression(train_x, train_y)
+                        squared["constant"].append((mean(train_y) - observed) ** 2)
+                        squared["log_linear"].append((intercept + slope * x[i] - observed) ** 2)
+                    for model, errors in squared.items():
+                        self.assertAlmostEqual(row["width_mean_rmse"][model], sqrt(mean(errors)))
+
+    def test_positive_deletion_slope_can_predict_worse(self):
+        widths = fixture(slope=0, noise_scales=(0, 0, 0, 0))
+        endpoint = replace(widths[-1], gains=(0.015, 0.015, 0.015, 0.095))
+        result = deletion_slopes(widths[:-1] + (endpoint,))
+        for group in result.values():
+            row = group[0]
+            self.assertGreater(row["slope"], 0)
+            errors = row["width_mean_rmse"]
+            self.assertGreater(errors["log_linear"], errors["constant"])
 
     def test_bootstrap_keeps_widths_fixed_and_replays(self):
         clean = fixture(noise_scales=(0, 0, 0, 0))
