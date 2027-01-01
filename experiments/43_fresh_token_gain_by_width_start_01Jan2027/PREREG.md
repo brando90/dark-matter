@@ -1,0 +1,20 @@
+# Experiment 43 • Fresh-token gain by width • Retrospective analysis plan • 01-01-2027
+
+**As of 01-01-2027.** This plan is recorded before computing the new fits and diagnostics. The Experiment 41 report already disclosed the four width means and their ordering, so the analysis is exploratory from the outset.
+
+## Estimand and inputs
+
+Estimate the loss reduction, in reference nats, from using fresh rather than repeated data in an Experiment 41 continuation. Define the gain as repeat loss minus fresh loss at step 480 from the same step-160 model and optimizer. Use all 16 archived matched differences in the Experiment 41 aggregate summary at commit `75e51776fa4c49484aa6031bbaf0ae522fac35a2`. Use exactly widths 896, 960, 1024 and 1088 in ascending order and starts 0–3 within each width. Within a width, the four starts estimate the expected gain under that width's recipe, conditional on the corpus and schedule. Across widths, the four recipes contribute equally to the main estimand. Stop if the pinned receipt is unavailable, fails its checksum or lacks any required cell.
+
+## Models and prediction check
+
+- Set `x = ln(body_parameters / 200000000)`. Fit a constant gain and a gain linear in x by equal-width least squares. With four pairs at each width this is equivalent to least squares on the 16 paired differences. Report coefficients and the fitted change between the smallest and largest observed sizes.
+- In each of four folds, remove all four starts at one width before fitting either model. Report the predicted mean gain, signed error (prediction minus observed mean) and the two models' root mean square errors across the four width means. Also report root mean square errors against all 16 individual paired gains. The endpoint folds extrapolate and the middle folds interpolate.
+- Treat a positive slope together with smaller width-mean prediction error as descriptive evidence for a size-linked pattern. Check whether this reading survives each fold, deletion and noise sensitivity below. Use no new significance threshold or equivalence decision.
+
+## Paired uncertainty and sensitivity
+
+- Report each width's mean, sample standard deviation, standard error and pointwise 95% Student t interval using three degrees of freedom. These intervals assume independent, approximately normal start-level gains within each width. Resample the four whole gains independently within each fixed width with replacement using 20,000 replicates of Python's `random.Random(43000101)`. Report descriptive 2.5th and 97.5th percentile intervals for the equal-width mean and slope, with linear interpolation between ordered draws. These intervals are conditional on the four widths and the observed corpus.
+- Remove one seed index across all four widths at a time, then one matched start at one width at a time. Refit the equal-width slope in each case and report the individual slopes and ranges. The same index across widths denotes different actual training seeds. Seed-index deletion is a sensitivity check rather than a blocking or independence assumption. Keep equal width weights after a single-pair deletion.
+- Compare pooled and width-specific plug-in standard errors for the unweighted slope, using the within-width sample variances of the paired gains. Report variance ratio and approximate Welch–Satterthwaite degrees of freedom for the width-specific slope variance. Also fit both models with inverse estimated width-mean variance weights, reporting the weights and repeating the four folds with weights estimated from retained widths only. If a required sample variance is zero, omit that weighted fit. Evaluate weighted-fit predictions using the same unweighted error metrics.
+- Interpret only the four archived recipes. Depth, batch size, token count and learning rate covary with width. The 480-step schedule, shared corpus and evaluation set leave longer horizons, other corpora, and an isolated size effect unmeasured. The Experiment 41 registered ±0.030-nat decision remains in force. The four folds reuse known outcomes.
